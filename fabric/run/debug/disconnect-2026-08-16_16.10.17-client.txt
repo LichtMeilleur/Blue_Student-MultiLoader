@@ -1,0 +1,230 @@
+---- Minecraft Network Protocol Error Report ----
+// Maybe a shark bit some cable
+
+Time: 2026-08-16 16:10:17
+Description: Packet handling error
+
+io.netty.handler.codec.EncoderException: Failed to encode packet 'serverbound/minecraft:custom_payload' (blue_student:call_student)
+	at knot//net.minecraft.network.codec.IdDispatchCodec.handler$zbl000$fabric-networking-api-v1$encode(IdDispatchCodec.java:547)
+	at knot//net.minecraft.network.codec.IdDispatchCodec.encode(IdDispatchCodec.java:61)
+	at knot//net.minecraft.network.codec.IdDispatchCodec.encode(IdDispatchCodec.java:14)
+	at knot//net.minecraft.network.PacketEncoder.encode$mixinextras$wrapped$9(PacketEncoder.java:26)
+	at knot//net.minecraft.network.PacketEncoder.mixinextras$bridge$encode$mixinextras$wrapped$9$10(PacketEncoder.java)
+	at knot//net.minecraft.network.PacketEncoder.md71e13a$fabric-networking-api-v1$lambda$wrapWithContext$0$0(PacketEncoder.java:558)
+	at java.base/jdk.internal.vm.ScopedValueContainer.runWithoutScope(ScopedValueContainer.java:112)
+	at java.base/jdk.internal.vm.ScopedValueContainer.run(ScopedValueContainer.java:98)
+	at java.base/java.lang.ScopedValue$Carrier.run(ScopedValue.java:466)
+	at knot//net.minecraft.network.PacketEncoder.wrapMethod$zbn000$fabric-networking-api-v1$wrapWithContext(PacketEncoder.java:558)
+	at knot//net.minecraft.network.PacketEncoder.encode(PacketEncoder.java)
+	at knot//net.minecraft.network.PacketEncoder.encode(PacketEncoder.java:12)
+	at knot//io.netty.handler.codec.MessageToByteEncoder.write(MessageToByteEncoder.java:107)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:827)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:752)
+	at knot//io.netty.handler.codec.MessageToMessageEncoder.write(MessageToMessageEncoder.java:113)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:827)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:752)
+	at knot//io.netty.channel.ChannelOutboundHandlerAdapter.write(ChannelOutboundHandlerAdapter.java:113)
+	at knot//net.minecraft.network.Connection$2.write(Connection.java:488)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:827)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.writeAndFlush(AbstractChannelHandlerContext.java:804)
+	at knot//io.netty.channel.DefaultChannelPipeline.writeAndFlush(DefaultChannelPipeline.java:1041)
+	at knot//io.netty.channel.Channel.writeAndFlush(Channel.java:262)
+	at knot//net.minecraft.network.Connection.doSendPacket(Connection.java:328)
+	at knot//net.minecraft.network.Connection.lambda$sendPacket$0(Connection.java:318)
+	at knot//io.netty.util.concurrent.AbstractEventExecutor.runTask$$$capture(AbstractEventExecutor.java:148)
+	at knot//io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java)
+	at --- Async.Stack.Trace --- (captured by IntelliJ IDEA debugger)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor.addTask(SingleThreadEventExecutor.java)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor.execute(SingleThreadEventExecutor.java:1025)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor.execute0(SingleThreadEventExecutor.java:991)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor.execute(SingleThreadEventExecutor.java:981)
+	at knot//net.minecraft.network.Connection.sendPacket(Connection.java:318)
+	at knot//net.minecraft.network.Connection.send(Connection.java:298)
+	at knot//net.minecraft.network.Connection.send(Connection.java:292)
+	at knot//net.minecraft.network.Connection.send(Connection.java:288)
+	at knot//net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl.send(ClientCommonPacketListenerImpl.java:386)
+	at knot//com.licht_meilleur.blue_student.client.screen.TabletStudentScreen.sendCall(TabletStudentScreen.java:248)
+	at knot//com.licht_meilleur.blue_student.client.screen.TabletStudentScreen.lambda$init$1(TabletStudentScreen.java:84)
+	at knot//net.minecraft.client.gui.components.Button.onPress(Button.java:109)
+	at knot//net.minecraft.client.gui.components.AbstractButton.onClick(AbstractButton.java:53)
+	at knot//net.minecraft.client.gui.components.AbstractWidget.mouseClicked(AbstractWidget.java:122)
+	at knot//net.minecraft.client.gui.components.events.ContainerEventHandler.mouseClicked(ContainerEventHandler.java:47)
+	at knot//net.minecraft.client.MouseHandler.mixinextras$bridge$mouseClicked$40(MouseHandler.java)
+	at knot//net.minecraft.client.MouseHandler.wrapOperation$bdc000$fabric-screen-api-v1$invokeMouseClickedEvents(MouseHandler.java:553)
+	at knot//net.minecraft.client.MouseHandler.onButton(MouseHandler.java:122)
+	at knot//net.minecraft.client.MouseHandler.lambda$setup$3(MouseHandler.java:244)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.execute(BlockableEventLoop.java:114)
+	at knot//net.minecraft.client.MouseHandler.lambda$setup$2(MouseHandler.java:244)
+	at knot//org.lwjgl.system.JNI.invokeV(JNI.java:1664)
+	at knot//org.lwjgl.glfw.GLFW.glfwPollEvents(GLFW.java:1600)
+	at knot//com.mojang.blaze3d.systems.RenderSystem.pollEvents(RenderSystem.java:119)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java:990)
+	at knot//net.minecraft.client.main.Main.main(Main.java:248)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.ClassCastException: class com.licht_meilleur.blue_student.network.ModPackets$CallStudentPayload cannot be cast to class net.minecraft.network.protocol.common.custom.DiscardedPayload (com.licht_meilleur.blue_student.network.ModPackets$CallStudentPayload and net.minecraft.network.protocol.common.custom.DiscardedPayload are in unnamed module of loader 'knot' @7fad8c79)
+	at knot//net.minecraft.network.codec.StreamCodec$2.encode(StreamCodec.java:46)
+	at knot//net.minecraft.network.protocol.common.custom.CustomPacketPayload$1.writeCap(CustomPacketPayload.java:52)
+	at knot//net.minecraft.network.protocol.common.custom.CustomPacketPayload$1.encode(CustomPacketPayload.java:57)
+	at knot//net.minecraft.network.protocol.common.custom.CustomPacketPayload$1.encode(CustomPacketPayload.java:39)
+	at knot//net.minecraft.network.codec.StreamCodec$4.encode(StreamCodec.java:85)
+	at knot//net.minecraft.network.codec.StreamCodec$5.encode(StreamCodec.java:101)
+	at knot//net.minecraft.network.codec.StreamCodec$5.encode(StreamCodec.java:91)
+	at knot//net.minecraft.network.codec.IdDispatchCodec.encode(IdDispatchCodec.java:56)
+	... 59 more
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Netty Local IO #1
+Stacktrace:
+	at knot//net.minecraft.network.PacketListener.fillCrashReport(PacketListener.java:33)
+
+-- Connection --
+Details:
+	Protocol: play
+	Flow: CLIENTBOUND
+	Is Local: true
+	Server type: <none>
+	Server brand: fabric
+Stacktrace:
+	at knot//net.minecraft.network.PacketListener.fillCrashReport(PacketListener.java:33)
+	at knot//net.minecraft.network.protocol.PacketUtils.fillCrashReport(PacketUtils.java:47)
+	at knot//net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl.storeDisconnectionReport(ClientCommonPacketListenerImpl.java:146)
+	at knot//net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl.createDisconnectionInfo(ClientCommonPacketListenerImpl.java:137)
+	at knot//net.minecraft.network.Connection.exceptionCaught(Connection.java:134)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.invokeExceptionCaught(AbstractChannelHandlerContext.java:289)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.fireExceptionCaught(AbstractChannelHandlerContext.java:271)
+	at knot//io.netty.channel.DefaultChannelPipeline$HeadContext.exceptionCaught(DefaultChannelPipeline.java:1396)
+	at knot//io.netty.channel.DefaultChannelPipeline.fireExceptionCaught(DefaultChannelPipeline.java:890)
+	at knot//io.netty.channel.VoidChannelPromise.fireException0(VoidChannelPromise.java:236)
+	at knot//io.netty.channel.VoidChannelPromise.tryFailure(VoidChannelPromise.java:178)
+	at knot//io.netty.util.internal.PromiseNotificationUtil.tryFailure(PromiseNotificationUtil.java:64)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.notifyOutboundHandlerException(AbstractChannelHandlerContext.java:875)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:832)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:752)
+	at knot//io.netty.handler.codec.MessageToMessageEncoder.write(MessageToMessageEncoder.java:113)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:827)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:752)
+	at knot//io.netty.channel.ChannelOutboundHandlerAdapter.write(ChannelOutboundHandlerAdapter.java:113)
+	at knot//net.minecraft.network.Connection$2.write(Connection.java:488)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.write(AbstractChannelHandlerContext.java:827)
+	at knot//io.netty.channel.AbstractChannelHandlerContext.writeAndFlush(AbstractChannelHandlerContext.java:804)
+	at knot//io.netty.channel.DefaultChannelPipeline.writeAndFlush(DefaultChannelPipeline.java:1041)
+	at knot//io.netty.channel.Channel.writeAndFlush(Channel.java:262)
+	at knot//net.minecraft.network.Connection.doSendPacket(Connection.java:328)
+	at knot//net.minecraft.network.Connection.lambda$sendPacket$0(Connection.java:318)
+	at knot//io.netty.util.concurrent.AbstractEventExecutor.runTask$$$capture(AbstractEventExecutor.java:148)
+	at knot//io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java)
+	at knot//io.netty.util.concurrent.AbstractEventExecutor.safeExecute$$$capture(AbstractEventExecutor.java:141)
+	at knot//io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:535)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:201)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1193)
+	at knot//io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+-- System Details --
+Details:
+	Minecraft Version: 26.1.2
+	Minecraft Version ID: 26.1.2
+	Operating System: Windows 11 (amd64) version 10.0
+	Java Version: 25.0.3, Oracle Corporation
+	Java VM Version: Java HotSpot(TM) 64-Bit Server VM (mixed mode, sharing), Oracle Corporation
+	Memory: 1258200048 bytes (1199 MiB) / 2021654528 bytes (1928 MiB) up to 17104371712 bytes (16312 MiB)
+	Memory (heap): init: 1024MiB, used: 723MiB, committed: 1928MiB, max: 16312MiB
+	Memory (non-head): init: 007MiB, used: 228MiB, committed: 252MiB, max: 000MiB
+	CPUs: 28
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Core(TM) i7-14700K
+	Identifier: Intel64 Family 6 Model 183 Stepping 1
+	Microarchitecture: Raptor Lake
+	Frequency (GHz): 3.42
+	Number of physical packages: 1
+	Number of physical CPUs: 20
+	Number of logical CPUs: 28
+	Graphics card #0 name: Intel(R) UHD Graphics 770
+	Graphics card #0 vendor: Intel Corporation
+	Graphics card #0 VRAM (MiB): 2048.00
+	Graphics card #0 deviceId: VideoController1
+	Graphics card #0 versionInfo: 32.0.101.7082
+	Graphics card #1 name: NVIDIA GeForce GTX 1650
+	Graphics card #1 vendor: NVIDIA
+	Graphics card #1 VRAM (MiB): 4096.00
+	Graphics card #1 deviceId: VideoController2
+	Graphics card #1 versionInfo: 32.0.15.9649
+	Memory slot #0 capacity (MiB): 32768.00
+	Memory slot #0 clockSpeed (GHz): 5.60
+	Memory slot #0 type: DDR5
+	Memory slot #1 capacity (MiB): 32768.00
+	Memory slot #1 clockSpeed (GHz): 5.60
+	Memory slot #1 type: DDR5
+	Virtual memory max (MiB): 69341.33
+	Virtual memory used (MiB): 29818.84
+	Swap memory total (MiB): 4096.00
+	Swap memory used (MiB): 63.25
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 412585.88, total: 952288.00
+	Space in storage for workdir (MiB): available: 829338.31, total: 3813873.00
+	JVM Flags: 0 total; 
+	Debug Flags: 0 total; 
+	Fabric Mods: 
+		blue_student: Blue Student 1.4.4
+		fabric-api: Fabric API 0.145.4+26.1.2
+		fabric-api-base: Fabric API Base 2.0.3+ece0632339
+		fabric-api-lookup-api-v1: Fabric API Lookup API (v1) 2.0.10+d5a053b639
+		fabric-biome-api-v1: Fabric Biome API (v1) 18.0.4+35c80edc39
+		fabric-block-api-v1: Fabric Block API (v1) 3.0.2+ec56b60139
+		fabric-block-getter-api-v2: Fabric BlockGetter API (v2) 2.0.6+ec56b60139
+		fabric-client-gametest-api-v1: Fabric Client Game Test API (v1) 5.0.14+9c21967139
+		fabric-command-api-v2: Fabric Command API (v2) 3.0.5+e2bdee7839
+		fabric-content-registries-v0: Fabric Content Registries (v0) 11.0.12+d871b99e39
+		fabric-convention-tags-v2: Fabric Convention Tags (v2) 4.3.2+c37e6e5f39
+		fabric-crash-report-info-v1: Fabric Crash Report Info (v1) 1.0.3+9f78a5a839
+		fabric-creative-tab-api-v1: Fabric Creative Tab API (v1) 5.0.10+d871b99e39
+		fabric-data-attachment-api-v1: Fabric Data Attachment API (v1) 2.2.3+d602a89639
+		fabric-data-generation-api-v1: Fabric Data Generation API (v1) 24.0.17+35c80edc39
+		fabric-debug-api-v1: Fabric Debug API (v1) 1.0.1+c792624d39
+		fabric-dimensions-v1: Fabric Dimensions API (v1) 5.1.4+9cbf5da539
+		fabric-entity-events-v1: Fabric Entity Events (v1) 5.0.2+e2bdee7839
+		fabric-events-interaction-v0: Fabric Events Interaction (v0) 5.1.10+c82f046139
+		fabric-game-rule-api-v1: Fabric Game Rule API (v1) 4.0.5+d871b99e39
+		fabric-gametest-api-v1: Fabric Game Test API (v1) 4.0.13+00a1fba639
+		fabric-item-api-v1: Fabric Item API (v1) 14.1.0+9833182c39
+		fabric-key-mapping-api-v1: Fabric Key Mapping API (v1) 2.0.4+e2bdee7839
+		fabric-lifecycle-events-v1: Fabric Lifecycle Events (v1) 4.0.6+a9b9c17639
+		fabric-loot-api-v3: Fabric Loot API (v3) 3.0.11+00a1fba639
+		fabric-menu-api-v1: Fabric Menu API (v1) 2.0.12+d871b99e39
+		fabric-message-api-v1: Fabric Message API (v1) 7.0.5+dae8ce3e39
+		fabric-model-loading-api-v1: Fabric Model Loading API (v1) 8.0.3+c80601bb39
+		fabric-networking-api-v1: Fabric Networking API (v1) 6.3.0+50a808ce39
+		fabric-object-builder-api-v1: Fabric Object Builder API (v1) 23.0.13+b61fef4339
+		fabric-particles-v1: Fabric Particles (v1) 5.0.14+b61fef4339
+		fabric-recipe-api-v1: Fabric Recipe API (v1) 9.0.13+be4b75ae39
+		fabric-registry-sync-v0: Fabric Registry Sync (v0) 7.0.12+b61fef4339
+		fabric-renderer-api-v1: Fabric Renderer API (v1) 13.0.0+c80601bb39
+		fabric-renderer-indigo: Fabric Renderer - Indigo 8.0.2+a6be36ef39
+		fabric-rendering-fluids-v1: Fabric Rendering Fluids (v1) 6.0.1+d871b99e39
+		fabric-rendering-v1: Fabric Rendering (v1) 23.0.4+c7e428fd39
+		fabric-resource-conditions-api-v1: Fabric Resource Conditions API (v1) 6.0.5+00a1fba639
+		fabric-resource-loader-v0: Fabric Resource Loader (v0) 3.3.16+4fc5413f39
+		fabric-resource-loader-v1: Fabric Resource Loader (v1) 2.0.9+d871b99e39
+		fabric-screen-api-v1: Fabric Screen API (v1) 5.0.1+d871b99e39
+		fabric-serialization-api-v1: Fabric Serialization API (v1) 2.0.3+11a26f3139
+		fabric-sound-api-v1: Fabric Sound API (v1) 2.0.4+11a26f3139
+		fabric-tag-api-v1: Fabric Tag API (v1) 2.0.9+11a26f3139
+		fabric-transfer-api-v1: Fabric Transfer API (v1) 8.0.2+d871b99e39
+		fabric-transitive-access-wideners-v1: Fabric Transitive Access Wideners (v1) 8.0.11+d871b99e39
+		fabricloader: Fabric Loader 0.18.6
+		geckolib: GeckoLib 5 5.5
+		java: Java HotSpot(TM) 64-Bit Server VM 25
+		minecraft: Minecraft 26.1.2
+		mixinextras: MixinExtras 0.5.3

@@ -9,6 +9,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.network.ServerFx;
+import com.licht_meilleur.blue_student.registry.ModEntities;
 import com.licht_meilleur.blue_student.student.StudentId;
 import com.licht_meilleur.blue_student.weapon.ProjectileWeaponAction;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
@@ -63,7 +64,7 @@ public class ShirokoDroneEntity extends Entity implements GeoEntity {
     }
 
     public ShirokoDroneEntity(Level level) {
-        this(BlueStudentMod.SHIROKO_DRONE.get(), level);
+        this(ModEntities.SHIROKO_DRONE, level);
     }
 
     public ShirokoDroneEntity setOwnerUuid(UUID owner) {

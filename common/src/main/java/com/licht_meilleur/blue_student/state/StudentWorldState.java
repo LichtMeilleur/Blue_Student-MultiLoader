@@ -129,11 +129,26 @@ public class StudentWorldState extends SavedData {
         return d == null ? null : d.uuid;
     }
 
-    public void setStudent(StudentId sid, UUID uuid, UUID owner, ServerLevel level, BlockPos pos) {
-        StudentData old = getData(sid);
+    public void setStudent(
+            StudentId sid,
+            UUID uuid,
+            UUID owner,
+            ServerLevel level,
+            BlockPos pos
+    ) {
+        StudentData old =
+                getData(sid);
 
-        BlockPos bed = old != null ? old.bed : null;
-        String form = old != null && old.form != null ? old.form : "normal";
+        BlockPos bed =
+                old != null
+                        ? old.bed
+                        : null;
+
+        String form =
+                old != null
+                        && old.form != null
+                        ? old.form
+                        : "normal";
 
         studentById.put(
                 sid.asString(),
@@ -144,24 +159,51 @@ public class StudentWorldState extends SavedData {
                         pos,
                         bed,
                         form,
-                        StudentPresenceState.ACTIVE.asString(),
+                        StudentPresenceState.ACTIVE
+                                .asString(),
                         level.getGameTime(),
                         0L
                 )
         );
 
-        packedFlag.put(sid.asString(), false);
+        /*
+         * 転送処理は完了。
+         */
+        packedFlag.put(
+                sid.asString(),
+                false
+        );
+
         setDirty();
     }
 
-    public void updatePos(StudentId sid, ServerLevel level, BlockPos pos) {
-        StudentData d = getData(sid);
-        if (d == null) return;
+    public void updatePos(
+            StudentId sid,
+            ServerLevel level,
+            BlockPos pos
+    ) {
+        StudentData d =
+                getData(sid);
 
-        dimensionId(level);
+        if (d == null) {
+            return;
+        }
+
+        d.dimension =
+                dimensionId(level);
+
         d.pos = pos;
-        d.lastSeenGameTime = level.getGameTime();
-        d.presence = StudentPresenceState.ACTIVE.asString();
+        d.lastSeenGameTime =
+                level.getGameTime();
+
+        d.presence =
+                StudentPresenceState.ACTIVE
+                        .asString();
+
+        packedFlag.put(
+                sid.asString(),
+                false
+        );
 
         setDirty();
     }
@@ -176,13 +218,37 @@ public class StudentWorldState extends SavedData {
         setDirty();
     }
 
-    public void markPacked(StudentId sid, ServerLevel level) {
-        StudentData d = getData(sid);
-        if (d == null) return;
+    public void markPacked(
+            StudentId sid,
+            ServerLevel level
+    ) {
+        StudentData d =
+                getData(sid);
 
-        d.presence = StudentPresenceState.PACKED.asString();
-        d.lastSeenGameTime = level.getGameTime();
-        packedFlag.put(sid.asString(), true);
+        if (d == null) {
+            return;
+        }
+
+        /*
+         * Packed NBTがなければ転送状態にしない。
+         */
+        if (!packedNbt.containsKey(
+                sid.asString()
+        )) {
+            return;
+        }
+
+        d.presence =
+                StudentPresenceState.PACKED
+                        .asString();
+
+        d.lastSeenGameTime =
+                level.getGameTime();
+
+        packedFlag.put(
+                sid.asString(),
+                true
+        );
 
         setDirty();
     }
@@ -256,9 +322,23 @@ public class StudentWorldState extends SavedData {
         setDirty();
     }
 
-    public void setPacked(StudentId sid, CompoundTag nbt) {
-        packedNbt.put(sid.asString(), nbt.copy());
-        packedFlag.put(sid.asString(), true);
+    public void setPacked(
+            StudentId sid,
+            CompoundTag nbt
+    ) {
+        if (nbt == null) {
+            return;
+        }
+
+        /*
+         * これはNBTの保存だけ。
+         * 転送開始状態には変更しない。
+         */
+        packedNbt.put(
+                sid.asString(),
+                nbt.copy()
+        );
+
         setDirty();
     }
 
@@ -278,8 +358,14 @@ public class StudentWorldState extends SavedData {
         setDirty();
     }
 
-    public boolean isPacked(StudentId sid) {
-        return packedFlag.getOrDefault(sid.asString(), false);
+    public boolean isPacked(
+            StudentId sid
+    ) {
+        return getPresence(sid)
+                == StudentPresenceState.PACKED
+                && packedNbt.containsKey(
+                sid.asString()
+        );
     }
 
     public StudentForm getForm(StudentId sid) {

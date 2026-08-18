@@ -11,9 +11,10 @@ import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
 import com.licht_meilleur.blue_student.block.OnlyBedBlock;
 import com.licht_meilleur.blue_student.block.entity.OnlyBedBlockEntity;
+import com.licht_meilleur.blue_student.inventory.MenuOpeningBridge;
 import com.licht_meilleur.blue_student.inventory.StudentInventory;
 import com.licht_meilleur.blue_student.inventory.StudentMenuData;
-import com.licht_meilleur.blue_student.inventory.StudentScreenHandler;
+import com.licht_meilleur.blue_student.inventory.StudentMenuOpener;
 import com.licht_meilleur.blue_student.state.StudentWorldState;
 import com.licht_meilleur.blue_student.student.*;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
@@ -24,7 +25,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
+
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -40,9 +41,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
+
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -321,26 +322,59 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         if (ownerUuid == null || !(level() instanceof ServerLevel sw)) return null;
         return sw.getPlayerByUUID(ownerUuid);
     }
+
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
+    protected void addAdditionalSaveData(
+            ValueOutput output
+    ) {
+        super.addAdditionalSaveData(
+                output
+        );
 
-        output.putInt("DataVersion", STUDENT_DATA_VERSION);
+        CompoundTag studentData =
+                new CompoundTag();
 
-        if (this.ownerUuid != null) {
-            output.putString("Owner", this.ownerUuid.toString());
-        }
+        saveStudentDataToTag(
+                studentData
+        );
+
+        output.store(
+                "BlueStudentData",
+                CompoundTag.CODEC,
+                studentData
+        );
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
+    protected void readAdditionalSaveData(
+            ValueInput input
+    ) {
+        super.readAdditionalSaveData(
+                input
+        );
 
-        int dataVersion = input.getInt("DataVersion").orElse(0);
+        input.read(
+                "BlueStudentData",
+                CompoundTag.CODEC
+        ).ifPresent(
+                this::loadStudentDataFromTag
+        );
 
-        this.ownerUuid = input.getString("Owner")
-                .map(UUID::fromString)
-                .orElse(null);
+        /*
+         * 以前のワールドデータとの互換用。
+         * BlueStudentDataがない古い個体からOwnerだけ復元。
+         */
+        if (this.ownerUuid == null) {
+            this.ownerUuid =
+                    input.getString(
+                                    "Owner"
+                            )
+                            .filter(value ->
+                                    !value.isBlank()
+                            )
+                            .map(UUID::fromString)
+                            .orElse(null);
+        }
     }
 
     @Override
@@ -416,24 +450,24 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         return InteractionResult.CONSUME;
     }
 
-    public void openStudentCard(Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
+    public void openStudentCard(
+            Player player
+    ) {
+        if (!(player
+                instanceof ServerPlayer serverPlayer)) {
             return;
         }
 
-        if (ownerUuid == null || !ownerUuid.equals(player.getUUID())) {
+        if (ownerUuid == null
+                || !ownerUuid.equals(
+                player.getUUID()
+        )) {
             return;
         }
 
-        final var self = this;
-
-        serverPlayer.openMenu(
-                new SimpleMenuProvider(
-                        (syncId, inv, p) ->
-                                new StudentScreenHandler(syncId, inv, self),
-                        self.getDisplayName()
-                ),
-                buf -> StudentMenuData.STREAM_CODEC.encode(buf, new StudentMenuData(self.getId()))
+        StudentMenuOpener.open(
+                serverPlayer,
+                this
         );
     }
 
@@ -510,10 +544,18 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
         tickSkillCommon();
 
-        if (dimTransferCooldown > 0) dimTransferCooldown--;
-        if (owRespawnCooldown > 0) owRespawnCooldown--;
+        if (dimTransferCooldown > 0) {
+            dimTransferCooldown--;
+        }
 
-        handleFollowDimTransfer();
+        if (owRespawnCooldown > 0) {
+            owRespawnCooldown--;
+        }
+
+        /*
+         * 次元移動はStudentDimensionSyncManagerに一元化する。
+         * ここからhandleFollowDimTransfer()は呼ばない。
+         */
 
         /*
         Player owner = getOwnerPlayer();
@@ -1993,17 +2035,45 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         );
     }
 
-    public boolean teleportToWorldForCallback(ServerLevel dest, BlockPos spawn, float yaw) {
-        if (level().isClientSide() || isLifeLockedForGoal()) return false;
+    public @Nullable AbstractStudentEntity
+    teleportToWorldForCallback(
+            ServerLevel destinationLevel,
+            BlockPos spawn,
+            float yaw
+    ) {
+        if (level().isClientSide()
+                || isLifeLockedForGoal()) {
+            return null;
+        }
 
-        AbstractStudentEntity moved = teleportTo(dest, spawn, yaw);
-        if (moved == null) return false;
+        AbstractStudentEntity moved =
+                teleportTo(
+                        destinationLevel,
+                        spawn,
+                        yaw
+                );
 
-        moved.setDeltaMovement(Vec3.ZERO);
-        moved.getNavigation().stop();
-        moved.fallDistance = 0;
-        moved.noFallTicks = Math.max(moved.noFallTicks, 20);
-        return true;
+        if (moved == null) {
+            return null;
+        }
+
+        moved.setDeltaMovement(
+                Vec3.ZERO
+        );
+
+        moved.getNavigation()
+                .stop();
+
+        moved.fallDistance =
+                0.0F;
+
+        moved.noFallTicks =
+                Math.max(
+                        moved.noFallTicks,
+                        20
+                );
+
+        return moved;
     }
 
     public boolean isLifeLockedPublic() {

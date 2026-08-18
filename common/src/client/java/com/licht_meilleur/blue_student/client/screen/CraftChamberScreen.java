@@ -5,7 +5,7 @@ import com.licht_meilleur.blue_student.client.network.CraftChamberNetworking;
 import com.licht_meilleur.blue_student.craft_chamber.CraftChamberRecipe;
 import com.licht_meilleur.blue_student.craft_chamber.CraftChamberRecipes;
 import com.licht_meilleur.blue_student.craft_chamber.IngredientStack;
-import com.licht_meilleur.blue_student.inventory.CraftChamberScreenHandler;
+import com.licht_meilleur.blue_student.inventory.BaseCraftChamberScreenHandler;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-public class CraftChamberScreen extends AbstractContainerScreen<CraftChamberScreenHandler> {
+public class CraftChamberScreen extends AbstractContainerScreen<BaseCraftChamberScreenHandler> {
 
     private static final Identifier BG = BlueStudentMod.id("textures/gui/craft_chamber.png");
     private static final Identifier BTN_L = BlueStudentMod.id("textures/gui/left_button.png");
@@ -29,7 +29,7 @@ public class CraftChamberScreen extends AbstractContainerScreen<CraftChamberScre
     private int pageIndex = 0;
 
 
-    public CraftChamberScreen(CraftChamberScreenHandler handler, Inventory inv, Component title) {
+    public CraftChamberScreen(BaseCraftChamberScreenHandler handler, Inventory inv, Component title) {
         super(handler, inv, title);
         this.inventoryLabelY = 9999;
     }

@@ -9,6 +9,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.licht_meilleur.blue_student.entity.projectile.GunTrainShellEntity;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
+import com.licht_meilleur.blue_student.registry.ModEntities;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -254,20 +255,41 @@ public class GunTrainEntity extends Entity implements GeoEntity {
         spawnShell(sw, target, startR, dirR, +1);
     }
 
-    private void spawnShell(ServerLevel sw, LivingEntity target, Vec3 start, Vec3 dir, int curveSign) {
-        GunTrainShellEntity shell = new GunTrainShellEntity(
-                com.licht_meilleur.blue_student.registry.ModEntities.GUN_TRAIN_SHELL.get(),
-                sw
-        ).setOwnerUuid(ownerPlayerUuid)
-                .setTarget(target)
-                .setCurveSign(curveSign);
+    private void spawnShell(
+            ServerLevel serverLevel,
+            LivingEntity target,
+            Vec3 start,
+            Vec3 direction,
+            int curveSign
+    ) {
+        GunTrainShellEntity shell =
+                new GunTrainShellEntity(
+                        ModEntities.GUN_TRAIN_SHELL,
+                        serverLevel
+                )
+                        .setOwnerUuid(
+                                this.ownerPlayerUuid
+                        )
+                        .setTarget(
+                                target
+                        )
+                        .setCurveSign(
+                                curveSign
+                        );
 
-        shell.setPos(start.x, start.y, start.z);
+        shell.setPos(
+                start.x,
+                start.y,
+                start.z
+        );
 
-        double speed = 1.25;
-        shell.setDeltaMovement(dir.normalize().scale(speed));
+        double speed = 1.25D;
 
-        sw.addFreshEntity(shell);
+        shell.setDeltaMovement(
+                direction.normalize().scale(speed)
+        );
+
+        serverLevel.addFreshEntity(shell);
     }
 
     private LivingEntity findTarget(ServerLevel sw) {

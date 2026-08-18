@@ -46,9 +46,12 @@ public class HyperCannonEntity extends Entity {
         this.noPhysics = true;
     }
 
+    // 現在は未使用
+    /*
     public HyperCannonEntity(Level level) {
-        this(ModEntities.HYPER_CANNON.get(), level);
+        this(ModEntities.HYPER_CANNON, level);
     }
+    */
 
     public void init(LivingEntity owner, LivingEntity target, Side side) {
         this.ownerUuid = owner.getUUID();

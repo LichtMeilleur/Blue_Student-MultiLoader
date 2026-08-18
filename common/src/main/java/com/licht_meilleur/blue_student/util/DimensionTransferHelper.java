@@ -2,6 +2,7 @@ package com.licht_meilleur.blue_student.util;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
+import com.licht_meilleur.blue_student.registry.ModStudents;
 import com.licht_meilleur.blue_student.state.StudentWorldState;
 import com.licht_meilleur.blue_student.student.StudentId;
 import net.minecraft.core.BlockPos;
@@ -154,14 +155,14 @@ public final class DimensionTransferHelper {
     @Nullable
     public static AbstractStudentEntity createStudent(StudentId id, ServerLevel dest) {
         Entity raw = switch (id) {
-            case SHIROKO -> BlueStudentMod.SHIROKO.get().create(dest, EntitySpawnReason.LOAD);
-            case HOSHINO -> BlueStudentMod.HOSHINO.get().create(dest, EntitySpawnReason.LOAD);
-            case HINA -> BlueStudentMod.HINA.get().create(dest, EntitySpawnReason.LOAD);
-            case ALICE -> BlueStudentMod.ALICE.get().create(dest, EntitySpawnReason.LOAD);
-            case KISAKI -> BlueStudentMod.KISAKI.get().create(dest, EntitySpawnReason.LOAD);
-            case MARIE -> BlueStudentMod.MARIE.get().create(dest, EntitySpawnReason.LOAD);
-            case HIKARI -> BlueStudentMod.HIKARI.get().create(dest, EntitySpawnReason.LOAD);
-            case NOZOMI -> BlueStudentMod.NOZOMI.get().create(dest, EntitySpawnReason.LOAD);
+            case SHIROKO -> ModStudents.SHIROKO.create(dest, EntitySpawnReason.LOAD);
+            case HOSHINO -> ModStudents.HOSHINO.create(dest, EntitySpawnReason.LOAD);
+            case HINA -> ModStudents.HINA.create(dest, EntitySpawnReason.LOAD);
+            case ALICE -> ModStudents.ALICE.create(dest, EntitySpawnReason.LOAD);
+            case KISAKI -> ModStudents.KISAKI.create(dest, EntitySpawnReason.LOAD);
+            case MARIE -> ModStudents.MARIE.create(dest, EntitySpawnReason.LOAD);
+            case HIKARI -> ModStudents.HIKARI.create(dest, EntitySpawnReason.LOAD);
+            case NOZOMI -> ModStudents.NOZOMI.create(dest, EntitySpawnReason.LOAD);
         };
 
         return raw instanceof AbstractStudentEntity ase ? ase : null;

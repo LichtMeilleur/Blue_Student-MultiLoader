@@ -33,20 +33,33 @@ loom {
 sourceSets {
 	main {
 		java {
-			srcDir "../common/src/main/java"
+			setSrcDirs([
+					"src/main/java",
+					"../common/src/main/java"
+			])
 		}
+
 		resources {
-			srcDir "../common/src/main/resources"
+			setSrcDirs([
+					"src/main/resources",
+					"../common/src/main/resources"
+			])
 		}
 	}
+
 	client {
 		java {
-			srcDir "src/client/java"
-			srcDir "../common/src/client/java"
+			setSrcDirs([
+					"src/client/java",
+					"../common/src/client/java"
+			])
 		}
+
 		resources {
-			srcDir "src/client/resources"
-			srcDir "../common/src/client/resources"
+			setSrcDirs([
+					"src/client/resources",
+					"../common/src/client/resources"
+			])
 		}
 	}
 }

@@ -1,6 +1,7 @@
 package com.licht_meilleur.blue_student.entity.projectile;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
+import com.licht_meilleur.blue_student.registry.ModEntities;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -34,9 +35,22 @@ public class StudentBulletEntity extends Entity {
         this.setNoGravity(true);
     }
 
-    public StudentBulletEntity(Level level, Entity owner, float damage) {
-        this(BlueStudentMod.STUDENT_BULLET.get(), level);
-        this.setOwnerUuid(owner != null ? owner.getUUID() : null);
+    public StudentBulletEntity(
+            Level level,
+            Entity owner,
+            float damage
+    ) {
+        this(
+                ModEntities.STUDENT_BULLET,
+                level
+        );
+
+        this.setOwnerUuid(
+                owner != null
+                        ? owner.getUUID()
+                        : null
+        );
+
         this.damage = damage;
         this.setNoGravity(true);
     }

@@ -1,10 +1,11 @@
-package com.licht_meilleur.blue_student.loot;
+package com.licht_meilleur.blue_student.fabric.loot;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public final class ModLoot {
@@ -28,7 +29,11 @@ public final class ModLoot {
 
                 LootPool pool = LootPool.lootPool()
                         .setRolls(UniformGenerator.between(0.0f, 1.0f))
-                        .add(LootItem.lootTableItem(BlueStudentMod.TICKET).setWeight(3))
+                        .add(
+                                NestedLootTable.lootTableReference(
+                                        com.licht_meilleur.blue_student.loot.ModLoot.TICKET_CHEST
+                                )
+                        )
                         .build();
 
                 tableBuilder.pool(pool);

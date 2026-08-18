@@ -2,6 +2,8 @@ package com.licht_meilleur.blue_student.block;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.block.entity.CraftChamberBlockEntity;
+import com.licht_meilleur.blue_student.inventory.CraftChamberMenuOpener;
+import com.licht_meilleur.blue_student.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -81,7 +83,7 @@ public class CraftChamberBlock extends Block implements EntityBlock {
         BlockState otherState = level.getBlockState(otherPos);
 
         if (!level.isClientSide()) {
-            popResource(level, basePos, new ItemStack(BlueStudentMod.CRAFT_CHAMBER_ITEM.get()));
+            popResource(level, basePos, new ItemStack(ModItems.CRAFT_CHAMBER));
 
             if (otherState.is(this) && otherState.getValue(HALF) != half) {
                 level.setBlock(otherPos, Blocks.AIR.defaultBlockState(), 3);
@@ -131,10 +133,11 @@ public class CraftChamberBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
 
-        serverPlayer.openMenu(
-                chamber,
-                buf -> buf.writeBlockPos(basePos)
+        CraftChamberMenuOpener.open(
+                serverPlayer,
+                chamber
         );
+
 
         return InteractionResult.CONSUME;
     }

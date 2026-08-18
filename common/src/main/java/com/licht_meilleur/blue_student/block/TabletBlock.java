@@ -1,7 +1,9 @@
 package com.licht_meilleur.blue_student.block;
 
-import com.licht_meilleur.blue_student.BlueStudentMod;
+
 import com.licht_meilleur.blue_student.block.entity.TabletBlockEntity;
+import com.licht_meilleur.blue_student.registry.ModItems;
+import com.licht_meilleur.blue_student.clienthook.TabletScreenOpener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -102,7 +104,7 @@ public class TabletBlock extends Block implements EntityBlock {
         BlockState otherState = level.getBlockState(otherPos);
 
         if (!level.isClientSide()) {
-            popResource(level, basePos, new ItemStack(BlueStudentMod.TABLET_BLOCK_ITEM.get()));
+            popResource(level, basePos, new ItemStack(ModItems.TABLET));
 
             if (otherState.is(this) && otherState.getValue(HALF) != half) {
                 level.setBlock(otherPos, Blocks.AIR.defaultBlockState(), 3);
@@ -139,15 +141,20 @@ public class TabletBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hit) {
-
-        BlockPos basePos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+    protected InteractionResult useWithoutItem(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            BlockHitResult hit
+    ) {
+        BlockPos basePos =
+                state.getValue(HALF) == DoubleBlockHalf.UPPER
+                        ? pos.below()
+                        : pos;
 
         if (level.isClientSide()) {
-            if (BlueStudentMod.OPEN_TABLET_SCREEN != null) {
-                BlueStudentMod.OPEN_TABLET_SCREEN.accept(basePos);
-            }
+            TabletScreenOpener.open(basePos);
             return InteractionResult.SUCCESS;
         }
 

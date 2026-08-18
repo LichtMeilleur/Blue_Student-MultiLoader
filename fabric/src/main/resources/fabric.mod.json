@@ -16,10 +16,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.licht_meilleur.blue_student.BlueStudentMod"
+			"com.licht_meilleur.blue_student.fabric.FabricBlueStudentMod"
 		],
 		"client": [
-			"com.licht_meilleur.blue_student.BlueStudentClient"
+			"com.licht_meilleur.blue_student.fabric.FabricBlueStudentClient"
 		]
 	},
 

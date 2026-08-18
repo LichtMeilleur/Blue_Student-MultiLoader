@@ -1,6 +1,7 @@
 package com.licht_meilleur.blue_student.student;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
+import com.licht_meilleur.blue_student.registry.ModItems;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -30,8 +31,8 @@ public final class StudentEquipments {
         if (!sid.hasBrForm()) return false;
 
         return switch (sid) {
-            case HOSHINO -> stack.is(BlueStudentMod.HOSHINO_BR_EQUIP_ITEM);
-            case ALICE -> stack.is(BlueStudentMod.ALICE_BR_EQUIP_ITEM);
+            case HOSHINO -> stack.is(ModItems.HOSHINO_BR_EQUIP_ITEM);
+            case ALICE -> stack.is(ModItems.ALICE_BR_EQUIP_ITEM);
             default -> false;
         };
     }

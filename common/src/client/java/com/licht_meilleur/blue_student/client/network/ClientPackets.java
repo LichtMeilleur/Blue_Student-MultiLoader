@@ -1,7 +1,6 @@
 package com.licht_meilleur.blue_student.client.network;
 
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
-import com.licht_meilleur.blue_student.network.ModPackets;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,42 +11,90 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 public final class ClientPackets {
     private ClientPackets() {
     }
 
-    public static void handleShotFx(ModPackets.ShotFxPayload payload) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return;
+    public static void handleShotFx(
+            int shooterEntityId,
+            Vec3 packetStart,
+            List<Vec3> dirs,
+            int fxTypeOrdinal,
+            float fxWidth,
+            float travelDist
+    ) {
+        ClientLevel level =
+                Minecraft.getInstance().level;
 
-        Vec3 start = payload.start();
-
-        Entity shooter = level.getEntity(payload.shooterEntityId());
-        if (shooter instanceof AbstractStudentEntity student) {
-            start = student.getClientMuzzleWorldPosOrApprox();
+        if (level == null) {
+            return;
         }
 
-        WeaponSpec.FxType fxType = WeaponSpec.FxType.values()[payload.fxTypeOrdinal()];
+        Vec3 start = packetStart;
+
+        Entity shooter =
+                level.getEntity(shooterEntityId);
+
+        if (shooter instanceof AbstractStudentEntity student) {
+            start =
+                    student.getClientMuzzleWorldPosOrApprox();
+        }
+
+        WeaponSpec.FxType[] fxTypes =
+                WeaponSpec.FxType.values();
+
+        if (fxTypeOrdinal < 0
+                || fxTypeOrdinal >= fxTypes.length) {
+            return;
+        }
+
+        WeaponSpec.FxType fxType =
+                fxTypes[fxTypeOrdinal];
 
         switch (fxType) {
             case BULLET -> {
-                if (!payload.dirs().isEmpty()) {
-                    spawnOneTracer(level, start, payload.dirs().getFirst());
+                if (!dirs.isEmpty()) {
+                    spawnOneTracer(
+                            level,
+                            start,
+                            dirs.getFirst()
+                    );
                 }
             }
+
             case SHOTGUN -> {
-                for (Vec3 dir : payload.dirs()) {
-                    spawnOneTracer(level, start, dir);
+                for (Vec3 dir : dirs) {
+                    spawnOneTracer(
+                            level,
+                            start,
+                            dir
+                    );
                 }
             }
+
             case RAILGUN -> {
-                if (!payload.dirs().isEmpty()) {
-                    spawnRailShot(level, start, payload.dirs().getFirst(), payload.fxWidth(), payload.travelDist());
+                if (!dirs.isEmpty()) {
+                    spawnRailShot(
+                            level,
+                            start,
+                            dirs.getFirst(),
+                            fxWidth,
+                            travelDist
+                    );
                 }
             }
+
             case RAILGUN_HYPER -> {
-                if (!payload.dirs().isEmpty()) {
-                    spawnHyperRailShot(level, start, payload.dirs().getFirst(), payload.fxWidth(), payload.travelDist());
+                if (!dirs.isEmpty()) {
+                    spawnHyperRailShot(
+                            level,
+                            start,
+                            dirs.getFirst(),
+                            fxWidth,
+                            travelDist
+                    );
                 }
             }
         }

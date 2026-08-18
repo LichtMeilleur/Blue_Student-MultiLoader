@@ -9,6 +9,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.block.OnlyBedBlock;
+import com.licht_meilleur.blue_student.registry.ModBlockEntities;
 import com.licht_meilleur.blue_student.student.StudentId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -31,7 +32,7 @@ public class OnlyBedBlockEntity extends BlockEntity implements GeoBlockEntity {
     private boolean sleepAnim = false;
 
     public OnlyBedBlockEntity(BlockPos pos, BlockState state) {
-        super(BlueStudentMod.ONLY_BED_BE.get(), pos, state);
+        super(ModBlockEntities.ONLY_BED, pos, state);
     }
 
     public boolean isSleepAnim() {

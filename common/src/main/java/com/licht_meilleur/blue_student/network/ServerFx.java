@@ -2,54 +2,84 @@ package com.licht_meilleur.blue_student.network;
 
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.Arrays;
 
 public final class ServerFx {
+
     private ServerFx() {
     }
 
-    public static void sendShotFx(ServerLevel level,
-                                  int shooterEntityId,
-                                  Vec3 start,
-                                  WeaponSpec.FxType fxType,
-                                  float fxWidth,
-                                  Vec3[] dirs,
-                                  float travelDist) {
+    public static void sendShotFx(
+            ServerLevel level,
+            int shooterEntityId,
+            Vec3 start,
+            WeaponSpec.FxType fxType,
+            float fxWidth,
+            Vec3[] dirs,
+            float travelDist
+    ) {
+        if (level == null
+                || start == null
+                || fxType == null
+                || dirs == null
+                || dirs.length == 0) {
+            return;
+        }
 
-        java.util.List<Vec3> list = dirs == null
-                ? java.util.List.of()
-                : java.util.Arrays.asList(dirs);
+        /*
+         * ネットワークIDから発射Entityを取得する。
+         */
+        Entity shooter =
+                level.getEntity(
+                        shooterEntityId
+                );
 
-        ModPackets.ShotFxPayload payload = new ModPackets.ShotFxPayload(
-                shooterEntityId,
+        if (shooter == null
+                || shooter.isRemoved()) {
+            return;
+        }
+
+        /*
+         * 実際のFabric/NeoForge送信処理は
+         * BlueStudentNetworkに任せる。
+         */
+        BlueStudentNetwork.sendShotFx(
+                shooter,
                 start,
                 fxType.ordinal(),
                 fxWidth,
                 travelDist,
-                list
+                Arrays.asList(
+                        dirs
+                )
         );
-
-        for (ServerPlayer player : level.players()) {
-            PacketDistributor.sendToPlayer(player, payload);
-        }
     }
 
-    public static void sendShotFx(ServerLevel level,
-                                  int shooterEntityId,
-                                  Vec3 start,
-                                  WeaponSpec.FxType fxType,
-                                  float fxWidth,
-                                  Vec3 dir,
-                                  float travelDist) {
+    public static void sendShotFx(
+            ServerLevel level,
+            int shooterEntityId,
+            Vec3 start,
+            WeaponSpec.FxType fxType,
+            float fxWidth,
+            Vec3 dir,
+            float travelDist
+    ) {
+        if (dir == null) {
+            return;
+        }
+
         sendShotFx(
                 level,
                 shooterEntityId,
                 start,
                 fxType,
                 fxWidth,
-                new Vec3[]{dir},
+                new Vec3[]{
+                        dir
+                },
                 travelDist
         );
     }

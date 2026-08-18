@@ -1,26 +1,27 @@
 package com.licht_meilleur.blue_student.client.screen;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
-import com.licht_meilleur.blue_student.inventory.StudentScreenHandler;
-import com.licht_meilleur.blue_student.network.ModPackets;
+
+import com.licht_meilleur.blue_student.inventory.BaseStudentScreenHandler;
+import com.licht_meilleur.blue_student.network.SetAiModePayload;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.student.StudentAiMode;
 import com.licht_meilleur.blue_student.student.StudentId;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 
-public class StudentScreen extends AbstractContainerScreen<StudentScreenHandler> {
+public class StudentScreen extends AbstractContainerScreen<BaseStudentScreenHandler> {
 
     private static final Identifier BG = BlueStudentMod.id("textures/gui/student_card.png");
     private static final Identifier SLOT = BlueStudentMod.id("textures/gui/student_slot.png");
@@ -50,7 +51,7 @@ public class StudentScreen extends AbstractContainerScreen<StudentScreenHandler>
     private static final int EQUIP_BG_Y = 90;
     private static final int EQUIP_BG_SIZE = 36;
 
-    public StudentScreen(StudentScreenHandler handler, Inventory inventory, Component title) {
+    public StudentScreen(BaseStudentScreenHandler handler, Inventory inventory, Component title) {
         super(handler, inventory, title, BG_W, BG_H);
         this.titleLabelX = 9999;
         this.titleLabelY = 9999;
@@ -221,17 +222,30 @@ public class StudentScreen extends AbstractContainerScreen<StudentScreenHandler>
         return false;
     }
 
-    private void sendMode(int modeId) {
-        if (this.menu.entity == null) {
-            return;
-        }
-
+    private void sendMode(
+            int modeId
+    ) {
         if (!(this.menu.entity instanceof Entity entity)) {
             return;
         }
 
-        Minecraft.getInstance().getConnection().send(
-                new ModPackets.SetAiModePayload(entity.getId(), modeId)
+        var connection =
+                Minecraft.getInstance().getConnection();
+
+        if (connection == null) {
+            return;
+        }
+
+        SetAiModePayload payload =
+                new SetAiModePayload(
+                        entity.getId(),
+                        modeId
+                );
+
+        connection.send(
+                new ServerboundCustomPayloadPacket(
+                        payload
+                )
         );
     }
 

@@ -1,7 +1,8 @@
 package com.licht_meilleur.blue_student.client.screen;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
-import com.licht_meilleur.blue_student.network.ModPackets;
+import com.licht_meilleur.blue_student.network.CallBackStudentPayload;
+import com.licht_meilleur.blue_student.network.CallStudentPayload;
 import com.licht_meilleur.blue_student.student.StudentAiMode;
 import com.licht_meilleur.blue_student.student.StudentId;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 
 public class TabletStudentScreen extends Screen {
@@ -237,19 +239,37 @@ public class TabletStudentScreen extends Screen {
     }
 
     private void sendCall() {
-        Minecraft.getInstance().getConnection().send(
-                new ModPackets.CallStudentPayload(
-                        this.sid.asString(),
-                        this.tabletPos
+        var connection =
+                Minecraft.getInstance().getConnection();
+
+        if (connection == null) {
+            return;
+        }
+
+        connection.send(
+                new ServerboundCustomPayloadPacket(
+                        new CallStudentPayload(
+                                this.sid.asString(),
+                                this.tabletPos
+                        )
                 )
         );
     }
 
     private void sendCallBack() {
-        Minecraft.getInstance().getConnection().send(
-                new ModPackets.CallBackStudentPayload(
-                        this.sid.asString(),
-                        this.tabletPos
+        var connection =
+                Minecraft.getInstance().getConnection();
+
+        if (connection == null) {
+            return;
+        }
+
+        connection.send(
+                new ServerboundCustomPayloadPacket(
+                        new CallBackStudentPayload(
+                                this.sid.asString(),
+                                this.tabletPos
+                        )
                 )
         );
     }

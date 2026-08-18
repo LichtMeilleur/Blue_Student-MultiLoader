@@ -3,6 +3,7 @@ package com.licht_meilleur.blue_student.ai.only;
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.entity.KisakiDragonEntity;
+import com.licht_meilleur.blue_student.registry.ModEntities;
 import com.licht_meilleur.blue_student.state.StudentWorldState;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.student.StudentId;
@@ -85,7 +86,7 @@ public class KisakiBuffGoal extends Goal {
                         }
 
                         var dragon = new KisakiDragonEntity(
-                                BlueStudentMod.KISAKI_DRAGON.get(),
+                                ModEntities.KISAKI_DRAGON,
                                 serverLevel
                         ).setOwnerAndTarget(kisaki.getUUID(), ownerBest.getUUID());
 
@@ -130,7 +131,7 @@ public class KisakiBuffGoal extends Goal {
                 }
 
                 var dragon = new KisakiDragonEntity(
-                        BlueStudentMod.KISAKI_DRAGON.get(),
+                        ModEntities.KISAKI_DRAGON,
                         serverLevel
                 ).setOwnerAndTarget(kisaki.getUUID(), best.getUUID());
 
