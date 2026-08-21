@@ -41,6 +41,7 @@ public class TabletScreen extends Screen {
         this.slots[5] = StudentId.MARIE;
         this.slots[6] = StudentId.HIKARI;
         this.slots[7] = StudentId.NOZOMI;
+        this.slots[8] = StudentId.MIYU;
     }
 
     public static void open(BlockPos tabletPos) {

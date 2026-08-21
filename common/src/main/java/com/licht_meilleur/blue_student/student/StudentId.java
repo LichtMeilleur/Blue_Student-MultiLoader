@@ -37,6 +37,10 @@ public enum StudentId implements StringRepresentable {
     NOZOMI("nozomi", 25, 18,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/nozomi_face.png",
+            new Vec3(0.0, -0.50, 1.00)),
+    MIYU("miyu", 30, 18,
+                   new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
+            "textures/gui/miyu_face.png",
             new Vec3(0.0, -0.50, 1.00));
 
     private static final String MOD_ID = "blue_student";

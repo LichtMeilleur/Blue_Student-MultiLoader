@@ -17,6 +17,7 @@ import com.licht_meilleur.blue_student.inventory.StudentMenuData;
 import com.licht_meilleur.blue_student.inventory.StudentMenuOpener;
 import com.licht_meilleur.blue_student.state.StudentWorldState;
 import com.licht_meilleur.blue_student.student.*;
+import com.licht_meilleur.blue_student.util.DimensionTransferHelper;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
 import com.licht_meilleur.blue_student.weapon.WeaponSpecs;
 import net.minecraft.world.SimpleMenuProvider;
@@ -63,7 +64,7 @@ import java.util.UUID;
 
 public abstract class AbstractStudentEntity extends PathfinderMob implements IStudentEntity, GeoEntity {
 
-    private static final int STUDENT_DATA_VERSION = 1;
+    private static final int STUDENT_DATA_VERSION = 2;
 
     public static final String ANIM_IDLE   = "animation.model.idle";
     public static final String ANIM_RUN    = "animation.model.run";
@@ -139,6 +140,12 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     protected StudentLifeState lifeState = StudentLifeState.NORMAL;
     protected BlockPos securityPos;
     protected UUID ownerUuid;
+
+    /**
+     * StudentWorldState側の正規Entity世代番号。
+     * 古い次元から遅れて読み込まれたEntityの排除に使用します。
+     */
+    private long coreGeneration;
 
     protected final StudentInventory studentInventory = new StudentInventory(9, this::onStudentInventoryChanged);
 
@@ -318,9 +325,33 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         return ownerUuid;
     }
 
+    public long getCoreGeneration() {
+        return coreGeneration;
+    }
+
+    public void setCoreGeneration(long generation) {
+        this.coreGeneration = Math.max(0L, generation);
+    }
+
+    public boolean isSecurityForcedBecauseOwnerOffline() {
+        return forcedSecurityBecauseOwnerOffline;
+    }
+
     public Player getOwnerPlayer() {
-        if (ownerUuid == null || !(level() instanceof ServerLevel sw)) return null;
-        return sw.getPlayerByUUID(ownerUuid);
+        if (ownerUuid == null
+                || !(level() instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+
+        /*
+         * ServerLevel#getPlayerByUUIDは、その次元にいるプレイヤーしか
+         * 見つけられません。
+         * 所有者がネザーゲートを通っただけでオフライン扱いとなり、
+         * FOLLOWからSECURITYへ変化してしまうため、サーバー全体から検索します。
+         */
+        return serverLevel.getServer()
+                .getPlayerList()
+                .getPlayer(ownerUuid);
     }
 
     @Override
@@ -511,6 +542,12 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             return;
         }
 
+        if (tickCount % 20 == 0
+                && level() instanceof ServerLevel serverLevel
+                && !validateCoreIdentity(serverLevel)) {
+            return;
+        }
+
         tickBrActionTimer();
 
         WeaponSpec spec = WeaponSpecs.forStudent(getStudentId());
@@ -567,15 +604,14 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             }
         }
         */
-        if (tickCount % 20 == 0 && level() instanceof ServerLevel sw) {
-            StudentWorldState st = StudentWorldState.get(sw);
+        if (tickCount % 20 == 0
+                && level() instanceof ServerLevel sw
+                && ownerUuid != null) {
 
-            CompoundTag backup = new CompoundTag();
-            saveStudentDataToTagForTransfer(backup);
-            st.setPacked(getStudentId(), backup);
-
-            // 生きているのでpacked扱いにはしない
-            st.setPackedFlag(getStudentId(), false);
+            DimensionTransferHelper.updateCoreSnapshot(
+                    this,
+                    sw
+            );
         }
 
         if (tickCount % 40 == 0 && level() instanceof ServerLevel sw) {
@@ -584,7 +620,11 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
                 double dist = distanceToSqr(owner);
 
                 if (owner.level() != level() || dist > 256 * 256) {
-                    StudentWorldState.get(sw).markMissing(getStudentId(), sw);
+                    StudentWorldState.get(sw).markMissing(
+                            ownerUuid,
+                            getStudentId(),
+                            sw
+                    );
                 }
             }
         }
@@ -610,9 +650,31 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
         tickLookPolicies();
 
-        if (tickCount % 5 == 0 && level() instanceof ServerLevel sw) {
-            StudentWorldState state = StudentWorldState.get(sw);
-            state.updatePos(getStudentId(), sw, blockPosition());
+        if (tickCount % 5 == 0
+                && level() instanceof ServerLevel sw
+                && ownerUuid != null) {
+
+            StudentWorldState state =
+                    StudentWorldState.get(sw);
+
+            /*
+             * FabricではdiscardしたEntityがtick終了まで参照可能な場合があります。
+             * 旧個体がコアのdimension・posを上書きしないよう、
+             * 正規UUIDかつ正規世代のEntityだけが位置を更新します。
+             */
+            if (state.isCurrentEntity(
+                    ownerUuid,
+                    getStudentId(),
+                    getUUID(),
+                    coreGeneration
+            )) {
+                state.updatePos(
+                        ownerUuid,
+                        getStudentId(),
+                        sw,
+                        blockPosition()
+                );
+            }
         }
     }
 
@@ -810,9 +872,27 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
                 CompoundTag packed = new CompoundTag();
                 saveStudentDataToTagForTransfer(packed);
-                st.setPacked(getStudentId(), packed);
-                st.markRespawning(getStudentId(), sw, 100);
 
+                if (ownerUuid != null) {
+                    st.updateCoreSnapshot(
+                            ownerUuid,
+                            getStudentId(),
+                            packed,
+                            getHealth(),
+                            getAiMode().id,
+                            sw,
+                            blockPosition()
+                    );
+
+                    st.markRespawning(
+                            ownerUuid,
+                            getStudentId(),
+                            sw,
+                            100
+                    );
+                }
+
+                setPackedForDimTransfer(true);
                 discard();
                 return;
             }
@@ -821,7 +901,10 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             if (ow != null) {
                 boolean bedOk = isValidLinkedBed(ow, respawnBedFoot);
                 if (!bedOk) {
-                    StudentWorldState.get(sw.getServer()).clearBed(getStudentId());
+                    if (ownerUuid != null) {
+                        StudentWorldState.get(sw.getServer())
+                                .clearBed(ownerUuid, getStudentId());
+                    }
                     forceWakeUp(sw, blockPosition(), true);
                     return;
                 }
@@ -1085,10 +1168,10 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             if (action != StudentBrAction.NONE) {
                 RawAnimation brAnim = getBrAnimationForAction(action);
                 if (brAnim != null) {
-                   // logBrAnim(action, getBrAnimationName(action));
+                    // logBrAnim(action, getBrAnimationName(action));
                     return brAnim;
                 } else {
-                   // logBrAnim(action, "NULL_BR_ANIM");
+                    // logBrAnim(action, "NULL_BR_ANIM");
                 }
             }
 
@@ -1363,6 +1446,16 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     private void saveStudentDataToTag(CompoundTag tag) {
         tag.putInt("DataVersion", STUDENT_DATA_VERSION);
 
+        tag.putLong(
+                "CoreGeneration",
+                coreGeneration
+        );
+
+        tag.putFloat(
+                "Health",
+                getHealth()
+        );
+
         tag.putInt("StudentForm", entityData.get(FORM_ID));
         tag.putInt("DimTransferCooldown", dimTransferCooldown);
         tag.putBoolean("DimTransferQueued", dimTransferQueued);
@@ -1398,6 +1491,13 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
     private void loadStudentDataFromTag(CompoundTag tag) {
         int dataVersion = tag.getInt("DataVersion").orElse(0);
+
+        coreGeneration =
+                Math.max(
+                        0L,
+                        tag.getLong("CoreGeneration")
+                                .orElse(0L)
+                );
 
         if (tag.contains("StudentForm")) {
             entityData.set(FORM_ID, tag.getInt("StudentForm").orElse(0));
@@ -1445,6 +1545,22 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
                 ? tag.getInt("ReloadLeft").orElse(0)
                 : 0;
 
+        if (tag.contains("Health")) {
+            float storedHealth =
+                    tag.getFloat("Health")
+                            .orElse(getHealth());
+
+            setHealth(
+                    Math.max(
+                            0.01F,
+                            Math.min(
+                                    storedHealth,
+                                    getMaxHealth()
+                            )
+                    )
+            );
+        }
+
         appliedStats = false;
 
         setInvulnerable(false);
@@ -1488,6 +1604,68 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         }
     }
 
+    /**
+     * コアが指しているUUID・世代と一致しないEntityを破棄します。
+     * チャンクが後から読み込まれた場合も、別次元の旧個体が活動を再開しません。
+     */
+    private boolean validateCoreIdentity(
+            ServerLevel level
+    ) {
+        if (ownerUuid == null || getStudentId() == null) {
+            return true;
+        }
+
+        StudentWorldState state =
+                StudentWorldState.get(level);
+
+        StudentWorldState.StudentData data =
+                state.getData(
+                        ownerUuid,
+                        getStudentId()
+                );
+
+        /*
+         * 召喚直後など、まだsetStudentされていないEntityはここでは消しません。
+         */
+        if (data == null || data.uuid == null) {
+            return true;
+        }
+
+        /* 旧NBTには世代番号が無いため、正規UUIDなら現在世代を引き継ぎます。 */
+        if (coreGeneration <= 0L
+                && data.uuid.equals(getUUID())) {
+            coreGeneration =
+                    Math.max(1L, data.generation);
+        }
+
+        if (state.isCurrentEntity(
+                ownerUuid,
+                getStudentId(),
+                getUUID(),
+                coreGeneration
+        )) {
+            return true;
+        }
+
+        BlueStudentMod.LOGGER.warn(
+                "[BlueStudent] Discard stale student entity student={} owner={} uuid={} generation={} currentUuid={} currentGeneration={}",
+                getStudentId().asString(),
+                ownerUuid,
+                getUUID(),
+                coreGeneration,
+                data.uuid,
+                data.generation
+        );
+
+        setPackedForDimTransfer(true);
+        stopRiding();
+        ejectPassengers();
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        discard();
+        return false;
+    }
+
     @Override
     public void remove(RemovalReason reason) {
         if (reason == RemovalReason.CHANGED_DIMENSION
@@ -1502,9 +1680,12 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
             // 次元移動・死亡復活待ち・packed保存中のdiscardでは、親データを消さない
             if (packedForDimTransfer
-                    || st.isPacked(getStudentId())
-                    || st.getPresence(getStudentId()) == StudentPresenceState.PACKED
-                    || st.getPresence(getStudentId()) == StudentPresenceState.RESPAWNING) {
+                    || ownerUuid != null
+                    && (st.isPacked(ownerUuid, getStudentId())
+                    || st.getPresence(ownerUuid, getStudentId())
+                    == StudentPresenceState.PACKED
+                    || st.getPresence(ownerUuid, getStudentId())
+                    == StudentPresenceState.RESPAWNING)) {
                 super.remove(reason);
                 return;
             }
@@ -1516,9 +1697,13 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
         if (level() instanceof ServerLevel sw) {
             StudentWorldState st = StudentWorldState.get(sw);
-            UUID cur = st.getStudentUuid(getStudentId());
-            if (cur != null && cur.equals(getUUID())) {
-                st.clearStudent(getStudentId());
+            UUID currentUuid = ownerUuid == null
+                    ? null
+                    : st.getStudentUuid(ownerUuid, getStudentId());
+
+            if (currentUuid != null
+                    && currentUuid.equals(getUUID())) {
+                st.clearStudent(ownerUuid, getStudentId());
             }
         }
     }
@@ -1600,35 +1785,59 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
         CompoundTag packed = new CompoundTag();
         saveStudentDataToTagForTransfer(packed);
-        st.setPacked(getStudentId(), packed);
-        st.markRespawning(getStudentId(), sw, 100);
 
-        BlockPos bed = st.getBed(getStudentId());
+        if (ownerUuid == null) {
+            discard();
+            return;
+        }
+
+        st.updateCoreSnapshot(
+                ownerUuid,
+                getStudentId(),
+                packed,
+                getHealth(),
+                getAiMode().id,
+                sw,
+                blockPosition()
+        );
+
+        st.markRespawning(
+                ownerUuid,
+                getStudentId(),
+                sw,
+                100
+        );
+
+        BlockPos bed = st.getBed(ownerUuid, getStudentId());
 
 
 
         if (bed == null && ownerUuid != null) {
             bed = BedLinkManager.getBedPos(ownerUuid, getStudentId());
-            if (bed != null) st.setBed(getStudentId(), bed);
+            if (bed != null) {
+                st.setBed(ownerUuid, getStudentId(), bed);
+            }
         }
 
         if (bed == null) {
             bed = findNearestBedFoot(overworld, getStudentId(), blockPosition(), 96);
-            if (bed != null) st.setBed(getStudentId(), bed);
+            if (bed != null) {
+                st.setBed(ownerUuid, getStudentId(), bed);
+            }
         }
 
         respawnBedFoot = null;
         respawnSafePos = null;
 
         if (bed == null) {
-            st.clearStudent(getStudentId());
+            st.clearStudent(ownerUuid, getStudentId());
             discard();
             return;
         }
 
         if (!isValidLinkedBed(overworld, bed)) {
-            st.clearBed(getStudentId());
-            st.clearStudent(getStudentId());
+            st.clearBed(ownerUuid, getStudentId());
+            st.clearStudent(ownerUuid, getStudentId());
             discard();
             return;
         }
@@ -2106,7 +2315,11 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             dimTransferQueued = false;
 
             if (isRemoved() || !isAlive()) {
-                StudentWorldState.get(server).markMissing(getStudentId(), sw);
+                StudentWorldState.get(server).markMissing(
+                        ownerUuid,
+                        getStudentId(),
+                        sw
+                );
                 return;
             }
 
@@ -2118,31 +2331,18 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             ServerLevel currentDest = currentOwner.level();
             if (currentDest == currentLevel) return;
 
-            StudentWorldState state = StudentWorldState.get(server);
-
-            CompoundTag packed = new CompoundTag();
-            saveStudentDataToTagForTransfer(packed);
-            state.setPacked(getStudentId(), packed);
-            state.markPacked(getStudentId(), currentLevel);
-
-            stopRiding();
-            ejectPassengers();
-            getNavigation().stop();
-            setDeltaMovement(Vec3.ZERO);
-            fallDistance = 0;
-
-            BlockPos spawn = com.licht_meilleur.blue_student.util.DimensionTransferHelper
+            BlockPos spawn = DimensionTransferHelper
                     .findSafeNear(currentDest, currentOwner.blockPosition());
 
-            com.licht_meilleur.blue_student.util.DimensionTransferHelper
-                    .packStudent(this, currentLevel);
-
             AbstractStudentEntity spawned =
-                    com.licht_meilleur.blue_student.util.DimensionTransferHelper
-                            .spawnPackedStudent(currentDest, getStudentId(), spawn, currentOwner.getYRot());
+                    DimensionTransferHelper.transferStudent(
+                            this,
+                            currentDest,
+                            spawn,
+                            currentOwner.getYRot()
+                    );
 
             if (spawned == null) {
-                state.markMissing(getStudentId(), currentLevel);
                 return;
             }
 
@@ -2151,9 +2351,6 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             spawned.fallDistance = 0;
             spawned.noFallTicks = Math.max(spawned.noFallTicks, 20);
             spawned.dimTransferCooldown = Math.max(spawned.dimTransferCooldown, 40);
-
-            state.setStudent(getStudentId(), spawned.getUUID(), ownerUuid, currentDest, spawn);
-            state.clearPacked(getStudentId());
         });
     }
 
@@ -2367,7 +2564,7 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         brHoldTicksClient = getBrActionHoldTicks();
         return a;
     }
-//次元移動
+    //次元移動
     public boolean isPackedForDimTransfer() {
         return packedForDimTransfer;
     }

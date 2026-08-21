@@ -1,14 +1,7 @@
 package com.licht_meilleur.blue_student.registry;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
-import com.licht_meilleur.blue_student.entity.AliceEntity;
-import com.licht_meilleur.blue_student.entity.HikariEntity;
-import com.licht_meilleur.blue_student.entity.HinaEntity;
-import com.licht_meilleur.blue_student.entity.HoshinoEntity;
-import com.licht_meilleur.blue_student.entity.KisakiEntity;
-import com.licht_meilleur.blue_student.entity.MarieEntity;
-import com.licht_meilleur.blue_student.entity.NozomiEntity;
-import com.licht_meilleur.blue_student.entity.ShirokoEntity;
+import com.licht_meilleur.blue_student.entity.*;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -42,6 +35,9 @@ public final class ModStudents {
     public static final ResourceKey<EntityType<?>> NOZOMI_KEY =
             createKey("nozomi");
 
+    public static final ResourceKey<EntityType<?>> MIYU_KEY =
+            createKey("miyu");
+
 
     public static EntityType<ShirokoEntity> SHIROKO;
     public static EntityType<HoshinoEntity> HOSHINO;
@@ -51,6 +47,7 @@ public final class ModStudents {
     public static EntityType<MarieEntity> MARIE;
     public static EntityType<HikariEntity> HIKARI;
     public static EntityType<NozomiEntity> NOZOMI;
+    public static EntityType<MiyuEntity> MIYU;
 
     private static boolean fabricRegistered;
     private static boolean bound;
@@ -151,6 +148,17 @@ public final class ModStudents {
                         .build(NOZOMI_KEY)
         );
 
+        MIYU = Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                MIYU_KEY.identifier(),
+                EntityType.Builder.of(
+                                MiyuEntity::new,
+                                MobCategory.CREATURE
+                        )
+                        .sized(0.6F, 1.95F)
+                        .build(MIYU_KEY)
+        );
+
         bound = true;
     }
 
@@ -163,7 +171,8 @@ public final class ModStudents {
             EntityType<AliceEntity> alice,
             EntityType<MarieEntity> marie,
             EntityType<HikariEntity> hikari,
-            EntityType<NozomiEntity> nozomi
+            EntityType<NozomiEntity> nozomi,
+            EntityType<MiyuEntity> miyu
     ) {
         if (bound) {
             throw new IllegalStateException(
@@ -179,7 +188,7 @@ public final class ModStudents {
         MARIE = marie;
         HIKARI = hikari;
         NOZOMI = nozomi;
-
+        MIYU = miyu;
         bound = true;
     }
 

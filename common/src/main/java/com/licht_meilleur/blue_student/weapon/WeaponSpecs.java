@@ -88,6 +88,16 @@ public class WeaponSpecs {
             WeaponSpec.FxType.BULLET, 1.0f, 6,WeaponSpec.MuzzleLocator.MUZZLE
     );
 
+    // =========================
+    // ミユ
+    // =========================
+    public static final WeaponSpec MIYU_MAIN = WeaponSpec.hitscan(
+            25, 2, 2.5f, 5.0f, 0.04f, 1, 0.5f, true,
+            4.0, 25.0,
+            9, 20, 0, 3.5, false,
+            WeaponSpec.FxType.BULLET, 1.0f, 6,WeaponSpec.MuzzleLocator.MUZZLE
+    );
+
             // =========================
     // BR（ホシノ）
     // =========================
@@ -207,6 +217,7 @@ public class WeaponSpecs {
             case MARIE   -> MARIE_MAIN;
             case HIKARI  -> HIKARI_MAIN;
             case NOZOMI  -> NOZOMI_MAIN;
+            case MIYU -> MIYU_MAIN;
         };
     }
 

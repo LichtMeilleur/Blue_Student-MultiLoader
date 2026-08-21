@@ -1,16 +1,16 @@
-[188月2026 09:24:41.229] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 262ms
-[188月2026 09:24:41.241] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 11.0.13 (CLIENT in DEV)
-[188月2026 09:24:41.241] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: J:\minecraft orgenal mod with GPT\blue_student\neoforge\run
-[188月2026 09:24:41.283] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 108) in 19ms
-[188月2026 09:24:41.284] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
-[188月2026 09:24:41.284] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/11.0.13/c9c89eaf35535990110088224d188748d81eaecf/loader-11.0.13.jar
-[188月2026 09:24:41.285] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/11.0.13/491a1bedecb33802fa118cae384b60f91f6f0241/earlydisplay-11.0.13.jar
-[188月2026 09:24:41.288] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
-[188月2026 09:24:41.735] [ForkJoinPool.commonPool-worker-10/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
-[188月2026 09:24:41.773] [fml-loadingscreen/INFO] [net.neoforged.fml.earlydisplay.render.LoadingScreenRenderer/]: GL info: NVIDIA GeForce GTX 1650/PCIe/SSE2 GL version 3.3.0 NVIDIA 596.49, NVIDIA Corporation
-[188月2026 09:24:41.787] [ForkJoinPool.commonPool-worker-10/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates blue_student%%J:\minecraft orgenal mod with GPT\blue_student\neoforge\build\classes\java\main;blue_student%%J:\minecraft orgenal mod with GPT\blue_student\neoforge\build\resources\main from env
-[188月2026 09:24:41.949] [ForkJoinPool.commonPool-worker-10/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
-[188月2026 09:24:41.951] [ForkJoinPool.commonPool-worker-10/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+[208月2026 16:55:51.127] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 105ms
+[208月2026 16:55:51.206] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 11.0.13 (CLIENT in DEV)
+[208月2026 16:55:51.207] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: J:\minecraft orgenal mod with GPT\blue_student\neoforge\run
+[208月2026 16:55:51.268] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 108) in 19ms
+[208月2026 16:55:51.268] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[208月2026 16:55:51.269] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/11.0.13/c9c89eaf35535990110088224d188748d81eaecf/loader-11.0.13.jar
+[208月2026 16:55:51.269] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/11.0.13/491a1bedecb33802fa118cae384b60f91f6f0241/earlydisplay-11.0.13.jar
+[208月2026 16:55:51.272] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[208月2026 16:55:51.716] [ForkJoinPool.commonPool-worker-14/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[208月2026 16:55:51.762] [fml-loadingscreen/INFO] [net.neoforged.fml.earlydisplay.render.LoadingScreenRenderer/]: GL info: NVIDIA GeForce GTX 1650/PCIe/SSE2 GL version 3.3.0 NVIDIA 596.49, NVIDIA Corporation
+[208月2026 16:55:51.778] [ForkJoinPool.commonPool-worker-14/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates blue_student%%J:\minecraft orgenal mod with GPT\blue_student\neoforge\build\classes\java\main;blue_student%%J:\minecraft orgenal mod with GPT\blue_student\neoforge\build\resources\main from env
+[208月2026 16:55:51.973] [ForkJoinPool.commonPool-worker-14/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[208月2026 16:55:51.974] [ForkJoinPool.commonPool-worker-14/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
      Mod List:
 		Name Version (Mod Id)
 
@@ -18,257 +18,272 @@
 		GeckoLib 5 5.5.1 (geckolib)
 		Minecraft 26.1.2 (minecraft)
 		NeoForge 26.1.2.43-beta (neoforge)
-[188月2026 09:24:42.078] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.3+mixin.0.8.7/41c4a3984a80f4679e759fb9f495587acc5cdac7/sponge-mixin-0.17.3+mixin.0.8.7.jar Service=FML Env=CLIENT
-[188月2026 09:24:42.095] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
-[188月2026 09:24:42.095] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.43-beta/6b8b2150f4db76b1ac1890aba0033359fd84abba/neoforge-26.1.2.43-beta-universal.jar > net.neoforged.neoforge-coremods-26.1.2.43-beta.jar
-[188月2026 09:24:42.152] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
+[208月2026 16:55:52.099] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.3+mixin.0.8.7/41c4a3984a80f4679e759fb9f495587acc5cdac7/sponge-mixin-0.17.3+mixin.0.8.7.jar Service=FML Env=CLIENT
+[208月2026 16:55:52.109] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
+[208月2026 16:55:52.110] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.43-beta/6b8b2150f4db76b1ac1890aba0033359fd84abba/neoforge-26.1.2.43-beta-universal.jar > net.neoforged.neoforge-coremods-26.1.2.43-beta.jar
+[208月2026 16:55:52.190] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
  - blue_student (composite(folder(J:/minecraft orgenal mod with GPT/blue_student/neoforge/build/classes/java/main), folder(J:/minecraft orgenal mod with GPT/blue_student/neoforge/build/resources/main)))
  - geckolib (jar(C:/Users/Owner/.gradle/caches/modules-2/files-2.1/curse.maven/geckolib-388172/7913641/ea53340011e1794bfdd01e3dc5fdef83afd83d1c/geckolib-388172-7913641.jar))
  - minecraft (composite(filtered(jar(J:/minecraft orgenal mod with GPT/blue_student/neoforge/build/moddev/artifacts/minecraft-patched-26.1.2.43-beta.jar)), filtered(jar(J:/minecraft orgenal mod with GPT/blue_student/neoforge/build/moddev/artifacts/minecraft-patched-26.1.2.43-beta.jar))))
  - mixinextras.neoforge (jar(C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.43-beta/6b8b2150f4db76b1ac1890aba0033359fd84abba/neoforge-26.1.2.43-beta-universal.jar > mixinextras-neoforge-0.5.4.jar))
  - neoforge (composite(filtered(jar(C:/Users/Owner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.43-beta/6b8b2150f4db76b1ac1890aba0033359fd84abba/neoforge-26.1.2.43-beta-universal.jar))))
  - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
-[188月2026 09:24:42.159] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 13ms
-[188月2026 09:24:43.068] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 294 Datafixer optimizations took 184 milliseconds
-[188月2026 09:24:43.113] [pool-9-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
-[188月2026 09:24:45.818] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[188月2026 09:24:45.819] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
-[188月2026 09:24:45.821] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[188月2026 09:24:45.821] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[188月2026 09:24:45.822] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[188月2026 09:24:45.823] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
-[188月2026 09:24:45.824] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
-[188月2026 09:24:45.824] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
-[188月2026 09:24:45.825] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
-[188月2026 09:24:45.826] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [waypoint, modify, waypoint, color, reset] and [waypoint, modify, waypoint, color, color] with inputs: [reset]
-[188月2026 09:24:45.861] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.1.2.43-beta, for MC 26.1.2
-[188月2026 09:24:45.864] [modloading-worker-0/INFO] [blue_student/]: [BlueStudent] NeoForge initialization start
-[188月2026 09:24:45.876] [modloading-worker-0/INFO] [blue_student/]: [BlueStudent] ModLoot init skipped for NeoForge
-[188月2026 09:24:45.876] [modloading-worker-0/INFO] [blue_student/]: [BlueStudent] NeoForge initialization registration complete
-[188月2026 09:24:46.197] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
-[188月2026 09:24:46.207] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
-[188月2026 09:24:46.262] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.4.1+2
-[188月2026 09:24:46.357] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
-[188月2026 09:24:47.029] [Render thread/INFO] [blue_student/]: [BlueStudentClient] Registering NeoForge renderers
-[188月2026 09:24:47.152] [modloading-sync-worker/INFO] [blue_student/]: Bound NeoForge entity types to common registry references
-[188月2026 09:24:47.156] [modloading-sync-worker/INFO] [blue_student/]: [BlueStudent] Common registry references bound
-[188月2026 09:24:47.208] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/geckolib, mod/blue_student, mod/neoforge
-[188月2026 09:24:47.255] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-17.0.01.hex, loading
-[188月2026 09:24:47.255] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_pua-17.0.01.hex, loading
-[188月2026 09:24:47.268] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-17.0.01.hex, loading
-[188月2026 09:24:47.462] [resourceLoad/ERROR] [GeckoLib/]: Duplicate locator name found in bone 'root': 'towing'
-[188月2026 09:24:47.597] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelDiscovery/]: Missing block model: blue_student:block/craft_chamber
-[188月2026 09:24:47.599] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelDiscovery/]: Missing block model: blue_student:block/tablet
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=shiroko]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=hoshino]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=hina]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=alice]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=kisaki]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=marie]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=hikari]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=nozomi]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=shiroko]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=hoshino]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=hina]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=alice]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=kisaki]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=marie]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=hikari]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=nozomi]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=shiroko]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=hoshino]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=hina]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=alice]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=kisaki]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=marie]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=hikari]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=nozomi]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=shiroko]'
-[188月2026 09:24:47.826] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=hoshino]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=hina]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=alice]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=kisaki]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=marie]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=hikari]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=nozomi]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=shiroko]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=hoshino]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=hina]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=alice]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=kisaki]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=marie]'
-[188月2026 09:24:47.827] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=hikari]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=nozomi]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=shiroko]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=hoshino]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=hina]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=alice]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=kisaki]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=marie]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=hikari]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=nozomi]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=shiroko]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=hoshino]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=hina]'
-[188月2026 09:24:47.828] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=alice]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=kisaki]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=marie]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=hikari]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=nozomi]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=shiroko]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=hoshino]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=hina]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=alice]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=kisaki]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=marie]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=hikari]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=nozomi]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=shiroko]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=hoshino]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=hina]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=alice]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=kisaki]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=marie]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=hikari]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=nozomi]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=shiroko]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=hoshino]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=hina]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=alice]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=kisaki]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=marie]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=hikari]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=nozomi]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=shiroko]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=hoshino]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=hina]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=alice]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=kisaki]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=marie]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=hikari]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=nozomi]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=shiroko]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=hoshino]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=hina]'
-[188月2026 09:24:47.829] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=alice]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=kisaki]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=marie]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=hikari]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=nozomi]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=shiroko]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=hoshino]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=hina]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=alice]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=kisaki]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=marie]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=hikari]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=nozomi]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=shiroko]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=hoshino]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=hina]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=alice]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=kisaki]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=marie]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=hikari]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=nozomi]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=shiroko]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=hoshino]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=hina]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=alice]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=kisaki]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=marie]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=hikari]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=nozomi]'
-[188月2026 09:24:47.830] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=shiroko]'
-[188月2026 09:24:47.831] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=hoshino]'
-[188月2026 09:24:47.831] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=hina]'
-[188月2026 09:24:47.831] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=alice]'
-[188月2026 09:24:47.831] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=kisaki]'
-[188月2026 09:24:47.831] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=marie]'
-[188月2026 09:24:47.831] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=hikari]'
-[188月2026 09:24:47.831] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=nozomi]'
-[188月2026 09:24:47.890] [Render thread/WARN] [com.mojang.blaze3d.opengl.GlProgram/]: neoforge:pipeline/item_translucent_unlit shader program does not use sampler Sampler2 defined in the pipeline. This might be a bug.
-[188月2026 09:24:47.895] [Render thread/WARN] [com.mojang.blaze3d.opengl.GlProgram/]: neoforge:pipeline/item_cutout_unlit shader program does not use sampler Sampler2 defined in the pipeline. This might be a bug.
-[188月2026 09:24:47.944] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device OpenAL Soft on スピーカー (USB PnP Audio Device)
-[188月2026 09:24:47.945] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
-[188月2026 09:24:47.945] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[188月2026 09:24:47.956] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
-[188月2026 09:24:47.957] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
-[188月2026 09:24:47.967] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[188月2026 09:24:47.976] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
-[188月2026 09:24:47.977] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
-[188月2026 09:24:48.016] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
-[188月2026 09:24:48.020] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
-[188月2026 09:24:48.021] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
-[188月2026 09:24:48.021] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
-[188月2026 09:24:48.024] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
-[188月2026 09:24:48.031] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
-[188月2026 09:24:48.040] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
-[188月2026 09:24:48.045] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
-[188月2026 09:24:48.046] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
-[188月2026 09:24:48.109] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
-[188月2026 09:24:48.148] [Render thread/INFO] [GeckoLib/]: Loaded 20 models and 20 animations from resources
-[188月2026 09:25:04.267] [Worker-Main-4/ERROR] [net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener/]: Couldn't parse data file 'neoforge:global_loot_modifiers' from 'neoforge:loot_modifiers/global_loot_modifiers.json': DataResult.Error['No key type in MapLike[{"replace":false,"entries":["blue_student:add_ticket_to_chests"]}]']
-[188月2026 09:25:04.393] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1515 recipes
-[188月2026 09:25:04.398] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1617 advancements
-[188月2026 09:25:04.400] [Render thread/INFO] [net.neoforged.neoforge.common.crafting.RecipePriorityManager/]: Loaded 0 recipe priority overrides
-[188月2026 09:25:04.511] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 26.1.2
-[188月2026 09:25:04.511] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
-[188月2026 09:25:04.713] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 0 persistent chunks...
-[188月2026 09:25:04.714] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: スポーン地点を準備中：16%
-[188月2026 09:25:04.726] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:overworld
-[188月2026 09:25:04.928] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_end
-[188月2026 09:25:04.971] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_nether
-[188月2026 09:25:05.081] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[188月2026 09:25:05.081] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[188月2026 09:25:05.081] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[188月2026 09:25:05.081] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
-[188月2026 09:25:05.083] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
-[188月2026 09:25:05.399] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 49 chunks for player spawn...
-[188月2026 09:25:05.399] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: スポーン地点を準備中：16%
-[188月2026 09:25:05.584] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Time elapsed: 871 ms
-[188月2026 09:25:05.764] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:1e9ed458] logged in with entity id 85 at (-66.5130092380326, 70.5783462980124, -80.33268817259786)
-[188月2026 09:25:05.795] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Devがゲームに参加しました
-[188月2026 09:25:05.864] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Ignoring chat session from Dev due to missing Services public key
-[188月2026 09:25:05.879] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 16, from 10
-[188月2026 09:25:05.880] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 12, from 0
-[188月2026 09:25:05.890] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
-[188月2026 09:25:05.909] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 31 advancements
-[188月2026 09:25:05.959] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
-[188月2026 09:25:06.110] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
-[188月2026 09:25:06.122] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
-[188月2026 09:25:06.182] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
-[188月2026 09:25:06.207] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
-[188月2026 09:25:06.236] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
-[188月2026 09:25:06.303] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
-[188月2026 09:25:06.491] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
-[188月2026 09:25:07.191] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
-[188月2026 09:25:09.522] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
-[188月2026 09:25:15.819] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 512 reached during a single frame. New capacity will be 1024.
-[188月2026 09:25:27.120] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 1024 reached during a single frame. New capacity will be 2048.
-[188月2026 09:26:13.544] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
-[188月2026 09:26:33.038] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
-[188月2026 09:26:56.555] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 44 advancements
-[188月2026 09:26:58.254] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 48 advancements
-[188月2026 09:27:14.785] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Devが進捗[金属を手に入れる]を達成しました
-[188月2026 09:27:14.805] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Devが進捗[金属を手に入れる]を達成しました
-[188月2026 09:27:14.808] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 78 advancements
-[188月2026 09:27:27.488] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
-[188月2026 09:27:37.934] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
-[188月2026 09:27:37.961] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:overworld
-[188月2026 09:27:37.970] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_end
-[188月2026 09:27:37.971] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_nether
-[188月2026 09:27:38.484] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
-[188月2026 09:27:38.485] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
-[188月2026 09:27:38.520] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev lost connection: 切断されました
-[188月2026 09:27:38.520] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Devがゲームを退出しました
-[188月2026 09:27:38.545] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
-[188月2026 09:27:38.545] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
-[188月2026 09:27:38.644] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:overworld
-[188月2026 09:27:39.736] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_end
-[188月2026 09:27:39.783] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_nether
-[188月2026 09:27:39.999] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[188月2026 09:27:39.999] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[188月2026 09:27:39.999] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[188月2026 09:27:39.999] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
-[188月2026 09:27:41.558] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
+[208月2026 16:55:52.196] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 11ms
+[208月2026 16:55:52.949] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 294 Datafixer optimizations took 193 milliseconds
+[208月2026 16:55:52.955] [pool-9-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
+[208月2026 16:55:55.459] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[208月2026 16:55:55.460] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[208月2026 16:55:55.461] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[208月2026 16:55:55.462] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[208月2026 16:55:55.462] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[208月2026 16:55:55.463] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[208月2026 16:55:55.463] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
+[208月2026 16:55:55.466] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[208月2026 16:55:55.466] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
+[208月2026 16:55:55.467] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [waypoint, modify, waypoint, color, reset] and [waypoint, modify, waypoint, color, color] with inputs: [reset]
+[208月2026 16:55:55.509] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.1.2.43-beta, for MC 26.1.2
+[208月2026 16:55:55.512] [modloading-worker-0/INFO] [blue_student/]: [BlueStudent] NeoForge initialization start
+[208月2026 16:55:55.522] [modloading-worker-0/INFO] [blue_student/]: [BlueStudent] ModLoot init skipped for NeoForge
+[208月2026 16:55:55.523] [modloading-worker-0/INFO] [blue_student/]: [BlueStudent] NeoForge initialization registration complete
+[208月2026 16:55:55.838] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[208月2026 16:55:55.872] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
+[208月2026 16:55:55.948] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.4.1+2
+[208月2026 16:55:56.055] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[208月2026 16:55:56.655] [Render thread/INFO] [blue_student/]: [BlueStudentClient] Registering NeoForge renderers
+[208月2026 16:55:56.793] [modloading-sync-worker/INFO] [blue_student/]: Bound NeoForge entity types to common registry references
+[208月2026 16:55:56.795] [modloading-sync-worker/INFO] [blue_student/]: [BlueStudent] Common registry references bound
+[208月2026 16:55:56.851] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/geckolib, mod/blue_student, mod/neoforge
+[208月2026 16:55:56.926] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-17.0.01.hex, loading
+[208月2026 16:55:56.934] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_pua-17.0.01.hex, loading
+[208月2026 16:55:57.043] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-17.0.01.hex, loading
+[208月2026 16:55:57.152] [resourceLoad/ERROR] [GeckoLib/]: Duplicate locator name found in bone 'root': 'towing'
+[208月2026 16:55:57.337] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelDiscovery/]: Missing block model: blue_student:block/craft_chamber
+[208月2026 16:55:57.346] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelDiscovery/]: Missing block model: blue_student:block/tablet
+[208月2026 16:55:57.574] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=shiroko]'
+[208月2026 16:55:57.574] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=hoshino]'
+[208月2026 16:55:57.574] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=hina]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=alice]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=kisaki]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=marie]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=hikari]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=head,student=nozomi]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=shiroko]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=hoshino]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=hina]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=alice]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=kisaki]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=marie]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=hikari]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=upper,part=foot,student=nozomi]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=shiroko]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=hoshino]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=hina]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=alice]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=kisaki]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=marie]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=hikari]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=head,student=nozomi]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=shiroko]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=hoshino]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=hina]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=alice]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=kisaki]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=marie]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=hikari]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=north,half=lower,part=foot,student=nozomi]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=shiroko]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=hoshino]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=hina]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=alice]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=kisaki]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=marie]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=hikari]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=head,student=nozomi]'
+[208月2026 16:55:57.576] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=shiroko]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=hoshino]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=hina]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=alice]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=kisaki]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=marie]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=hikari]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=upper,part=foot,student=nozomi]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=shiroko]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=hoshino]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=hina]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=alice]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=kisaki]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=marie]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=hikari]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=head,student=nozomi]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=shiroko]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=hoshino]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=hina]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=alice]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=kisaki]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=marie]'
+[208月2026 16:55:57.577] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=hikari]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=south,half=lower,part=foot,student=nozomi]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=shiroko]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=hoshino]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=hina]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=alice]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=kisaki]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=marie]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=hikari]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=head,student=nozomi]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=shiroko]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=hoshino]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=hina]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=alice]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=kisaki]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=marie]'
+[208月2026 16:55:57.578] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=hikari]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=upper,part=foot,student=nozomi]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=shiroko]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=hoshino]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=hina]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=alice]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=kisaki]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=marie]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=hikari]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=head,student=nozomi]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=shiroko]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=hoshino]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=hina]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=alice]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=kisaki]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=marie]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=hikari]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=west,half=lower,part=foot,student=nozomi]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=shiroko]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=hoshino]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=hina]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=alice]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=kisaki]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=marie]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=hikari]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=head,student=nozomi]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=shiroko]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=hoshino]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=hina]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=alice]'
+[208月2026 16:55:57.579] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=kisaki]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=marie]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=hikari]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=upper,part=foot,student=nozomi]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=shiroko]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=hoshino]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=hina]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=alice]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=kisaki]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=marie]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=hikari]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=head,student=nozomi]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=shiroko]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=hoshino]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=hina]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=alice]'
+[208月2026 16:55:57.581] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=kisaki]'
+[208月2026 16:55:57.582] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=marie]'
+[208月2026 16:55:57.582] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=hikari]'
+[208月2026 16:55:57.582] [resourceLoad/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing model for variant: 'Block{blue_student:only_bed}[facing=east,half=lower,part=foot,student=nozomi]'
+[208月2026 16:55:57.632] [Render thread/WARN] [com.mojang.blaze3d.opengl.GlProgram/]: neoforge:pipeline/item_cutout_unlit shader program does not use sampler Sampler2 defined in the pipeline. This might be a bug.
+[208月2026 16:55:57.638] [Render thread/WARN] [com.mojang.blaze3d.opengl.GlProgram/]: neoforge:pipeline/item_translucent_unlit shader program does not use sampler Sampler2 defined in the pipeline. This might be a bug.
+[208月2026 16:55:57.669] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device OpenAL Soft on スピーカー (USB PnP Audio Device)
+[208月2026 16:55:57.671] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
+[208月2026 16:55:57.671] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[208月2026 16:55:57.682] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[208月2026 16:55:57.687] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[208月2026 16:55:57.696] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[208月2026 16:55:57.735] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[208月2026 16:55:57.736] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[208月2026 16:55:57.793] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[208月2026 16:55:57.842] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[208月2026 16:55:57.842] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[208月2026 16:55:57.843] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[208月2026 16:55:57.854] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[208月2026 16:55:57.860] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[208月2026 16:55:57.877] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[208月2026 16:55:57.883] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[208月2026 16:55:57.883] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[208月2026 16:55:57.967] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[208月2026 16:55:58.002] [Render thread/INFO] [GeckoLib/]: Loaded 20 models and 20 animations from resources
+[208月2026 16:56:03.913] [Worker-Main-15/ERROR] [net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener/]: Couldn't parse data file 'neoforge:global_loot_modifiers' from 'neoforge:loot_modifiers/global_loot_modifiers.json': DataResult.Error['No key type in MapLike[{"replace":false,"entries":["blue_student:add_ticket_to_chests"]}]']
+[208月2026 16:56:04.058] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1515 recipes
+[208月2026 16:56:04.063] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1617 advancements
+[208月2026 16:56:04.064] [Render thread/INFO] [net.neoforged.neoforge.common.crafting.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[208月2026 16:56:04.260] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 26.1.2
+[208月2026 16:56:04.260] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[208月2026 16:56:04.575] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 98 persistent chunks...
+[208月2026 16:56:04.575] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: スポーン地点を準備中：6%
+[208月2026 16:56:05.075] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: スポーン地点を準備中：66%
+[208月2026 16:56:05.077] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:overworld
+[208月2026 16:56:05.366] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_nether
+[208月2026 16:56:05.636] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_end
+[208月2026 16:56:05.760] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[208月2026 16:56:05.760] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[208月2026 16:56:05.760] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[208月2026 16:56:05.760] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
+[208月2026 16:56:05.762] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[208月2026 16:56:06.066] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 13 chunks for player spawn...
+[208月2026 16:56:06.067] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: スポーン地点を準備中：68%
+[208月2026 16:56:06.113] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: スポーン地点を準備中：73%
+[208月2026 16:56:06.363] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Time elapsed: 1789 ms
+[208月2026 16:56:06.706] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:75181871] logged in with entity id 119 at (-63.39696271001584, 70.0, -84.22457424380524)
+[208月2026 16:56:06.735] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Devがゲームに参加しました
+[208月2026 16:56:06.797] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Ignoring chat session from Dev due to missing Services public key
+[208月2026 16:56:06.821] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[208月2026 16:56:06.830] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 16, from 10
+[208月2026 16:56:06.831] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 12, from 0
+[208月2026 16:56:06.842] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 78 advancements
+[208月2026 16:56:06.890] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[208月2026 16:56:06.991] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[208月2026 16:56:07.028] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[208月2026 16:56:07.275] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[208月2026 16:56:07.302] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[208月2026 16:56:07.392] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[208月2026 16:56:07.908] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[208月2026 16:56:08.309] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[208月2026 16:56:08.594] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[208月2026 16:56:08.790] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[208月2026 16:56:16.339] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[208月2026 16:56:24.525] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:56:25.942] [Render thread/INFO] [net.minecraft.client.renderer.DynamicUniformStorage/]: Resizing Chunk Sections UBO, capacity limit of 1024 reached during a single frame. New capacity will be 2048.
+[208月2026 16:56:32.490] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [ENTITY] dimension=minecraft:the_nether student=SHIROKO uuid=ab5f82b9-b8e3-4e23-86cb-e74ba007f2fb owner=380df991-f603-344c-a090-369bad2a924a ai=FOLLOW pos=BlockPos{x=-14, y=66, z=-11}
+[208月2026 16:56:32.492] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] ===== Blue Student dimension check =====
+[208月2026 16:56:32.492] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] オーバーワールド : 0
+[208月2026 16:56:32.492] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] ネザー : 1
+[208月2026 16:56:32.492] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] エンド : 0
+[208月2026 16:56:32.492] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] 全次元合計 : 1
+[208月2026 16:56:53.842] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [ENTITY] dimension=minecraft:overworld student=SHIROKO uuid=16c02a00-88f8-43da-9743-58442a15044c owner=380df991-f603-344c-a090-369bad2a924a ai=FOLLOW pos=BlockPos{x=-67, y=70, z=-79}
+[208月2026 16:56:53.842] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] ===== Blue Student dimension check =====
+[208月2026 16:56:53.842] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] オーバーワールド : 1
+[208月2026 16:56:53.842] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] ネザー : 0
+[208月2026 16:56:53.842] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] エンド : 0
+[208月2026 16:56:53.842] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] 全次元合計 : 1
+[208月2026 16:56:56.574] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:56:56.575] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:57:12.524] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Summoned
+[208月2026 16:57:25.176] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:57:36.765] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:57:36.765] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:57:46.915] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:57:59.516] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Received passengers for unknown entity
+[208月2026 16:58:07.163] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[208月2026 16:58:07.190] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:overworld
+[208月2026 16:58:07.197] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_nether
+[208月2026 16:58:07.198] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_end
+[208月2026 16:58:07.764] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[208月2026 16:58:07.764] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[208月2026 16:58:07.817] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev lost connection: 切断されました
+[208月2026 16:58:07.817] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Devがゲームを退出しました
+[208月2026 16:58:07.854] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
+[208月2026 16:58:07.855] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[208月2026 16:58:07.911] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:overworld
+[208月2026 16:58:08.535] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_nether
+[208月2026 16:58:08.718] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新規ワールド]'/minecraft:the_end
+[208月2026 16:58:08.798] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[208月2026 16:58:08.798] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[208月2026 16:58:08.798] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[208月2026 16:58:08.798] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
+[208月2026 16:58:33.164] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!

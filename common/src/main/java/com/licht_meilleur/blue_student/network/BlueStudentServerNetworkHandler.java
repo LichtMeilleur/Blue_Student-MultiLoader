@@ -3,15 +3,7 @@ package com.licht_meilleur.blue_student.network;
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.block.entity.CraftChamberBlockEntity;
 import com.licht_meilleur.blue_student.craft_chamber.CraftChamberRecipes;
-import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
-import com.licht_meilleur.blue_student.entity.AliceEntity;
-import com.licht_meilleur.blue_student.entity.HikariEntity;
-import com.licht_meilleur.blue_student.entity.HinaEntity;
-import com.licht_meilleur.blue_student.entity.HoshinoEntity;
-import com.licht_meilleur.blue_student.entity.KisakiEntity;
-import com.licht_meilleur.blue_student.entity.MarieEntity;
-import com.licht_meilleur.blue_student.entity.NozomiEntity;
-import com.licht_meilleur.blue_student.entity.ShirokoEntity;
+import com.licht_meilleur.blue_student.entity.*;
 import com.licht_meilleur.blue_student.registry.ModItems;
 import com.licht_meilleur.blue_student.registry.ModStudents;
 import com.licht_meilleur.blue_student.state.StudentWorldState;
@@ -620,6 +612,11 @@ public final class BlueStudentServerNetworkHandler {
                             ModStudents.NOZOMI,
                             level
                     );
+            case MIYU ->
+                    new MiyuEntity(
+                        ModStudents.MIYU,
+                        level
+            );
         };
     }
 

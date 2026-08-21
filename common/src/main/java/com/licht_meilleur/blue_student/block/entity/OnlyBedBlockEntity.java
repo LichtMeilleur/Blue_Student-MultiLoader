@@ -67,6 +67,7 @@ public class OnlyBedBlockEntity extends BlockEntity implements GeoBlockEntity {
             case MARIE   -> "textures/entity/marie_bed.png";
             case HIKARI  -> "textures/entity/hikari_bed.png";
             case NOZOMI  -> "textures/entity/nozomi_bed.png";
+            case MIYU    -> "textures/entity/miyu_bed.png";
         };
     }
 

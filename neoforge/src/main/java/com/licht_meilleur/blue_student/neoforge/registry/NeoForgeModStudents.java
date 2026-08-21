@@ -1,13 +1,6 @@
 package com.licht_meilleur.blue_student.neoforge.registry;
 
-import com.licht_meilleur.blue_student.entity.AliceEntity;
-import com.licht_meilleur.blue_student.entity.HikariEntity;
-import com.licht_meilleur.blue_student.entity.HinaEntity;
-import com.licht_meilleur.blue_student.entity.HoshinoEntity;
-import com.licht_meilleur.blue_student.entity.KisakiEntity;
-import com.licht_meilleur.blue_student.entity.MarieEntity;
-import com.licht_meilleur.blue_student.entity.NozomiEntity;
-import com.licht_meilleur.blue_student.entity.ShirokoEntity;
+import com.licht_meilleur.blue_student.entity.*;
 import com.licht_meilleur.blue_student.neoforge.NeoForgeBlueStudentMod;
 import com.licht_meilleur.blue_student.registry.ModStudents;
 import net.minecraft.core.registries.Registries;
@@ -146,6 +139,22 @@ public final class NeoForgeModStudents {
             );
 
 
+
+    public static final DeferredHolder<
+            EntityType<?>,
+            EntityType<MiyuEntity>
+            > MIYU =
+            ENTITY_TYPES.register(
+                    "miyu",
+                    () -> EntityType.Builder.of(
+                                    MiyuEntity::new,
+                                    MobCategory.CREATURE
+                            )
+                            .sized(0.6F, 1.95F)
+                            .build(ModStudents.MIYU_KEY)
+            );
+
+
     public static void register(
             IEventBus modBus
     ) {
@@ -162,7 +171,8 @@ public final class NeoForgeModStudents {
                 ALICE.get(),
                 MARIE.get(),
                 HIKARI.get(),
-                NOZOMI.get()
+                NOZOMI.get(),
+                MIYU.get()
         );
     }
 
