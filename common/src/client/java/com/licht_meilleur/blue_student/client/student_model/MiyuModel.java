@@ -5,8 +5,6 @@ import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.client.BaseStudentModel;
 import com.licht_meilleur.blue_student.client.StudentRenderTickets;
 import com.licht_meilleur.blue_student.entity.MiyuEntity;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 public class MiyuModel
@@ -43,21 +41,5 @@ public class MiyuModel
         return ghosting
                 ? GHOSTING_TEXTURE
                 : NORMAL_TEXTURE;
-    }
-
-    @Override
-    public RenderType getRenderType(
-            GeoRenderState renderState,
-            Identifier texture
-    ) {
-        boolean ghosting =
-                renderState.getOrDefaultGeckolibData(
-                        StudentRenderTickets.MIYU_GHOSTING,
-                        false
-                );
-
-        return ghosting
-                ? RenderTypes.entityTranslucent(texture)
-                : super.getRenderType(renderState, texture);
     }
 }

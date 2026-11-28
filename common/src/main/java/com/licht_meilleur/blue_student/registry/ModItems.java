@@ -1,6 +1,7 @@
 package com.licht_meilleur.blue_student.registry;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
+import com.licht_meilleur.blue_student.item.TransceiverItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -27,11 +28,15 @@ public final class ModItems {
             createKey("ticket");
 
 
+    public static final ResourceKey<Item> TRANSCEIVER_KEY =
+            createKey("transceiver");
+
     public static Item TABLET;
     public static Item CRAFT_CHAMBER;
     public static Item HOSHINO_BR_EQUIP_ITEM;
     public static Item ALICE_BR_EQUIP_ITEM;
     public static Item TICKET;
+    public static Item TRANSCEIVER;
 
 
     private static boolean fabricRegistered;
@@ -83,6 +88,12 @@ public final class ModItems {
                 BuiltInRegistries.ITEM,
                 TICKET_KEY.identifier(),
                 createTicket()
+        );
+
+        TRANSCEIVER = Registry.register(
+                BuiltInRegistries.ITEM,
+                TRANSCEIVER_KEY.identifier(),
+                createTransceiver()
         );
 
         bound = true;
@@ -139,13 +150,22 @@ public final class ModItems {
         );
     }
 
+    public static Item createTransceiver() {
+        return new TransceiverItem(
+                new Item.Properties()
+                        .setId(TRANSCEIVER_KEY)
+                        .stacksTo(1)
+        );
+    }
+
 
     public static void bindNeoForge(
             Item tablet,
             Item craftChamber,
             Item hoshinoBrEquipItem,
             Item aliceBrEquipItem,
-            Item ticket
+            Item ticket,
+            Item transceiver
     ) {
         if (bound) {
             throw new IllegalStateException(
@@ -158,6 +178,7 @@ public final class ModItems {
         HOSHINO_BR_EQUIP_ITEM = hoshinoBrEquipItem;
         ALICE_BR_EQUIP_ITEM = aliceBrEquipItem;
         TICKET = ticket;
+        TRANSCEIVER = transceiver;
 
         bound = true;
     }

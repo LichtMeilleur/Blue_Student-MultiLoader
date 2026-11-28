@@ -52,7 +52,7 @@ public class StudentReturnToOwnerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (student.getAiMode() != StudentAiMode.FOLLOW) return false;
+        if (!isFollowingAllowed()) return false;
 
         owner = resolveOwner();
         if (owner == null || !owner.isAlive()) return false;
@@ -74,7 +74,7 @@ public class StudentReturnToOwnerGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (student.getAiMode() != StudentAiMode.FOLLOW) return false;
+        if (!isFollowingAllowed()) return false;
         if (owner == null || !owner.isAlive()) return false;
         if (owner.level() != mob.level()) return false;
 
@@ -104,6 +104,10 @@ public class StudentReturnToOwnerGoal extends Goal {
         if (owner == null) return;
         if (!owner.isAlive()) return;
         if (owner.level() != mob.level()) return;
+        if (!isFollowingAllowed()) {
+            mob.getNavigation().stop();
+            return;
+        }
 
         lookAtOwner();
 
@@ -171,12 +175,18 @@ public class StudentReturnToOwnerGoal extends Goal {
     }
 
     private Player resolveOwner() {
+
         if (student instanceof AbstractStudentEntity se) {
-            Player p = se.getOwnerPlayer();
-            if (p != null) return p;
+            return se.getOwnerPlayer();
         }
 
-        return mob.level().getNearestPlayer(mob, 32.0);
+        if (student.getOwnerUuid() == null) {
+            return null;
+        }
+
+        return mob.level().getPlayerByUUID(
+                student.getOwnerUuid()
+        );
     }
 
     private void lookAtOwner() {
@@ -251,5 +261,18 @@ public class StudentReturnToOwnerGoal extends Goal {
 
         return w.getBlockState(p).getCollisionShape(w, p).isEmpty()
                 && w.getBlockState(p.above()).getCollisionShape(w, p.above()).isEmpty();
+    }
+
+    private boolean isFollowingAllowed() {
+
+        if (mob instanceof AbstractStudentEntity se) {
+
+            return !se.isLifeLockedForGoal()
+                    && se.getEffectiveAiMode()
+                    == StudentAiMode.FOLLOW;
+        }
+
+        return student.getAiMode()
+                == StudentAiMode.FOLLOW;
     }
 }

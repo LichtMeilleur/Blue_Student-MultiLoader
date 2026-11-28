@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.ai.br_ai;
 
+import com.licht_meilleur.blue_student.ai.StudentCombatArea;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentAnalyzer;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentRead;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
@@ -86,29 +87,41 @@ public class HoshinoBrCombatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
-        if (!isBr()) return false;
 
-        StudentAiMode mode = student.getAiMode();
-        if (mode != StudentAiMode.FOLLOW && mode != StudentAiMode.SECURITY) return false;
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
+
+        if (!isBr()) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                student
+        )) {
+            return false;
+        }
 
         LivingEntity cur = mob.getTarget();
+
         if (isValidCombatTarget(cur)) {
+
             target = cur;
+
             return true;
         }
 
         target = findTargetLoose();
+
         if (target != null) {
+
             mob.setTarget(target);
+
             return true;
         }
 
-        Player owner = resolveOwner();
-        if (owner != null && owner.level() == mob.level()) {
-            double dOwner = mob.distanceToSqr(owner);
-            if (dOwner > 22.0 * 22.0) return false;
-        }
+        mob.setTarget(null);
 
         return false;
     }
@@ -124,13 +137,38 @@ public class HoshinoBrCombatGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
-        if (!isBr()) return false;
 
-        StudentAiMode mode = student.getAiMode();
-        if (mode != StudentAiMode.FOLLOW && mode != StudentAiMode.SECURITY) return false;
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
 
-        if (!isValidCombatTarget(target)) {
+        if (!isBr()) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                student
+        )) {
+            return false;
+        }
+
+        return isValidCombatTarget(target);
+    }
+
+    private boolean isValidCombatTarget(
+            LivingEntity entity
+    ) {
+        if (entity == null
+                || !entity.isAlive()
+                || !(entity instanceof Monster)) {
+            return false;
+        }
+
+        if (!StudentCombatArea.isTargetInsideArea(
+                student,
+                entity
+        )) {
             return false;
         }
 
@@ -140,22 +178,11 @@ public class HoshinoBrCombatGoal extends Goal {
                 IStudentEntity.FireChannel.MAIN
         );
 
-        double keep = main.range + DETECT_EXTRA + 6.0;
-        return mob.distanceToSqr(target) <= keep * keep;
-    }
+        double keep =
+                main.range + DETECT_EXTRA + 6.0D;
 
-    private boolean isValidCombatTarget(LivingEntity e) {
-        if (e == null) return false;
-        if (!e.isAlive()) return false;
-        if (!(e instanceof Monster)) return false;
-
-        WeaponSpec main = WeaponSpecs.forStudent(
-                student.getStudentId(),
-                StudentForm.BR,
-                IStudentEntity.FireChannel.MAIN
-        );
-        double keep = main.range + DETECT_EXTRA + 6.0;
-        return mob.distanceToSqr(e) <= keep * keep;
+        return mob.distanceToSqr(entity)
+                <= keep * keep;
     }
 
     private LivingEntity findTargetLoose() {

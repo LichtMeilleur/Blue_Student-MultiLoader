@@ -1,25 +1,20 @@
 package com.licht_meilleur.blue_student.entity;
 
 import com.geckolib.animation.RawAnimation;
-import com.licht_meilleur.blue_student.ai.StudentAimGoal;
-import com.licht_meilleur.blue_student.ai.StudentCliffAvoidGoal;
-import com.licht_meilleur.blue_student.ai.StudentCombatGoal;
-import com.licht_meilleur.blue_student.ai.StudentEatGoal;
-import com.licht_meilleur.blue_student.ai.StudentEvadeGoal;
-import com.licht_meilleur.blue_student.ai.StudentFollowGoal;
-import com.licht_meilleur.blue_student.ai.StudentReturnToOwnerGoal;
-import com.licht_meilleur.blue_student.ai.StudentRideWithOwnerGoal;
-import com.licht_meilleur.blue_student.ai.StudentSecurityGoal;
-import com.licht_meilleur.blue_student.ai.StudentStuckEscapeGoal;
+import com.licht_meilleur.blue_student.ai.*;
 import com.licht_meilleur.blue_student.ai.only.MiyuGhostingGoal;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
 import com.licht_meilleur.blue_student.student.StudentId;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -147,93 +142,67 @@ public class MiyuEntity extends AbstractStudentEntity {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(
-                0,
-                new StudentRideWithOwnerGoal(this, this)
-        );
 
-        this.goalSelector.addGoal(
-                1,
-                new FloatGoal(this)
-        );
+        int priority = 0;
 
-        this.goalSelector.addGoal(
-                2,
-                new MiyuGhostingGoal(this)
-        );
+        // 特殊状態
+        this.goalSelector.addGoal(priority++,
+                new StudentRideWithOwnerGoal(this, this));
 
-        this.goalSelector.addGoal(
-                3,
-                new StudentEvadeGoal(this, this)
-        );
+        this.goalSelector.addGoal(priority++,
+                new FloatGoal(this));
 
-        this.goalSelector.addGoal(
-                4,
-                new StudentStuckEscapeGoal(this, this)
-        );
+        // 固有スキル
+        this.goalSelector.addGoal(priority++,
+                new MiyuGhostingGoal(this));
 
-        this.goalSelector.addGoal(
-                5,
-                new StudentCliffAvoidGoal(this)
-        );
+        // 回避・移動補助
+        this.goalSelector.addGoal(priority++,
+                new StudentEvadeGoal(this, this));
 
-        this.goalSelector.addGoal(
-                6,
+        this.goalSelector.addGoal(priority++,
+                new StudentFireLaneAvoidGoal(this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentStuckEscapeGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentCliffAvoidGoal(this));
+
+        // 警備・集合・オーナー帰還
+        this.goalSelector.addGoal(priority,
+                new StudentSecurityGoal(this, 1.0D));
+
+        this.goalSelector.addGoal(priority++,
                 new StudentReturnToOwnerGoal(
-                        this,
-                        this,
+                        this, this,
                         1.35D,
                         28.0D,
                         2.5D,
                         48.0D,
                         20
-                )
-        );
+                ));
 
-        this.goalSelector.addGoal(
-                7,
-                new StudentAimGoal(this, this)
-        );
+        // 遮蔽物
+        this.goalSelector.addGoal(priority++,
+                new StudentCoverGoal(this));
 
-        this.goalSelector.addGoal(
-                8,
-                new StudentCombatGoal(this, this)
-        );
+        // 照準・戦闘
+        this.goalSelector.addGoal(priority++,
+                new StudentAimGoal(this, this));
 
-        this.goalSelector.addGoal(
-                9,
-                new PanicGoal(this, 1.25D)
-        );
+        this.goalSelector.addGoal(priority++,
+                new StudentCombatGoal(this, this));
 
-        this.goalSelector.addGoal(
-                10,
-                new StudentFollowGoal(this, this, 1.1D)
-        );
+        // その他
+        this.goalSelector.addGoal(priority++,
+                new PanicGoal(this, 1.25D));
 
-        this.goalSelector.addGoal(
-                11,
-                new StudentSecurityGoal(
-                        this,
-                        this,
-                        new StudentSecurityGoal.ISecurityPosProvider() {
-                            @Override
-                            public BlockPos getSecurityPos() {
-                                return MiyuEntity.this.getSecurityPos();
-                            }
+        this.goalSelector.addGoal(priority++,
+                new StudentFollowGoal(this, this, 1.1D));
 
-                            @Override
-                            public void setSecurityPos(BlockPos position) {
-                                MiyuEntity.this.setSecurityPos(position);
-                            }
-                        },
-                        1.0D
-                )
-        );
-
-        this.goalSelector.addGoal(
-                12,
-                new StudentEatGoal(this, this)
-        );
+        this.goalSelector.addGoal(priority++,
+                new StudentEatGoal(this, this));
     }
 
     @Override
@@ -269,6 +238,50 @@ public class MiyuEntity extends AbstractStudentEntity {
                 && !isLifeLockedForGoal();
     }
 
+    private void playGhostingStartEffects() {
+        if (!(this.level()
+                instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        double effectY =
+                this.getY()
+                        + this.getBbHeight() * 0.5D;
+
+        serverLevel.sendParticles(
+                ParticleTypes.REVERSE_PORTAL,
+                this.getX(),
+                effectY,
+                this.getZ(),
+                24,
+                0.35D,
+                0.65D,
+                0.35D,
+                0.03D
+        );
+
+        serverLevel.sendParticles(
+                ParticleTypes.END_ROD,
+                this.getX(),
+                effectY,
+                this.getZ(),
+                6,
+                0.25D,
+                0.55D,
+                0.25D,
+                0.01D
+        );
+
+        serverLevel.playSound(
+                null,
+                this.blockPosition(),
+                SoundEvents.ILLUSIONER_MIRROR_MOVE,
+                SoundSource.NEUTRAL,
+                0.8F,
+                1.2F
+        );
+    }
+
     public boolean hasIncomingThreat() {
         if (this.level().isClientSide()) {
             return false;
@@ -287,8 +300,11 @@ public class MiyuEntity extends AbstractStudentEntity {
             return;
         }
 
-        ghostingTicks = GHOSTING_TIME_TICKS;
-        ghostingCooldownTicks = GHOSTING_COOLDOWN_TICKS;
+        ghostingTicks =
+                GHOSTING_TIME_TICKS;
+
+        ghostingCooldownTicks =
+                GHOSTING_COOLDOWN_TICKS;
 
         this.entityData.set(
                 GHOSTING_ACTIVE,
@@ -297,9 +313,12 @@ public class MiyuEntity extends AbstractStudentEntity {
 
         this.entityData.set(
                 GHOSTING_TRIGGER,
-                this.entityData.get(GHOSTING_TRIGGER) + 1
+                this.entityData.get(
+                        GHOSTING_TRIGGER
+                ) + 1
         );
 
+        playGhostingStartEffects();
         clearMobTargets();
     }
 

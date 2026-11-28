@@ -2803,6 +2803,11 @@
 					"pivot": [2.81884, 15.5566, 0.0175]
 				},
 				{
+					"name": "eat_item_locator",
+					"parent": "RightHand",
+					"pivot": [2.81884, 15.5566, 0.0175]
+				},
+				{
 					"name": "gun_hand",
 					"parent": "RightHand",
 					"pivot": [-3, 13.9, 0.8],

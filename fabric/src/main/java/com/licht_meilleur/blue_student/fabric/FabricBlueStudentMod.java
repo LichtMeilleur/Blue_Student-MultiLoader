@@ -134,6 +134,7 @@ public final class FabricBlueStudentMod
     }
 
     private static void registerStudentAttributes() {
+
         FabricDefaultAttributeRegistry.register(
                 ModStudents.SHIROKO,
                 AbstractStudentEntity.createAttributes()
@@ -171,6 +172,11 @@ public final class FabricBlueStudentMod
 
         FabricDefaultAttributeRegistry.register(
                 ModStudents.NOZOMI,
+                AbstractStudentEntity.createAttributes()
+        );
+
+        FabricDefaultAttributeRegistry.register(
+                ModStudents.MIYU,
                 AbstractStudentEntity.createAttributes()
         );
     }

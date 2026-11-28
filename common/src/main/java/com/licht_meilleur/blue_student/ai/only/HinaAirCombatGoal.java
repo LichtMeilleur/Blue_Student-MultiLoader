@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.ai.only;
 
+import com.licht_meilleur.blue_student.ai.StudentCombatArea;
 import com.licht_meilleur.blue_student.entity.HinaEntity;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
@@ -48,19 +49,75 @@ public class HinaAirCombatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!mob.isFlying()) return false;
+
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
+
+        if (!mob.isFlying()
+                || mob.isFlyLanding()) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                student
+        )) {
+            return false;
+        }
 
         target = mob.getTarget();
-        if (target == null || !target.isAlive()) {
+
+        if (!(target instanceof Monster)
+                || !StudentCombatArea.isTargetInsideArea(
+                student,
+                target
+        )) {
+
             target = findNearestHostile();
         }
 
-        return target != null && target.isAlive();
+        if (target == null) {
+            return false;
+        }
+
+        mob.setTarget(target);
+
+        return true;
     }
 
     @Override
     public boolean canContinueToUse() {
-        return mob.isFlying() && target != null && target.isAlive();
+
+        if (!mob.isFlying()
+                || mob.isFlyLanding()) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                student
+        )) {
+            return false;
+        }
+
+        if (!StudentCombatArea.isTargetInsideArea(
+                student,
+                target
+        )) {
+            return false;
+        }
+
+        WeaponSpec spec =
+                WeaponSpecs.forStudent(
+                        student.getStudentId()
+                );
+
+        double keep =
+                Math.max(12.0D, spec.range) + 8.0D;
+
+        return mob.distanceToSqr(target)
+                <= keep * keep;
     }
 
     @Override
@@ -75,9 +132,24 @@ public class HinaAirCombatGoal extends Goal {
 
     @Override
     public void stop() {
+
         mob.setFlyShooting(false);
+
+        if (mob.getTarget() == target) {
+            mob.setTarget(null);
+        }
+
         target = null;
+
         mob.getNavigation().stop();
+
+        Vec3 velocity = mob.getDeltaMovement();
+
+        mob.setDeltaMovement(
+                0.0D,
+                velocity.y,
+                0.0D
+        );
     }
 
     @Override
@@ -135,6 +207,11 @@ public class HinaAirCombatGoal extends Goal {
         double t = mob.tickCount * 0.12;
         orbitPos = orbitPos.add(Math.cos(t) * 0.8, 0, Math.sin(t) * 0.8);
 
+        orbitPos = StudentCombatArea.clampMovePosition(
+                student,
+                orbitPos
+        );
+
         double groundY = findGroundY();
         double desiredYFromGround = groundY + HOVER_AGL;
         double desiredYFromTarget = target.getEyeY() + 3.5;
@@ -161,7 +238,19 @@ public class HinaAirCombatGoal extends Goal {
 
         mob.getNavigation().stop();
         mob.setNoGravity(true);
-        mob.setDeltaMovement(vxz.x, vy, vxz.z);
+        Vec3 velocity = new Vec3(
+                vxz.x,
+                vy,
+                vxz.z
+        );
+
+        velocity = StudentCombatArea.clampMoveVelocity(
+                mob,
+                student,
+                velocity
+        );
+
+        mob.setDeltaMovement(velocity);
         mob.fallDistance = 0;
 
         if (vxz.lengthSqr() > 1.0e-6) {
@@ -173,17 +262,41 @@ public class HinaAirCombatGoal extends Goal {
     }
 
     private LivingEntity findNearestHostile() {
-        if (!(mob.level() instanceof ServerLevel sw)) return null;
 
-        WeaponSpec spec = WeaponSpecs.forStudent(student.getStudentId());
-        double r = Math.max(12.0, spec.range);
+        if (!(mob.level() instanceof ServerLevel sw)) {
+            return null;
+        }
 
-        AABB box = mob.getBoundingBox().inflate(r);
+        WeaponSpec spec =
+                WeaponSpecs.forStudent(
+                        student.getStudentId()
+                );
 
-        return sw.getEntitiesOfClass(LivingEntity.class, box, e ->
-                        e.isAlive() && e instanceof Monster && e != mob)
+        double radius =
+                Math.max(12.0D, spec.range);
+
+        AABB box =
+                mob.getBoundingBox().inflate(radius);
+
+        return sw.getEntitiesOfClass(
+                        LivingEntity.class,
+                        box,
+                        entity ->
+                                entity.isAlive()
+                                        && entity instanceof Monster
+                                        && entity != mob
+                                        && StudentCombatArea
+                                        .isTargetInsideArea(
+                                                student,
+                                                entity
+                                        )
+                )
                 .stream()
-                .min(Comparator.comparingDouble(mob::distanceToSqr))
+                .min(
+                        Comparator.comparingDouble(
+                                mob::distanceToSqr
+                        )
+                )
                 .orElse(null);
     }
 

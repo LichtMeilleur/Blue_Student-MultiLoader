@@ -167,6 +167,7 @@ key_key.debug.profilingChart:key.keyboard.1
 key_key.debug.fpsCharts:key.keyboard.2
 key_key.debug.networkCharts:key.keyboard.3
 key_key.debug.lightmapTexture:key.keyboard.4
+key_key.blue_student.open_transceiver:key.keyboard.o
 soundCategory_master:1.0
 soundCategory_music:1.0
 soundCategory_record:1.0

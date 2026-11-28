@@ -1,27 +1,21 @@
 {
   "stats": {
     "minecraft:used": {
-      "minecraft:flint_and_steel": 1,
-      "blue_student:craft_chamber": 2,
-      "minecraft:netherite_sword": 11,
-      "blue_student:tablet": 1,
-      "minecraft:obsidian": 11
+      "blue_student:transceiver": 15,
+      "minecraft:spider_spawn_egg": 1,
+      "minecraft:crafting_table": 1,
+      "blue_student:tablet": 2
     },
     "minecraft:custom": {
-      "minecraft:time_since_rest": 18714,
-      "minecraft:walk_one_cm": 43042,
-      "minecraft:total_world_time": 12050,
-      "minecraft:leave_game": 4,
-      "minecraft:fly_one_cm": 3976,
-      "minecraft:sneak_time": 13,
-      "minecraft:play_time": 11760,
-      "minecraft:damage_dealt": 280,
-      "minecraft:jump": 10,
-      "minecraft:time_since_death": 11760
-    },
-    "minecraft:picked_up": {
-      "blue_student:alice_br_equip_item": 1,
-      "blue_student:craft_chamber": 1
+      "minecraft:interact_with_crafting_table": 1,
+      "minecraft:sprint_one_cm": 195,
+      "minecraft:time_since_rest": 16554,
+      "minecraft:walk_one_cm": 16788,
+      "minecraft:total_world_time": 8921,
+      "minecraft:leave_game": 8,
+      "minecraft:play_time": 8277,
+      "minecraft:jump": 8,
+      "minecraft:time_since_death": 8277
     }
   },
   "DataVersion": 4790

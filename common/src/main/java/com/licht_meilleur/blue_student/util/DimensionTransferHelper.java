@@ -435,6 +435,10 @@ public final class DimensionTransferHelper {
                     destination,
                     EntitySpawnReason.LOAD
             );
+            case MIYU -> ModStudents.MIYU.create(
+                    destination,
+                    EntitySpawnReason.LOAD
+            );
         };
 
         return raw instanceof AbstractStudentEntity student

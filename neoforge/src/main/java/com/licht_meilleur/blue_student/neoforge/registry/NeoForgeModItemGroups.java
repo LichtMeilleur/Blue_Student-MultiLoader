@@ -33,6 +33,9 @@ public final class NeoForgeModItemGroups {
                                     .get(),
                             NeoForgeModItems
                                     .ALICE_BR_EQUIP_ITEM
+                                    .get(),
+                            NeoForgeModItems
+                                    .TRANSCEIVER
                                     .get()
                     )
             );

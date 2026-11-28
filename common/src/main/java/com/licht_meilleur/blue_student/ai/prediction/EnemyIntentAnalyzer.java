@@ -12,7 +12,14 @@ public final class EnemyIntentAnalyzer {
 
     private EnemyIntentAnalyzer() {}
 
-    private static final Map<UUID, TargetState> CACHE = new ConcurrentHashMap<>();
+    private record ObservationKey(
+            UUID observer,
+            UUID target
+    ) {
+    }
+
+    private static final Map<ObservationKey, TargetState>
+            CACHE = new ConcurrentHashMap<>();
 
     private static final double CLOSE_EPS = 0.08;
     private static final double BACK_EPS = 0.08;
@@ -28,16 +35,63 @@ public final class EnemyIntentAnalyzer {
         }
 
         UUID id = target.getUUID();
-        TargetState prev = CACHE.computeIfAbsent(id, k -> new TargetState());
+        ObservationKey key = new ObservationKey(
+                self.getUUID(),
+                target.getUUID()
+        );
+
+        TargetState prev = CACHE.computeIfAbsent(
+                key,
+                ignored -> new TargetState()
+        );
+
+        long now = self.level().getGameTime();
 
         double dist = self.distanceTo(target);
+
         Vec3 pos = target.position();
-        Vec3 motion = pos.subtract(prev.lastPos);
+
+        Vec3 selfPos = self.position();
+
+        if (prev.init && prev.lastGameTime == now
+                && prev.lastRead != null) {
+
+            return prev.lastRead;
+        }
+
+        long elapsed = prev.init
+                ? now - prev.lastGameTime
+                : 0L;
+
+        boolean validHistory =
+                prev.init
+                        && elapsed > 0L
+                        && elapsed <= 20L;
+
+        Vec3 motion = validHistory
+                ? pos.subtract(prev.lastPos)
+                .scale(1.0D / elapsed)
+                : Vec3.ZERO;
+
         double speed = motion.length();
 
-        double deltaDist = prev.init ? (dist - prev.lastDist) : 0.0;
+        /*
+         * 生徒自身が移動したことによる
+         * 距離変化を敵の接近と誤認しない。
+         */
+        double deltaDist = validHistory
+                ? selfPos.distanceTo(pos)
+                  - selfPos.distanceTo(prev.lastPos)
+                : 0.0D;
 
-        int stillTicks = speed <= STILL_EPS ? prev.stillTicks + 1 : 0;
+        if (validHistory) {
+            deltaDist /= elapsed;
+        }
+
+        int stillTicks = validHistory
+                && speed <= STILL_EPS
+                ? prev.stillTicks + (int) elapsed
+                : 0;
 
         boolean canSee = self.hasLineOfSight(target);
 
@@ -148,14 +202,31 @@ public final class EnemyIntentAnalyzer {
     }
 
     private static class TargetState {
+
         boolean init = false;
+
         double lastDist;
+
         Vec3 lastPos = Vec3.ZERO;
+
         int stillTicks;
+
+        long lastGameTime;
+
+        EnemyIntentRead lastRead;
     }
-    public static void clear(net.minecraft.world.entity.LivingEntity target) {
-        if (target == null) return;
-        CACHE.remove(target.getUUID());
+    public static void clear(LivingEntity target) {
+
+        if (target == null) {
+            return;
+        }
+
+        UUID id = target.getUUID();
+
+        CACHE.keySet().removeIf(
+                key -> key.target().equals(id)
+                        || key.observer().equals(id)
+        );
     }
 
     public static void clearAll() {

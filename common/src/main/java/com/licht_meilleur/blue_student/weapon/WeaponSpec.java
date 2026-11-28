@@ -11,7 +11,8 @@ public class WeaponSpec {
         BULLET,     // 普通の弾
         SHOTGUN,    // 散弾
         RAILGUN_HYPER,
-        RAILGUN     // 太ビーム
+        RAILGUN,     // 太ビーム
+        SNIPER
     }
 
     // ★追加：マズル種別（誤字防止）

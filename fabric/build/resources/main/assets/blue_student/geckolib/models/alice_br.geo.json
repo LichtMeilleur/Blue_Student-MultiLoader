@@ -2240,6 +2240,11 @@
 					"pivot": [-2.08945, 8.90167, 0]
 				},
 				{
+					"name": "eat_item_locator",
+					"parent": "RightHand",
+					"pivot": [-2.08945, 8.90167, 0]
+				},
+				{
 					"name": "gun_hand",
 					"parent": "RightHand",
 					"pivot": [-2.6, 10.6, -0.1],
@@ -5648,6 +5653,18 @@
 					"name": "molang",
 					"parent": "Root",
 					"pivot": [0, -0.21, 0]
+				},
+				{
+					"name": "LeftLeg2",
+					"pivot": [1.08, 12.09, 0]
+				},
+				{
+					"name": "LeftSideTail3",
+					"pivot": [3.2113, 20.96174, 2.25304]
+				},
+				{
+					"name": "LeftSideTail4",
+					"pivot": [4.2113, 17.16174, 3.15304]
 				}
 			]
 		}

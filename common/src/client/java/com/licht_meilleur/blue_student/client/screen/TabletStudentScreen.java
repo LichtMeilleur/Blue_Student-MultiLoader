@@ -28,6 +28,12 @@ public class TabletStudentScreen extends Screen {
     private static final int FACE_X = 33;
     private static final int FACE_Y = 20;
 
+    private static final int FACE_W = 50;
+    private static final int FACE_H = 54;
+
+    private static final int FACE_TEXTURE_W = 128;
+    private static final int FACE_TEXTURE_H = 128;
+
     private static final int NAME_X = 95;
     private static final int NAME_Y = 28;
     private static final int HP_X = 95;
@@ -208,14 +214,21 @@ public class TabletStudentScreen extends Screen {
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 this.sid.getFaceTexture(),
+
                 this.x0 + FACE_X,
                 this.y0 + FACE_Y,
+
                 0.0F,
                 0.0F,
-                50,
-                50,
-                50,
-                50
+
+                FACE_W,
+                FACE_H,
+
+                FACE_TEXTURE_W,
+                FACE_TEXTURE_H,
+
+                FACE_TEXTURE_W,
+                FACE_TEXTURE_H
         );
 
         Identifier equipSlotTex = com.licht_meilleur.blue_student.student.StudentEquipments.getBrSlotTexture(this.sid);

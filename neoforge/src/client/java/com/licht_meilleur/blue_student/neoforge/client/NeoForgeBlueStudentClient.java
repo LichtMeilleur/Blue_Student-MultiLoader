@@ -15,14 +15,9 @@ import com.licht_meilleur.blue_student.client.projectile.SonicBeamRenderer;
 import com.licht_meilleur.blue_student.client.screen.CraftChamberScreen;
 import com.licht_meilleur.blue_student.client.screen.StudentScreen;
 import com.licht_meilleur.blue_student.client.screen.TabletScreen;
-import com.licht_meilleur.blue_student.client.student_renderer.AliceRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.HikariRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.HinaRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.HoshinoRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.KisakiRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.MarieRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.NozomiRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.ShirokoRenderer;
+import com.licht_meilleur.blue_student.client.student_renderer.*;
+import com.licht_meilleur.blue_student.client.transceiver.RallyPointRenderer;
+import com.licht_meilleur.blue_student.client.transceiver.TransceiverClientInput;
 import com.licht_meilleur.blue_student.clienthook.TabletScreenOpener;
 import com.licht_meilleur.blue_student.neoforge.NeoForgeBlueStudentMod;
 import com.licht_meilleur.blue_student.neoforge.client.network.BlueStudentNeoForgeClientNetwork;
@@ -30,13 +25,14 @@ import com.licht_meilleur.blue_student.neoforge.registry.NeoForgeModBlockEntitie
 import com.licht_meilleur.blue_student.neoforge.registry.NeoForgeModEntities;
 import com.licht_meilleur.blue_student.neoforge.registry.NeoForgeModScreenHandlers;
 import com.licht_meilleur.blue_student.neoforge.registry.NeoForgeModStudents;
+import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import org.joml.Quaternionf;
 
 @EventBusSubscriber(
         modid = NeoForgeBlueStudentMod.MOD_ID,
@@ -120,6 +116,11 @@ public final class NeoForgeBlueStudentClient {
         event.registerEntityRenderer(
                 NeoForgeModStudents.NOZOMI.get(),
                 NozomiRenderer::new
+        );
+
+        event.registerEntityRenderer(
+                NeoForgeModStudents.MIYU.get(),
+                MiyuRenderer::new
         );
 
         /*
@@ -230,5 +231,40 @@ public final class NeoForgeBlueStudentClient {
                 .registerClientPayloads(
                         event
                 );
+    }
+
+    @SubscribeEvent
+    public static void registerKeyMappings(
+            RegisterKeyMappingsEvent event
+    ) {
+        event.register(
+                TransceiverClientInput.OPEN_MENU
+        );
+    }
+
+    @SubscribeEvent
+    public static void clientTick(
+            ClientTickEvent.Post event
+    ) {
+        TransceiverClientInput.tick(
+                Minecraft.getInstance()
+        );
+    }
+
+    @SubscribeEvent
+    public static void submitRallyPoint(
+            SubmitCustomGeometryEvent event
+    ) {
+
+        var camera =
+                event.getLevelRenderState()
+                        .cameraRenderState;
+
+        RallyPointRenderer.submit(
+                event.getPoseStack(),
+                event.getSubmitNodeCollector(),
+                camera.pos,
+                new Quaternionf(camera.orientation)
+        );
     }
 }

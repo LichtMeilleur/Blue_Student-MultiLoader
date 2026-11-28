@@ -29,30 +29,59 @@ public class StudentRideWithOwnerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
 
-        StudentAiMode mode = student.getAiMode();
-        if (mode != StudentAiMode.FOLLOW && mode != StudentAiMode.SECURITY) return false;
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
+
+        if (!canRideWithOwner()) {
+            return false;
+        }
 
         owner = resolveOwner();
-        if (owner == null || !owner.isAlive()) return false;
+
+        if (owner == null
+                || !owner.isAlive()
+                || owner.level() != mob.level()) {
+            return false;
+        }
 
         ownerVehicle = owner.getVehicle();
 
-        if (!isBoatLike(ownerVehicle)) return false;
+        if (!isBoatLike(ownerVehicle)) {
+            return false;
+        }
 
-        if (mob.getVehicle() == ownerVehicle) return false;
+        if (mob.getVehicle() == ownerVehicle) {
+            return false;
+        }
 
-        return mob.distanceToSqr(owner) < (5.0 * 5.0);
+        return mob.distanceToSqr(owner)
+                < 5.0D * 5.0D;
     }
 
     @Override
     public boolean canContinueToUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
-        if (owner == null || !owner.isAlive()) return false;
+
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
+
+        if (!canRideWithOwner()) {
+            return false;
+        }
+
+        if (owner == null
+                || !owner.isAlive()
+                || owner.level() != mob.level()) {
+            return false;
+        }
 
         ownerVehicle = owner.getVehicle();
-        if (!isBoatLike(ownerVehicle)) return false;
+
+        if (!isBoatLike(ownerVehicle)) {
+            return false;
+        }
 
         return mob.getVehicle() != ownerVehicle;
     }
@@ -64,6 +93,9 @@ public class StudentRideWithOwnerGoal extends Goal {
 
     @Override
     public void stop() {
+
+        mob.getNavigation().stop();
+
         owner = null;
         ownerVehicle = null;
     }
@@ -83,14 +115,38 @@ public class StudentRideWithOwnerGoal extends Goal {
     }
 
     private Player resolveOwner() {
+
         if (student instanceof AbstractStudentEntity se) {
-            Player p = se.getOwnerPlayer();
-            if (p != null) return p;
+            return se.getOwnerPlayer();
         }
-        return mob.level().getNearestPlayer(mob, 32.0);
+
+        if (student.getOwnerUuid() == null) {
+            return null;
+        }
+
+        return mob.level().getPlayerByUUID(
+                student.getOwnerUuid()
+        );
     }
 
     private boolean isBoatLike(Entity e) {
         return (e instanceof Boat) || (e instanceof ChestBoat);
+    }
+
+    private boolean canRideWithOwner() {
+
+        if (mob instanceof AbstractStudentEntity se) {
+
+            if (se.isLifeLockedForGoal()
+                    || se.hasTransceiverCommand()) {
+                return false;
+            }
+        }
+
+        StudentAiMode mode =
+                student.getAiMode();
+
+        return mode == StudentAiMode.FOLLOW
+                || mode == StudentAiMode.SECURITY;
     }
 }

@@ -1,5 +1,7 @@
 package com.licht_meilleur.blue_student.ai;
 
+import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentAnalyzer;
+import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentRead;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.student.StudentAiMode;
@@ -9,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +36,7 @@ public class StudentEvadeGoal extends Goal {
     private static final int EVADE_DURATION = 10;
     private static final int STEP_COOLDOWN = 60;
     private static final double STEP_DIST = 3.0;
-    private static final double STEP_SPEED = 3.0;
+    private static final double STEP_SPEED = 0.65D;
     private static final double MAX_DROP = 2.0;
 
     private static final int EVADE_GLOBAL_COOLDOWN = 60;
@@ -49,36 +52,94 @@ public class StudentEvadeGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        StudentAiMode mode = student.getAiMode();
-        if (mob instanceof AbstractStudentEntity ase && ase.isBrActionActiveServer()) return false;
-        if (mode != StudentAiMode.FOLLOW && mode != StudentAiMode.SECURITY) return false;
-        if (mob.level().isClientSide()) return false;
 
-        if (mob.tickCount - lastEvadeStartAge < EVADE_GLOBAL_COOLDOWN) return false;
+        if (mob.level().isClientSide()) {
+            return false;
+        }
+
+        if (mob instanceof AbstractStudentEntity ase) {
+
+            if (ase.isLifeLockedForGoal()
+                    || ase.isBrActionActiveServer()) {
+
+                return false;
+            }
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                student
+        )) {
+            return false;
+        }
+
+        if (mob.isNoGravity()
+                || !mob.onGround()) {
+            return false;
+        }
+
+        if (mob.tickCount - lastEvadeStartAge
+                < EVADE_GLOBAL_COOLDOWN) {
+
+            return false;
+        }
 
         target = mob.getTarget();
+
         if (target == null || !target.isAlive()) {
+
             target = findNearestHostile();
         }
-        if (target == null) return false;
 
-        WeaponSpec spec = WeaponSpecs.forStudent(student.getStudentId());
+        if (target == null) {
+            return false;
+        }
+
+        if (!StudentCombatArea.isTargetInsideArea(
+                student,
+                target
+        )) {
+            return false;
+        }
+
         double dist = mob.distanceTo(target);
 
-        double danger = Math.max(5.0, spec.preferredMinRange);
-        return dist < danger;
+        if (target instanceof Creeper
+                && dist <= 5.0D) {
+
+            return true;
+        }
+
+        EnemyIntentRead read =
+                EnemyIntentAnalyzer.analyze(
+                        mob,
+                        target
+                );
+
+        /*
+         * 距離だけではなく、接近動作や
+         * 攻撃の危険性によって回避。
+         */
+        return dist <= 3.0D
+                && read.meleeThreat >= 0.65D
+                && read.targetingSelf
+                && (
+                read.closingIn
+                        || mob.hurtTime > 0
+        );
     }
 
     @Override
     public boolean canContinueToUse() {
-        if (evadeTicks > 0) return true;
-
-        if (target == null || !target.isAlive()) return false;
-
-        WeaponSpec spec = WeaponSpecs.forStudent(student.getStudentId());
-        double dist = mob.distanceTo(target);
-
-        return dist < (spec.preferredMinRange + 1.5);
+        /*
+         * 退避先がない場所でこのGoalを保持し続けると、
+         * MOVEとLOOKを占有して射撃AIまで止めてしまう。
+         * 10tickの回避動作が終わったら必ず明け渡し、
+         * 次の60tickは再発動クールダウン中に迎撃可能にする。
+         */
+        return evadeTicks > 0
+                && target != null
+                && target.isAlive();
     }
 
     @Override
@@ -104,9 +165,22 @@ public class StudentEvadeGoal extends Goal {
         if (stepCooldown > 0) stepCooldown--;
 
         if (stepCooldown == 0) {
+
             boolean stepped = tryStep8DirFreeSpace();
+
             if (stepped) {
+
                 stepCooldown = STEP_COOLDOWN;
+
+            } else {
+
+                /*
+                 * 回避先が存在しなければ、
+                 * 直ちに通常戦闘へ戻す。
+                 */
+                evadeTicks = 0;
+
+                return;
             }
         }
 
@@ -120,8 +194,31 @@ public class StudentEvadeGoal extends Goal {
 
     private boolean tryStep8DirFreeSpace() {
         float yaw = mob.getYRot();
-        Vec3 forward = yawToDir(yaw);
-        Vec3 right = new Vec3(-forward.z, 0, forward.x);
+        Vec3 forward =
+                target.position().subtract(
+                        mob.position()
+                );
+
+        forward = new Vec3(
+                forward.x,
+                0.0D,
+                forward.z
+        );
+
+        if (forward.lengthSqr() < 1.0E-6D) {
+
+            forward = yawToDir(mob.getYRot());
+
+        } else {
+
+            forward = forward.normalize();
+        }
+
+        Vec3 right = new Vec3(
+                -forward.z,
+                0.0D,
+                forward.x
+        );
 
         Vec3[] dirs = new Vec3[] {
                 forward.scale(-1.0),
@@ -198,21 +295,14 @@ public class StudentEvadeGoal extends Goal {
         return score;
     }
 
-    private Vec3 clampToGuardAreaIfNeeded(Vec3 desired) {
-        if (student.getAiMode() != StudentAiMode.SECURITY) return desired;
+    private Vec3 clampToGuardAreaIfNeeded(
+            Vec3 desired
+    ) {
 
-        BlockPos guard = student.getSecurityPos();
-        if (guard == null) return desired;
-
-        Vec3 center = new Vec3(guard.getX() + 0.5, guard.getY() + 0.5, guard.getZ() + 0.5);
-        Vec3 v = desired.subtract(center);
-
-        double r = GUARD_RADIUS;
-        if (v.lengthSqr() > r * r) {
-            Vec3 clamped = center.add(v.normalize().scale(r));
-            return new Vec3(clamped.x, desired.y, clamped.z);
-        }
-        return desired;
+        return StudentCombatArea.clampMovePosition(
+                student,
+                desired
+        );
     }
 
     private boolean isSafeStepDestination(Vec3 from, Vec3 to) {

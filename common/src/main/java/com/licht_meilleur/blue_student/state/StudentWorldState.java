@@ -1185,4 +1185,39 @@ public final class StudentWorldState extends SavedData {
             );
         }
     }
+
+    /**
+     * 指定プレイヤーが召喚済みの生徒を取得する。
+     * チャンクの読み込み状態には依存しない。
+     */
+    public long getOwnedStudentMask(UUID ownerUuid) {
+        if (ownerUuid == null) {
+            return 0L;
+        }
+
+        long mask = 0L;
+
+        for (StudentData data : studentByCoreKey.values()) {
+            if (!ownerUuid.equals(data.owner)) {
+                continue;
+            }
+
+            StudentPresenceState presence =
+                    StudentPresenceState.fromKey(data.presence);
+
+            if (presence == StudentPresenceState.UNSUMMONED
+                    || presence == StudentPresenceState.PACKED) {
+                continue;
+            }
+
+            for (StudentId id : StudentId.values()) {
+                if (id.asString().equals(data.studentId)) {
+                    mask |= 1L << id.ordinal();
+                    break;
+                }
+            }
+        }
+
+        return mask;
+    }
 }

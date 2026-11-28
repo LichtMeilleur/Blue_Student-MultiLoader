@@ -11,6 +11,7 @@ import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
 import com.licht_meilleur.blue_student.block.OnlyBedBlock;
 import com.licht_meilleur.blue_student.block.entity.OnlyBedBlockEntity;
+import com.licht_meilleur.blue_student.command.TransceiverCommandManager;
 import com.licht_meilleur.blue_student.inventory.MenuOpeningBridge;
 import com.licht_meilleur.blue_student.inventory.StudentInventory;
 import com.licht_meilleur.blue_student.inventory.StudentMenuData;
@@ -78,6 +79,7 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     public static final String ANIM_FALL   = "animation.model.fall";
     public static final String ANIM_EXIT   = "animation.model.exit";
     public static final String ANIM_ACTION = "animation.model.action";
+    public static final String ANIM_EAT = "animation.model.eat";
 
     private static final EntityDataAccessor<Integer> SHOT_TRIGGER =
             SynchedEntityData.defineId(AbstractStudentEntity.class, EntityDataSerializers.INT);
@@ -125,7 +127,7 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     private static final RawAnimation JUMP   = RawAnimation.begin().thenPlay(ANIM_JUMP);
     private static final RawAnimation FALL   = RawAnimation.begin().thenLoop(ANIM_FALL);
     private static final RawAnimation ACTION = RawAnimation.begin().thenPlay(ANIM_ACTION);
-
+    private static final RawAnimation EAT = RawAnimation.begin().thenPlay(ANIM_EAT);
 
     private static final int DODGE_ANIM_TICKS = 10;
     private static final int JUMP_ANIM_TICKS  = 8;
@@ -223,6 +225,11 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     private StudentBrAction lastLoggedBrAction = null;
     private String lastLoggedBrAnim = null;
 
+    @Nullable
+    private BlockPos transceiverTargetPos;
+
+    private long transceiverCommandRevision = -1L;
+
     protected AbstractStudentEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
 
@@ -266,6 +273,11 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         builder.define(BR_ACTION_VER, 0);
 
         builder.define(SHOT_VER, 0);
+
+        builder.define(
+                EATING_STACK,
+                ItemStack.EMPTY
+        );
 
     }
 
@@ -589,6 +601,7 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             owRespawnCooldown--;
         }
 
+
         /*
          * 次元移動はStudentDimensionSyncManagerに一元化する。
          * ここからhandleFollowDimTransfer()は呼ばない。
@@ -675,6 +688,16 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
                         blockPosition()
                 );
             }
+        }
+
+        /*
+         * トランシーバーの指示を定期的に取得する。
+         */
+        if (this.tickCount % 10 == 0) {
+
+            TransceiverCommandManager.syncStudentCommand(
+                    this
+            );
         }
     }
 
@@ -1150,7 +1173,10 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         RawAnimation ov = getOverrideAnimationIfAny();
         if (ov != null) return ov;
 
-        if (clientEatTicks > 0) return ACTION;
+        if (clientEatTicks > 0
+                && !getEatingStackForRender().isEmpty()) {
+            return EAT;
+        }
         if (clientDodgeTicks > 0 && getForm() != StudentForm.BR) return DODGE;
 
         if (isPassenger()) return SIT;
@@ -1721,9 +1747,17 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     }
 
     public ItemStack getEatingStackForRender() {
-        if (eatingSlot < 0 || eatingSlot >= studentInventory.getContainerSize()) return ItemStack.EMPTY;
-        return studentInventory.getItem(eatingSlot);
+
+        return this.entityData.get(
+                EATING_STACK
+        );
     }
+
+    private static final EntityDataAccessor<ItemStack> EATING_STACK =
+            SynchedEntityData.defineId(
+                    AbstractStudentEntity.class,
+                    EntityDataSerializers.ITEM_STACK
+            );
 
     @Override
     public BlockPos getSecurityPos() {
@@ -1733,6 +1767,102 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     @Override
     public void setSecurityPos(BlockPos pos) {
         securityPos = pos;
+    }
+
+
+    /**
+     * トランシーバーによる一時的な移動指示。
+     */
+    public void startTransceiverCommand(
+            BlockPos position
+    ) {
+        if (level().isClientSide()
+                || position == null
+                || isLifeLockedForGoal()) {
+            return;
+        }
+
+        if (position.equals(this.transceiverTargetPos)) {
+            return;
+        }
+
+        this.transceiverTargetPos =
+                position.immutable();
+
+        if (this.isPassenger()) {
+            this.stopRiding();
+        }
+
+        this.setTarget(null);
+        this.getNavigation().stop();
+    }
+
+    /**
+     * 旧CommandManagerとの一時的な互換用。
+     * 時間制限は使用しない。
+     */
+    public void startTransceiverCommand(
+            BlockPos position,
+            int durationTicks
+    ) {
+        startTransceiverCommand(position);
+    }
+
+    /**
+     * 一時的な移動指示のみ解除する。
+     * 通常のAIモードと警備地点は変更しない。
+     */
+    public void cancelTransceiverCommand() {
+        if (level().isClientSide()
+                || !hasTransceiverCommand()) {
+            return;
+        }
+
+        this.transceiverTargetPos = null;
+        this.transceiverCommandRevision = -1L;
+
+        setTarget(null);
+        getNavigation().stop();
+    }
+
+    public boolean hasTransceiverCommand() {
+        return this.transceiverTargetPos != null;
+    }
+
+    @Nullable
+    public BlockPos getTransceiverTargetPos() {
+        return this.transceiverTargetPos;
+    }
+
+    public long getTransceiverCommandRevision() {
+        return this.transceiverCommandRevision;
+    }
+
+    public void setTransceiverCommandRevision(long revision) {
+        this.transceiverCommandRevision = revision;
+    }
+
+    /**
+     * Goalが参照する実際の行動モード。
+     */
+    public StudentAiMode getEffectiveAiMode() {
+        if (hasTransceiverCommand()) {
+            return StudentAiMode.SECURITY;
+        }
+
+        return getAiMode();
+    }
+
+    /**
+     * Goalが参照する実際の警備地点。
+     */
+    @Nullable
+    public BlockPos getEffectiveSecurityPos() {
+        if (hasTransceiverCommand()) {
+            return this.transceiverTargetPos;
+        }
+
+        return this.securityPos;
     }
 
     @Override
@@ -1928,9 +2058,48 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         requestEat();
     }
 
-    public void startEatingVisualFromGoal(int slot, int ticks) {
+    public void startEatingVisualFromGoal(
+            int slot,
+            int ticks
+    ) {
+        if (level().isClientSide()) {
+            return;
+        }
+
         eatingSlot = slot;
-        eatingServerTicks = ticks;
+        eatingServerTicks = Math.max(0, ticks);
+
+        if (ticks <= 0
+                || slot < 0
+                || slot >= studentInventory.getContainerSize()) {
+
+            eatingSlot = -1;
+
+            entityData.set(
+                    EATING_STACK,
+                    ItemStack.EMPTY
+            );
+
+            return;
+        }
+
+        ItemStack stack =
+                studentInventory.getItem(slot);
+
+        if (stack.isEmpty()) {
+
+            entityData.set(
+                    EATING_STACK,
+                    ItemStack.EMPTY
+            );
+
+            return;
+        }
+
+        entityData.set(
+                EATING_STACK,
+                stack.copyWithCount(1)
+        );
     }
 
     private void tickSkillCommon() {

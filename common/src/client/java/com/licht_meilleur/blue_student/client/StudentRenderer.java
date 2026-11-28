@@ -3,12 +3,15 @@ package com.licht_meilleur.blue_student.client;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.licht_meilleur.blue_student.client.layer.StudentEatingItemLayer;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -18,9 +21,25 @@ import java.lang.reflect.Method;
 public class StudentRenderer<T extends AbstractStudentEntity, R extends LivingEntityRenderState & GeoRenderState>
         extends GeoEntityRenderer<T, R> {
 
-    public StudentRenderer(EntityRendererProvider.Context ctx, GeoModel<T> model, float shadowRadius) {
+    public StudentRenderer(
+            EntityRendererProvider.Context ctx,
+            GeoModel<T> model,
+            float shadowRadius
+    ) {
         super(ctx, model);
+
         this.shadowRadius = shadowRadius;
+
+        /*
+         * 食事アイテム描画レイヤー。
+         * 全生徒共通。
+         */
+        this.withRenderLayer(
+                new StudentEatingItemLayer<T, R>(
+                        ctx,
+                        this
+                )
+        );
     }
 
     @Override
@@ -35,22 +54,81 @@ public class StudentRenderer<T extends AbstractStudentEntity, R extends LivingEn
     }
 
     @Override
-    public void adjustModelBonesForRender(RenderPassInfo<R> renderPassInfo, com.geckolib.renderer.base.BoneSnapshots snapshots) {
-        super.adjustModelBonesForRender(renderPassInfo, snapshots);
+    public void adjustModelBonesForRender(
+            RenderPassInfo<R> renderPassInfo,
+            BoneSnapshots snapshots
+    ) {
+        super.adjustModelBonesForRender(
+                renderPassInfo,
+                snapshots
+        );
 
-        Float headYaw = renderPassInfo.renderState().getGeckolibData(StudentRenderTickets.HEAD_YAW_RAD);
-        Float headPitch = renderPassInfo.renderState().getGeckolibData(StudentRenderTickets.HEAD_PITCH_RAD);
-        Float armYaw = renderPassInfo.renderState().getGeckolibData(StudentRenderTickets.ARM_YAW_RAD);
-        Float armPitch = renderPassInfo.renderState().getGeckolibData(StudentRenderTickets.ARM_PITCH_RAD);
+        /*
+         * 食事中はモデルのアニメーションを優先。
+         */
+        ItemStack eatingStack =
+                renderPassInfo.renderState()
+                        .getGeckolibData(
+                                StudentRenderTickets.EATING_STACK
+                        );
+
+        if (eatingStack != null
+                && !eatingStack.isEmpty()) {
+            return;
+        }
+
+        Float headYaw =
+                renderPassInfo.renderState()
+                        .getGeckolibData(
+                                StudentRenderTickets.HEAD_YAW_RAD
+                        );
+
+        Float headPitch =
+                renderPassInfo.renderState()
+                        .getGeckolibData(
+                                StudentRenderTickets.HEAD_PITCH_RAD
+                        );
+
+        Float armYaw =
+                renderPassInfo.renderState()
+                        .getGeckolibData(
+                                StudentRenderTickets.ARM_YAW_RAD
+                        );
+
+        Float armPitch =
+                renderPassInfo.renderState()
+                        .getGeckolibData(
+                                StudentRenderTickets.ARM_PITCH_RAD
+                        );
 
         snapshots.ifPresent("Head", head -> {
-            head.setRotY(headYaw != null ? headYaw * 0.5f : 0.0f);
-            head.setRotX(-(headPitch * 0.5f));
+
+            head.setRotY(
+                    headYaw != null
+                            ? headYaw * 0.5F
+                            : 0.0F
+            );
+
+            head.setRotX(
+                    headPitch != null
+                            ? -(headPitch * 0.5F)
+                            : 0.0F
+            );
         });
 
         snapshots.ifPresent("Arm", arm -> {
-            arm.setRotY(armYaw * 0.4f);
-            arm.setRotX(-(armPitch * 0.9f));
+
+            arm.setRotY(
+                    armYaw != null
+                            ? armYaw * 0.4F
+                            : 0.0F
+            );
+
+            arm.setRotX(
+                    armPitch != null
+                            ? -(armPitch * 0.9F)
+                            : 0.0F
+            );
         });
     }
 

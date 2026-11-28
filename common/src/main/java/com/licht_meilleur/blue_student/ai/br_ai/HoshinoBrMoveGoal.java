@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.ai.br_ai;
 
+import com.licht_meilleur.blue_student.ai.StudentCombatArea;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentAnalyzer;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentRead;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
@@ -56,29 +57,42 @@ public class HoshinoBrMoveGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
 
-        if (!(student instanceof AbstractStudentEntity ase)) return false;
-        if (ase.getForm() != StudentForm.BR) return false;
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
 
-        StudentAiMode mode = student.getAiMode();
-        if (mode != StudentAiMode.FOLLOW && mode != StudentAiMode.SECURITY) return false;
+        if (!(student instanceof AbstractStudentEntity ase)) {
+            return false;
+        }
+
+        if (ase.getForm() != StudentForm.BR) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                student
+        )) {
+            return false;
+        }
 
         target = mob.getTarget();
-        if (target == null || !target.isAlive()) {
+
+        if (!StudentCombatArea.isTargetInsideArea(
+                student,
+                target
+        )) {
             target = findNearestHostile();
-            if (target != null) {
-                mob.setTarget(target);
-            }
         }
 
-        Player owner = resolveOwner();
-        if (owner != null && owner.level() == mob.level()) {
-            double dOwner = mob.distanceToSqr(owner);
-            if (dOwner > 22.0 * 22.0) return false;
+        if (target == null) {
+            return false;
         }
 
-        return target != null;
+        mob.setTarget(target);
+
+        return true;
     }
 
     @Nullable
@@ -92,14 +106,34 @@ public class HoshinoBrMoveGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
 
-        if (!(student instanceof AbstractStudentEntity ase)) return false;
-        if (ase.getForm() != StudentForm.BR) return false;
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
 
-        if (target == null || !target.isAlive()) return false;
+        if (!(student instanceof AbstractStudentEntity ase)) {
+            return false;
+        }
 
-        return true;
+        if (ase.getForm() != StudentForm.BR) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                student
+        )) {
+            return false;
+        }
+
+        if (target != mob.getTarget()) {
+            return false;
+        }
+
+        return StudentCombatArea.isTargetInsideArea(
+                student,
+                target
+        );
     }
 
     @Override
@@ -174,41 +208,97 @@ public class HoshinoBrMoveGoal extends Goal {
     }
 
     private void moveRetreat() {
-        if (repathCooldown > 0) return;
+
+        if (repathCooldown > 0) {
+            return;
+        }
+
         repathCooldown = REPATH_INTERVAL;
 
-        Vec3 away = mob.position().subtract(target.position());
-        Vec3 flat = new Vec3(away.x, 0, away.z);
+        Vec3 away =
+                mob.position()
+                        .subtract(target.position());
 
-        if (flat.lengthSqr() < 1.0e-6) return;
+        Vec3 flat = new Vec3(
+                away.x,
+                0.0D,
+                away.z
+        );
+
+        if (flat.lengthSqr() < 1.0E-6D) {
+            return;
+        }
 
         Vec3 dir = flat.normalize();
-        Vec3 pos = mob.position().add(dir.scale(5.0));
 
-        mob.getNavigation().moveTo(pos.x, pos.y, pos.z, SPEED_RETREAT);
+        Vec3 pos = mob.position()
+                .add(dir.scale(5.0D));
+
+        pos = StudentCombatArea.clampMovePosition(
+                student,
+                pos
+        );
+
+        mob.getNavigation().moveTo(
+                pos.x,
+                pos.y,
+                pos.z,
+                SPEED_RETREAT
+        );
     }
 
     private void moveApproach() {
-        if (repathCooldown > 0) return;
+
+        if (repathCooldown > 0) {
+            return;
+        }
+
         repathCooldown = REPATH_INTERVAL;
 
-        Vec3 pos = target.position();
-        mob.getNavigation().moveTo(pos.x, pos.y, pos.z, SPEED_APPROACH);
+        Vec3 pos =
+                StudentCombatArea.clampMovePosition(
+                        student,
+                        target.position()
+                );
+
+        mob.getNavigation().moveTo(
+                pos.x,
+                pos.y,
+                pos.z,
+                SPEED_APPROACH
+        );
     }
 
     private LivingEntity findNearestHostile() {
+
         WeaponSpec spec = WeaponSpecs.forStudent(
                 student.getStudentId(),
                 StudentForm.BR,
                 IStudentEntity.FireChannel.MAIN
         );
 
-        AABB box = mob.getBoundingBox().inflate(spec.range + 10.0);
+        AABB box = mob.getBoundingBox()
+                .inflate(spec.range + 10.0D);
 
         return mob.level()
-                .getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e instanceof Monster)
+                .getEntitiesOfClass(
+                        LivingEntity.class,
+                        box,
+                        entity ->
+                                entity.isAlive()
+                                        && entity instanceof Monster
+                                        && StudentCombatArea
+                                        .isTargetInsideArea(
+                                                student,
+                                                entity
+                                        )
+                )
                 .stream()
-                .min(Comparator.comparingDouble(mob::distanceToSqr))
+                .min(
+                        Comparator.comparingDouble(
+                                mob::distanceToSqr
+                        )
+                )
                 .orElse(null);
     }
 }

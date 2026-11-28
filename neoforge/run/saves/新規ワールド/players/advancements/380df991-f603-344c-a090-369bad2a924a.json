@@ -1,313 +1,271 @@
 {
   "minecraft:recipes/decorations/crafting_table": {
     "criteria": {
-      "unlock_right_away": "2026-08-17 22:40:14 +0900"
+      "unlock_right_away": "2026-11-27 09:00:49 +0900"
     },
     "done": true
   },
   "minecraft:adventure/adventuring_time": {
     "criteria": {
-      "minecraft:flower_forest": "2026-08-17 22:40:15 +0900"
+      "minecraft:forest": "2026-11-27 09:00:50 +0900"
     },
     "done": false
   },
-  "minecraft:recipes/tools/flint_and_steel": {
+  "minecraft:recipes/building_blocks/jungle_planks": {
     "criteria": {
-      "has_obsidian": "2026-08-17 22:40:23 +0900"
+      "has_logs": "2026-11-28 09:43:39 +0900"
     },
     "done": true
   },
-  "minecraft:story/form_obsidian": {
+  "minecraft:recipes/misc/charcoal": {
     "criteria": {
-      "obsidian": "2026-08-17 22:40:23 +0900"
+      "has_log": "2026-11-28 09:43:39 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/decorations/enchanting_table": {
+  "minecraft:recipes/combat/diamond_leggings": {
     "criteria": {
-      "has_obsidian": "2026-08-17 22:40:23 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:nether/explore_nether": {
+  "minecraft:recipes/combat/diamond_sword": {
     "criteria": {
-      "minecraft:soul_sand_valley": "2026-08-17 22:40:55 +0900"
-    },
-    "done": false
-  },
-  "minecraft:story/enter_the_nether": {
-    "criteria": {
-      "entered_nether": "2026-08-17 22:40:55 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:nether/root": {
+  "minecraft:recipes/decorations/jukebox": {
     "criteria": {
-      "entered_nether": "2026-08-17 22:40:55 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/combat/netherite_chestplate_smithing": {
+  "minecraft:recipes/combat/diamond_chestplate": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/combat/netherite_sword_smithing": {
+  "minecraft:recipes/tools/diamond_pickaxe": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/combat/netherite_nautilus_armor_smithing": {
+  "minecraft:recipes/combat/diamond_spear": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/combat/netherite_leggings_smithing": {
+  "minecraft:recipes/tools/diamond_hoe": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/tools/netherite_hoe_smithing": {
+  "minecraft:recipes/tools/diamond_shovel": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/combat/netherite_helmet_smithing": {
+  "minecraft:recipes/combat/diamond_boots": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/building_blocks/netherite_block": {
+  "minecraft:recipes/combat/diamond_helmet": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/combat/netherite_horse_armor_smithing": {
+  "minecraft:recipes/building_blocks/diamond_block": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/combat/netherite_boots_smithing": {
+  "minecraft:story/mine_diamond": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
+      "diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
-  "minecraft:recipes/tools/netherite_shovel_smithing": {
+  "minecraft:recipes/tools/diamond_axe": {
     "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
-    },
-    "done": true
-  },
-  "minecraft:recipes/combat/netherite_spear_smithing": {
-    "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
-    },
-    "done": true
-  },
-  "minecraft:recipes/tools/netherite_axe_smithing": {
-    "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
-    },
-    "done": true
-  },
-  "minecraft:recipes/tools/netherite_pickaxe_smithing": {
-    "criteria": {
-      "has_netherite_ingot": "2026-08-18 09:26:56 +0900"
-    },
-    "done": true
-  },
-  "minecraft:recipes/tools/spyglass": {
-    "criteria": {
-      "has_amethyst_shard": "2026-08-18 09:26:58 +0900"
-    },
-    "done": true
-  },
-  "minecraft:recipes/redstone/calibrated_sculk_sensor": {
-    "criteria": {
-      "has_amethyst_shard": "2026-08-18 09:26:58 +0900"
-    },
-    "done": true
-  },
-  "minecraft:recipes/building_blocks/tinted_glass": {
-    "criteria": {
-      "has_amethyst_shard": "2026-08-18 09:26:58 +0900"
-    },
-    "done": true
-  },
-  "minecraft:recipes/building_blocks/amethyst_block": {
-    "criteria": {
-      "has_amethyst_shard": "2026-08-18 09:26:58 +0900"
+      "has_diamond": "2026-11-28 09:43:48 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/iron_leggings": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/iron_chestplate": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/misc/iron_nugget": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/misc/bucket": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/iron_helmet": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/transportation/minecart": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/tools/iron_hoe": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:story/smelt_iron": {
     "criteria": {
-      "iron": "2026-08-18 09:27:14 +0900"
+      "iron": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/tools/shears": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/building_blocks/iron_block": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/decorations/smithing_table": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/decorations/lodestone": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/iron_sword": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/tools/iron_pickaxe": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/shield": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/redstone/hopper": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/decorations/iron_bars": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/iron_boots": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/decorations/lantern": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/decorations/iron_chain": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/tools/iron_shovel": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/redstone/iron_trapdoor": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/tools/iron_axe": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/crossbow": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/combat/iron_spear": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/redstone/iron_door": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
     },
     "done": true
   },
   "minecraft:recipes/redstone/heavy_weighted_pressure_plate": {
     "criteria": {
-      "has_iron_ingot": "2026-08-18 09:27:14 +0900"
+      "has_iron_ingot": "2026-11-28 09:43:50 +0900"
+    },
+    "done": true
+  },
+  "minecraft:story/root": {
+    "criteria": {
+      "crafting_table": "2026-11-28 09:43:54 +0900"
     },
     "done": true
   },

@@ -56,6 +56,13 @@ public final class NeoForgeModItems {
             );
 
 
+    public static final DeferredItem<Item> TRANSCEIVER =
+            ITEMS.register(
+                    "transceiver",
+                    ModItems::createTransceiver
+            );
+
+
     public static void register(
             IEventBus modBus
     ) {
@@ -69,7 +76,8 @@ public final class NeoForgeModItems {
                 CRAFT_CHAMBER.get(),
                 HOSHINO_BR_EQUIP_ITEM.get(),
                 ALICE_BR_EQUIP_ITEM.get(),
-                TICKET.get()
+                TICKET.get(),
+                TRANSCEIVER.get()
         );
     }
 

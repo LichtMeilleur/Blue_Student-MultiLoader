@@ -242,6 +242,13 @@ public final class NeoForgeBlueStudentMod {
                         .createAttributes()
                         .build()
         );
+
+        event.put(
+                NeoForgeModStudents.MIYU.get(),
+                AbstractStudentEntity
+                        .createAttributes()
+                        .build()
+        );
     }
 
     /*

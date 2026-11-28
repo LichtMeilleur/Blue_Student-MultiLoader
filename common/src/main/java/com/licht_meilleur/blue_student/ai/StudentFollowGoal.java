@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.ai;
 
+import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.student.StudentAiMode;
 import net.minecraft.core.BlockPos;
@@ -53,7 +54,7 @@ public class StudentFollowGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (student.getAiMode() != StudentAiMode.FOLLOW) return false;
+        if (!isFollowingAllowed()) return false;
 
         owner = resolveOwnerOnly();
         if (owner == null || !owner.isAlive()) return false;
@@ -67,7 +68,7 @@ public class StudentFollowGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (student.getAiMode() != StudentAiMode.FOLLOW) return false;
+        if (!isFollowingAllowed()) return false;
         if (owner == null || !owner.isAlive()) return false;
 
         UUID uuid = student.getOwnerUuid();
@@ -78,6 +79,18 @@ public class StudentFollowGoal extends Goal {
         if (target != null && target.isAlive()) return false;
 
         return mob.distanceToSqr(owner) > (STOP_DIST * STOP_DIST);
+    }
+
+    private boolean isFollowingAllowed() {
+
+        if (mob instanceof AbstractStudentEntity se) {
+            return !se.isLifeLockedForGoal()
+                    && se.getEffectiveAiMode()
+                    == StudentAiMode.FOLLOW;
+        }
+
+        return student.getAiMode()
+                == StudentAiMode.FOLLOW;
     }
 
     @Override

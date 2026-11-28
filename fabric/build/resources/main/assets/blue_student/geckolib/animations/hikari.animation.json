@@ -974,15 +974,7 @@
 				},
 				"LeftArm": {
 					"rotation": {
-						"0.0": {
-							"vector": [-31.30625, 25.85908, -145.94114]
-						},
-						"0.25": {
-							"vector": [193.22783, 75.37638, 111.41772]
-						},
-						"0.5": {
-							"vector": [-31.30625, 25.85908, -145.94114]
-						}
+						"vector": [0, 0, -85]
 					}
 				},
 				"LeftForeArm": {
@@ -1493,7 +1485,193 @@
 					}
 				}
 			}
+		},
+		"animation.model.pose": {
+			"loop": true,
+			"bones": {
+				"RightEyesBase": {
+					"position": {
+						"vector": [-0.3, 0, 0]
+					}
+				},
+				"LeftArm": {
+					"rotation": {
+						"vector": [-105.33981, -48.97354, 11.69208]
+					}
+				},
+				"LeftForeArm": {
+					"rotation": {
+						"vector": [-92.5, 0, 0]
+					}
+				},
+				"RightArm": {
+					"rotation": {
+						"vector": [-147.38217, 22.9824, -65.43798]
+					}
+				},
+				"RightForeArm": {
+					"rotation": {
+						"vector": [-22.5, 0, -100]
+					}
+				},
+				"gun_hand": {
+					"position": {
+						"vector": [0, 0, 1]
+					},
+					"scale": {
+						"vector": [1, 0, 0.1]
+					}
+				}
+			}
+		},
+		"animation.model.eat": {
+			"animation_length": 1.25,
+			"bones": {
+				"Head": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.6": {
+							"vector": [7.5, 0, 0]
+						},
+						"0.7": {
+							"vector": [0, 0, 0]
+						},
+						"0.8": {
+							"vector": [7.5, 0, 0]
+						},
+						"0.9": {
+							"vector": [0, 0, 0]
+						},
+						"0.95": {
+							"vector": [7.5, 0, 0]
+						},
+						"1.05": {
+							"vector": [0, 0, 0]
+						},
+						"1.15": {
+							"vector": [7.5, 0, 0]
+						},
+						"1.25": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"hl_m": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-5, 0, 0]
+						},
+						"0.7": {
+							"vector": [0, 0, 0]
+						},
+						"0.8": {
+							"vector": [-5, 0, 0]
+						},
+						"0.9": {
+							"vector": [0, 0, 0]
+						},
+						"1.0": {
+							"vector": [-5, 0, 0]
+						},
+						"1.1": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"LeftEyeLashes": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [0, -0.4, 0]
+						}
+					}
+				},
+				"RightEyeLashes": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [0, -0.4, 0]
+						}
+					}
+				},
+				"RightEyelid": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 1, 1]
+						},
+						"0.5": {
+							"vector": [1, 0, 1]
+						}
+					}
+				},
+				"LeftEyelid": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 1, 1]
+						},
+						"0.5": {
+							"vector": [1, 0.11, 1]
+						}
+					}
+				},
+				"LeftArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-62.4825, 2.3492, 0.8555]
+						}
+					}
+				},
+				"LeftForeArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-111.1728, 18.7472, -7.0959]
+						}
+					}
+				},
+				"RightArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-62.5893, -2.3065, 4.4374]
+						}
+					}
+				},
+				"RightForeArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-116.7814, -20.2935, 9.9293]
+						}
+					}
+				},
+				"gun_hand": {
+					"position": {
+						"vector": [0, 1, 1]
+					},
+					"scale": {
+						"vector": [1, 0.1, 0.1]
+					}
+				}
+			}
 		}
-	},
-	"geckolib_format_version": 2
+	}
 }

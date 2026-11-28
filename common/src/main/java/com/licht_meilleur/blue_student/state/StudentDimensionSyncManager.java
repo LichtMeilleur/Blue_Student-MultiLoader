@@ -41,6 +41,9 @@ public final class StudentDimensionSyncManager {
         StudentWorldState state =
                 StudentWorldState.get(server);
 
+        TransceiverWorldState transceiverState =
+                TransceiverWorldState.get(server);
+
         for (ServerPlayer owner
                 : server.getPlayerList().getPlayers()) {
 
@@ -68,6 +71,24 @@ public final class StudentDimensionSyncManager {
                 if (presence == StudentPresenceState.RESPAWNING
                         || presence == StudentPresenceState.SLEEPING
                         || presence == StudentPresenceState.UNSUMMONED) {
+                    continue;
+                }
+
+                /*
+                 * トランシーバーの指示を受けている生徒は
+                 * オーナーへの自動転送を行わない。
+                 *
+                 * Entityが未ロードの場合もSavedDataから判定する。
+                 */
+                TransceiverWorldState.CommandData command =
+                        transceiverState.getCommand(ownerUuid);
+
+                long studentBit = 1L << studentId.ordinal();
+
+                if (command.hasTarget()
+                        && (command.selectedMask() & studentBit) != 0L
+                        && command.dimension().equals(data.dimension)) {
+
                     continue;
                 }
 

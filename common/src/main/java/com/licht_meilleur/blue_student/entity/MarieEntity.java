@@ -92,26 +92,67 @@ public class MarieEntity extends AbstractStudentEntity {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new StudentRideWithOwnerGoal(this, this));
-        this.goalSelector.addGoal(1, new FloatGoal(this));
 
-        this.goalSelector.addGoal(2, new MarieBuffGoal(this, this));
-        this.goalSelector.addGoal(3, new StudentEvadeGoal(this, this));
-        this.goalSelector.addGoal(4, new StudentStuckEscapeGoal(this, this));
-        this.goalSelector.addGoal(5, new StudentCliffAvoidGoal(this));
-        this.goalSelector.addGoal(6, new StudentReturnToOwnerGoal(this, this, 1.35, 28.0, 2.5, 48.0, 20));
+        int priority = 0;
 
-        this.goalSelector.addGoal(7, new StudentAimGoal(this, this));
-        this.goalSelector.addGoal(8, new StudentCombatGoal(this, this));
-        this.goalSelector.addGoal(9, new PanicGoal(this, 1.25));
+        // 特殊状態
+        this.goalSelector.addGoal(priority++,
+                new StudentRideWithOwnerGoal(this, this));
 
-        this.goalSelector.addGoal(10, new StudentFollowGoal(this, this, 1.1));
-        this.goalSelector.addGoal(11, new StudentSecurityGoal(this, this,
-                new StudentSecurityGoal.ISecurityPosProvider() {
-                    @Override public BlockPos getSecurityPos() { return MarieEntity.this.getSecurityPos(); }
-                    @Override public void setSecurityPos(BlockPos pos) { MarieEntity.this.setSecurityPos(pos); }
-                }, 1.0));
-        this.goalSelector.addGoal(12, new StudentEatGoal(this, this));
+        this.goalSelector.addGoal(priority++,
+                new FloatGoal(this));
+
+        // 固有支援スキル
+        this.goalSelector.addGoal(priority++,
+                new MarieBuffGoal(this, this));
+
+        // 回避・移動補助
+        this.goalSelector.addGoal(priority++,
+                new StudentEvadeGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentFireLaneAvoidGoal(this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentStuckEscapeGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentCliffAvoidGoal(this));
+
+        // 警備・集合・オーナー帰還
+        this.goalSelector.addGoal(priority,
+                new StudentSecurityGoal(this, 1.0D));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentReturnToOwnerGoal(
+                        this, this,
+                        1.35D,
+                        28.0D,
+                        2.5D,
+                        48.0D,
+                        20
+                ));
+
+        // 遮蔽物
+        this.goalSelector.addGoal(priority++,
+                new StudentCoverGoal(this));
+
+        // 照準・戦闘
+        this.goalSelector.addGoal(priority++,
+                new StudentAimGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentCombatGoal(this, this));
+
+        // その他
+        this.goalSelector.addGoal(priority++,
+                new PanicGoal(this, 1.25D));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentFollowGoal(this, this, 1.1D));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentEatGoal(this, this));
     }
 
     public void requestBuff() {

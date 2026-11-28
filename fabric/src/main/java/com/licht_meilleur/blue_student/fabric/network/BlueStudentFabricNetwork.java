@@ -1,12 +1,6 @@
 package com.licht_meilleur.blue_student.fabric.network;
 
-import com.licht_meilleur.blue_student.network.BlueStudentNetwork;
-import com.licht_meilleur.blue_student.network.BlueStudentServerNetworkHandler;
-import com.licht_meilleur.blue_student.network.CallBackStudentPayload;
-import com.licht_meilleur.blue_student.network.CallStudentPayload;
-import com.licht_meilleur.blue_student.network.CraftChamberCraftPayload;
-import com.licht_meilleur.blue_student.network.SetAiModePayload;
-import com.licht_meilleur.blue_student.network.ShotFxPayload;
+import com.licht_meilleur.blue_student.network.*;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -39,6 +33,18 @@ public final class BlueStudentFabricNetwork {
                         ShotFxPayload.STREAM_CODEC
                 );
 
+        PayloadTypeRegistry.clientboundPlay()
+                .register(
+                        OpenTransceiverPayload.TYPE,
+                        OpenTransceiverPayload.STREAM_CODEC
+                );
+
+        PayloadTypeRegistry.clientboundPlay()
+                .register(
+                        TransceiverTargetSyncPayload.TYPE,
+                        TransceiverTargetSyncPayload.STREAM_CODEC
+                );
+
         /*
          * クライアント → サーバー
          */
@@ -64,6 +70,24 @@ public final class BlueStudentFabricNetwork {
                 .register(
                         CraftChamberCraftPayload.TYPE,
                         CraftChamberCraftPayload.STREAM_CODEC
+                );
+
+        PayloadTypeRegistry.serverboundPlay()
+                .register(
+                        SaveTransceiverSelectionPayload.TYPE,
+                        SaveTransceiverSelectionPayload.STREAM_CODEC
+                );
+
+        PayloadTypeRegistry.serverboundPlay()
+                .register(
+                        RequestOpenTransceiverPayload.TYPE,
+                        RequestOpenTransceiverPayload.STREAM_CODEC
+                );
+
+        PayloadTypeRegistry.serverboundPlay()
+                .register(
+                        ClearTransceiverTargetPayload.TYPE,
+                        ClearTransceiverTargetPayload.STREAM_CODEC
                 );
 
         /*
@@ -101,6 +125,13 @@ public final class BlueStudentFabricNetwork {
                         );
                     }
                 }
+        );
+        BlueStudentNetwork.bindOpenTransceiverSender(
+                ServerPlayNetworking::send
+        );
+
+        BlueStudentNetwork.bindTransceiverTargetSyncSender(
+                ServerPlayNetworking::send
         );
 
         registerReceivers();
@@ -171,5 +202,47 @@ public final class BlueStudentFabricNetwork {
                                                 )
                         )
         );
+
+        //トランシーバー
+        ServerPlayNetworking.registerGlobalReceiver(
+                SaveTransceiverSelectionPayload.TYPE,
+                (payload, context) ->
+                        context.server().execute(
+                                () ->
+                                        BlueStudentServerNetworkHandler
+                                                .handleSaveTransceiverSelection(
+                                                        context.player(),
+                                                        payload
+                                                )
+                        )
+        );
+
+        ServerPlayNetworking.registerGlobalReceiver(
+                RequestOpenTransceiverPayload.TYPE,
+                (payload, context) ->
+                        context.server().execute(
+                                () ->
+                                        BlueStudentServerNetworkHandler
+                                                .handleRequestOpenTransceiver(
+                                                        context.player(),
+                                                        payload
+                                                )
+                        )
+        );
+
+        ServerPlayNetworking.registerGlobalReceiver(
+                ClearTransceiverTargetPayload.TYPE,
+                (payload, context) ->
+                        context.server().execute(
+                                () ->
+                                        BlueStudentServerNetworkHandler
+                                                .handleClearTransceiverTarget(
+                                                        context.player(),
+                                                        payload
+                                                )
+                        )
+        );
+
+
     }
 }

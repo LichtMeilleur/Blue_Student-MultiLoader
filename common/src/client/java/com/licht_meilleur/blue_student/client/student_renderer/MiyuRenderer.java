@@ -7,9 +7,13 @@ import com.licht_meilleur.blue_student.client.student_model.MiyuModel;
 import com.licht_meilleur.blue_student.entity.MiyuEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 
 public class MiyuRenderer<
-        R extends LivingEntityRenderState & GeoRenderState
+        R extends LivingEntityRenderState
+                & GeoRenderState
         > extends StudentRenderer<MiyuEntity, R> {
 
     public MiyuRenderer(
@@ -22,6 +26,10 @@ public class MiyuRenderer<
         );
     }
 
+    /*
+     * Entity側のゴースティング状態を
+     * RenderStateへ格納する。
+     */
     @Override
     public void addRenderData(
             MiyuEntity animatable,
@@ -39,6 +47,33 @@ public class MiyuRenderer<
         renderState.addGeckolibData(
                 StudentRenderTickets.MIYU_GHOSTING,
                 animatable.isGhosting()
+        );
+    }
+
+    /*
+     * ゴースティング中だけ
+     * アルファ透過対応のRenderTypeへ切り替える。
+     */
+    @Override
+    public RenderType getRenderType(
+            R renderState,
+            Identifier texture
+    ) {
+        boolean ghosting =
+                renderState.getOrDefaultGeckolibData(
+                        StudentRenderTickets.MIYU_GHOSTING,
+                        false
+                );
+
+        if (ghosting) {
+            return RenderTypes.entityTranslucent(
+                    texture
+            );
+        }
+
+        return super.getRenderType(
+                renderState,
+                texture
         );
     }
 }

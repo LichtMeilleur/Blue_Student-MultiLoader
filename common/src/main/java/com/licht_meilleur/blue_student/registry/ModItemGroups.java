@@ -21,7 +21,8 @@ public final class ModItemGroups {
             Item craftChamber,
             Item ticket,
             Item hoshinoEquip,
-            Item aliceEquip
+            Item aliceEquip,
+            Item transceiver
     ) {
         /*
          * new CreativeModeTab.Builder(...)ではなく、
@@ -43,6 +44,7 @@ public final class ModItemGroups {
                     output.accept(ticket);
                     output.accept(hoshinoEquip);
                     output.accept(aliceEquip);
+                    output.accept(transceiver);
                 })
                 .build();
     }
@@ -69,7 +71,8 @@ public final class ModItemGroups {
                         ModItems.CRAFT_CHAMBER,
                         ModItems.TICKET,
                         ModItems.HOSHINO_BR_EQUIP_ITEM,
-                        ModItems.ALICE_BR_EQUIP_ITEM
+                        ModItems.ALICE_BR_EQUIP_ITEM,
+                        ModItems.TRANSCEIVER
                 )
         );
 

@@ -1,12 +1,6 @@
 package com.licht_meilleur.blue_student.neoforge.network;
 
-import com.licht_meilleur.blue_student.network.BlueStudentNetwork;
-import com.licht_meilleur.blue_student.network.BlueStudentServerNetworkHandler;
-import com.licht_meilleur.blue_student.network.CallBackStudentPayload;
-import com.licht_meilleur.blue_student.network.CallStudentPayload;
-import com.licht_meilleur.blue_student.network.CraftChamberCraftPayload;
-import com.licht_meilleur.blue_student.network.SetAiModePayload;
-import com.licht_meilleur.blue_student.network.ShotFxPayload;
+import com.licht_meilleur.blue_student.network.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -41,6 +35,16 @@ public final class BlueStudentNeoForgeNetwork {
         registrar.playToClient(
                 ShotFxPayload.TYPE,
                 ShotFxPayload.STREAM_CODEC
+        );
+
+        registrar.playToClient(
+                OpenTransceiverPayload.TYPE,
+                OpenTransceiverPayload.STREAM_CODEC
+        );
+
+        registrar.playToClient(
+                TransceiverTargetSyncPayload.TYPE,
+                TransceiverTargetSyncPayload.STREAM_CODEC
         );
 
         /*
@@ -117,6 +121,63 @@ public final class BlueStudentNeoForgeNetwork {
                 }
         );
 
+        registrar.playToServer(
+                SaveTransceiverSelectionPayload.TYPE,
+                SaveTransceiverSelectionPayload.STREAM_CODEC,
+
+                (payload, context) -> {
+
+                    if (!(context.player()
+                            instanceof ServerPlayer player)) {
+                        return;
+                    }
+
+                    BlueStudentServerNetworkHandler
+                            .handleSaveTransceiverSelection(
+                                    player,
+                                    payload
+                            );
+                }
+        );
+
+        registrar.playToServer(
+                RequestOpenTransceiverPayload.TYPE,
+                RequestOpenTransceiverPayload.STREAM_CODEC,
+
+                (payload, context) -> {
+
+                    if (!(context.player()
+                            instanceof ServerPlayer player)) {
+                        return;
+                    }
+
+                    BlueStudentServerNetworkHandler
+                            .handleRequestOpenTransceiver(
+                                    player,
+                                    payload
+                            );
+                }
+        );
+
+        registrar.playToServer(
+                ClearTransceiverTargetPayload.TYPE,
+                ClearTransceiverTargetPayload.STREAM_CODEC,
+
+                (payload, context) -> {
+
+                    if (!(context.player()
+                            instanceof ServerPlayer player)) {
+                        return;
+                    }
+
+                    BlueStudentServerNetworkHandler
+                            .handleClearTransceiverTarget(
+                                    player,
+                                    payload
+                            );
+                }
+        );
+
         /*
          * =====================================================
          * commonからNeoForgeのS2C送信を利用するためのbind
@@ -146,5 +207,21 @@ public final class BlueStudentNeoForgeNetwork {
                     }
                 }
         );
+        BlueStudentNetwork.bindOpenTransceiverSender(
+                (player, payload) ->
+                        PacketDistributor.sendToPlayer(
+                                player,
+                                payload
+                        )
+        );
+
+        BlueStudentNetwork.bindTransceiverTargetSyncSender(
+                (player, payload) ->
+                        PacketDistributor.sendToPlayer(
+                                player,
+                                payload
+                        )
+        );
+
     }
 }

@@ -15,14 +15,9 @@ import com.licht_meilleur.blue_student.client.projectile.SonicBeamRenderer;
 import com.licht_meilleur.blue_student.client.screen.CraftChamberScreen;
 import com.licht_meilleur.blue_student.client.screen.StudentScreen;
 import com.licht_meilleur.blue_student.client.screen.TabletScreen;
-import com.licht_meilleur.blue_student.client.student_renderer.AliceRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.HikariRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.HinaRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.HoshinoRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.KisakiRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.MarieRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.NozomiRenderer;
-import com.licht_meilleur.blue_student.client.student_renderer.ShirokoRenderer;
+import com.licht_meilleur.blue_student.client.student_renderer.*;
+import com.licht_meilleur.blue_student.client.transceiver.RallyPointRenderer;
+import com.licht_meilleur.blue_student.client.transceiver.TransceiverClientInput;
 import com.licht_meilleur.blue_student.clienthook.TabletScreenOpener;
 import com.licht_meilleur.blue_student.fabric.network.BlueStudentFabricClientNetwork;
 import com.licht_meilleur.blue_student.registry.ModBlockEntities;
@@ -30,9 +25,13 @@ import com.licht_meilleur.blue_student.registry.ModEntities;
 import com.licht_meilleur.blue_student.registry.ModScreenHandlers;
 import com.licht_meilleur.blue_student.registry.ModStudents;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import org.joml.Quaternionf;
 
 public class FabricBlueStudentClient
         implements ClientModInitializer {
@@ -86,6 +85,11 @@ public class FabricBlueStudentClient
         EntityRenderers.register(
                 ModStudents.NOZOMI,
                 NozomiRenderer::new
+        );
+
+        EntityRenderers.register(
+                ModStudents.MIYU,
+                MiyuRenderer::new
         );
 
         // その他のEntity
@@ -161,6 +165,39 @@ public class FabricBlueStudentClient
                 CraftChamberScreen::new
         );
 
+
+
         BlueStudentFabricClientNetwork.init();
+
+
+        /*
+         * トランシーバーキー登録。
+         */
+        KeyMappingHelper.registerKeyMapping(
+                TransceiverClientInput.OPEN_MENU
+        );
+
+        /*
+         * 共通クライアント入力処理。
+         */
+        ClientTickEvents.END_CLIENT_TICK.register(
+                TransceiverClientInput::tick
+        );
+
+        LevelRenderEvents.COLLECT_SUBMITS.register(
+                context -> {
+
+                    var camera =
+                            context.levelState()
+                                    .cameraRenderState;
+
+                    RallyPointRenderer.submit(
+                            context.poseStack(),
+                            context.submitNodeCollector(),
+                            camera.pos,
+                            new Quaternionf(camera.orientation)
+                    );
+                }
+        );
     }
 }

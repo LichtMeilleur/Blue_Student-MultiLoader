@@ -49,11 +49,34 @@ public class StudentAimGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (student.getAiMode() != StudentAiMode.FOLLOW
-                && student.getAiMode() != StudentAiMode.SECURITY) return false;
+
+        if (mob.level().isClientSide()) {
+            return false;
+        }
+
+        if (mob instanceof AbstractStudentEntity se
+                && se.isLifeLockedForGoal()) {
+            return false;
+        }
+
+        StudentAiMode mode =
+                StudentCombatArea.getEffectiveMode(
+                        student
+                );
+
+        if (mode != StudentAiMode.FOLLOW
+                && mode != StudentAiMode.SECURITY) {
+            return false;
+        }
 
         LivingEntity target = mob.getTarget();
-        return target != null && target.isAlive();
+
+        return target != null
+                && target.isAlive()
+                && StudentCombatArea.isTargetInsideArea(
+                student,
+                target
+        );
     }
 
     @Override
@@ -233,20 +256,32 @@ public class StudentAimGoal extends Goal {
     }
 
     private void stopNavigationIfNeeded() {
-        boolean flying = false;
-        if (mob instanceof HinaEntity hina) {
-            flying = hina.isFlying();
-        }
 
-        boolean stopNav = true;
+        if (mob instanceof HinaEntity hina
+                && hina.isFlying()) {
+            return;
+        }
 
         if (mob instanceof AbstractStudentEntity se) {
-            boolean isSub = (fireChannel != IStudentEntity.FireChannel.MAIN);
-            stopNav = se.shouldStopNavigationForShot(isSub);
-        }
 
-        if (!flying && stopNav) {
-            mob.getNavigation().stop();
+            /*
+             * 通常形態の移動はCombatGoalが管理する。
+             */
+            if (se.getForm() != StudentForm.BR) {
+                return;
+            }
+
+            /*
+             * BR固有攻撃については従来の処理を維持。
+             */
+            boolean isSub =
+                    fireChannel
+                            != IStudentEntity.FireChannel.MAIN;
+
+            if (se.shouldStopNavigationForShot(isSub)) {
+
+                mob.getNavigation().stop();
+            }
         }
     }
 

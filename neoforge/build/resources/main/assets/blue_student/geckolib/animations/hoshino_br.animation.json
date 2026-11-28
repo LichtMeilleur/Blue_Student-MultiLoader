@@ -2890,6 +2890,130 @@
 					}
 				}
 			}
+		},
+		"animation.model.eat": {
+			"animation_length": 1.25,
+			"bones": {
+				"AllHead": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.6": {
+							"vector": [0, 0, 0]
+						},
+						"0.8": {
+							"vector": [0, -12.5, 0]
+						},
+						"1.0": {
+							"vector": [0, 15, 0]
+						}
+					}
+				},
+				"Head": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-0.45, 0, 0]
+						},
+						"0.6": {
+							"vector": [5, 0, 0]
+						},
+						"0.7": {
+							"vector": [-0.45, 0, 0]
+						},
+						"0.8": {
+							"vector": [5, 0, 0]
+						},
+						"0.9": {
+							"vector": [-0.45, 0, 0]
+						},
+						"1.0": {
+							"vector": [5, 0, 0]
+						}
+					}
+				},
+				"RightEyesBase": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.6": {
+							"vector": [0.1, 0, 0]
+						},
+						"1.0": {
+							"vector": [-0.2, 0, 0]
+						},
+						"1.2": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"LeftEyesBase": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.6": {
+							"vector": [0.2, 0, 0]
+						},
+						"1.0": {
+							"vector": [-0.1, 0, 0]
+						},
+						"1.2": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"RightArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-62.5, 0, 0]
+						}
+					}
+				},
+				"RightForeArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [-127.1585, -18.2689, 13.3648]
+						}
+					}
+				},
+				"gun_hand": {
+					"position": {
+						"vector": [-0.3, 0, 1]
+					},
+					"scale": {
+						"vector": [1, 0.6, 0]
+					}
+				},
+				"rope": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.5": {
+							"vector": [0, -1, 0]
+						}
+					}
+				},
+				"sub_gun_hand": {
+					"position": {
+						"vector": [0, 1, 1]
+					},
+					"scale": {
+						"vector": [0.1, 0.3, 1]
+					}
+				}
+			}
 		}
 	}
 }

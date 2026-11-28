@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IDI",
+    " G "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "D": "minecraft:diamond",
+    "G": "minecraft:grass_block"
+  },
+  "result": {
+    "id": "blue_student:tablet",
+    "count": 1
+  }
+}

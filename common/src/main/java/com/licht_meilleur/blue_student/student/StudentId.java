@@ -6,54 +6,56 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.Vec3;
 
 public enum StudentId implements StringRepresentable {
-    SHIROKO("shiroko", 35, 20,
+    SHIROKO("shiroko", StudentTacticalRole.MIDLINE, 35, 20,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/shiroko_face.png",
             new Vec3(0.0, -0.5, 1.0)),
-    HOSHINO("hoshino", 40, 20,
+    HOSHINO("hoshino", StudentTacticalRole.FRONTLINE, 40, 20,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/hoshino_face.png",
             new Vec3(0.0, -0.80, 1.00)),
-    HINA("hina", 40, 20,
+    HINA("hina", StudentTacticalRole.BACKLINE, 40, 20,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/hina_face.png",
             new Vec3(0.0, -0.8, 1.00)),
-    ALICE("alice", 30, 20,
+    ALICE("alice", StudentTacticalRole.BACKLINE, 30, 20,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/alice_face.png",
             new Vec3(0.0, -0.50, 1.00)),
-    KISAKI("kisaki", 28, 18,
+    KISAKI("kisaki", StudentTacticalRole.SUPPORT, 28, 18,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/kisaki_face.png",
             new Vec3(0.0, -0.50, 1.00)),
-    MARIE("marie", 25, 18,
+    MARIE("marie", StudentTacticalRole.SUPPORT, 25, 18,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/marie_face.png",
             new Vec3(0.0, -0.50, 1.00)),
-    HIKARI("hikari", 25, 18,
+    HIKARI("hikari", StudentTacticalRole.MIDLINE, 25, 18,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/hikari_face.png",
             new Vec3(0.0, -0.50, 1.00)),
-    NOZOMI("nozomi", 25, 18,
+    NOZOMI("nozomi", StudentTacticalRole.MIDLINE, 25, 18,
             new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/nozomi_face.png",
             new Vec3(0.0, -0.50, 1.00)),
-    MIYU("miyu", 30, 18,
-                   new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
+    MIYU("miyu", StudentTacticalRole.BACKLINE, 24, 15,
+            new StudentAiMode[]{StudentAiMode.FOLLOW, StudentAiMode.SECURITY},
             "textures/gui/miyu_face.png",
-            new Vec3(0.0, -0.50, 1.00));
+            new Vec3(0.0, -0.55, 1.30));
 
     private static final String MOD_ID = "blue_student";
 
     private final String key;
+    private final StudentTacticalRole tacticalRole;
     private final int baseMaxHp;
     private final int baseDefense;
     private final StudentAiMode[] allowedAis;
     private final String faceTexturePath;
     private final Vec3 muzzleOffset;
 
-    StudentId(String key, int baseMaxHp, int baseDefense, StudentAiMode[] allowedAis, String faceTexturePath, Vec3 muzzleOffset) {
+    StudentId(String key, StudentTacticalRole tacticalRole, int baseMaxHp, int baseDefense, StudentAiMode[] allowedAis, String faceTexturePath, Vec3 muzzleOffset) {
         this.key = key;
+        this.tacticalRole = tacticalRole;
         this.baseMaxHp = baseMaxHp;
         this.baseDefense = baseDefense;
         this.allowedAis = allowedAis;
@@ -68,6 +70,10 @@ public enum StudentId implements StringRepresentable {
 
     public String asString() {
         return key;
+    }
+
+    public StudentTacticalRole getTacticalRole() {
+        return tacticalRole;
     }
 
     public int getBaseMaxHp() {

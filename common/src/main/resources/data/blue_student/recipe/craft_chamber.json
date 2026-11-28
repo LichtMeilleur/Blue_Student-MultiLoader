@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    " Q ",
+    " C "
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "Q": "minecraft:quartz",
+    "C": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "blue_student:craft_chamber",
+    "count": 1
+  }
+}

@@ -2,6 +2,7 @@ package com.licht_meilleur.blue_student.network;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.block.entity.CraftChamberBlockEntity;
+import com.licht_meilleur.blue_student.command.TransceiverCommandManager;
 import com.licht_meilleur.blue_student.craft_chamber.CraftChamberRecipes;
 import com.licht_meilleur.blue_student.entity.*;
 import com.licht_meilleur.blue_student.registry.ModItems;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -757,5 +759,80 @@ public final class BlueStudentServerNetworkHandler {
                 .broadcastChanges();
 
         return true;
+    }
+
+    public static void handleSaveTransceiverSelection(
+            ServerPlayer player,
+            SaveTransceiverSelectionPayload payload
+    ) {
+        TransceiverCommandManager.saveSelection(
+                player,
+                payload.handId(),
+                payload.selectedMask(),
+                payload.durationTicks()
+        );
+    }
+
+    public static void handleRequestOpenTransceiver(
+            ServerPlayer player,
+            RequestOpenTransceiverPayload payload
+    ) {
+        if (player == null
+                || !player.isAlive()
+                || player.isSpectator()) {
+            return;
+        }
+
+        /*
+         * メインハンドを優先する。
+         */
+        if (player.getMainHandItem()
+                .is(ModItems.TRANSCEIVER)) {
+
+            TransceiverCommandManager.openSelection(
+                    player,
+                    InteractionHand.MAIN_HAND
+            );
+
+            return;
+        }
+
+        /*
+         * オフハンドにも対応。
+         */
+        if (player.getOffhandItem()
+                .is(ModItems.TRANSCEIVER)) {
+
+            TransceiverCommandManager.openSelection(
+                    player,
+                    InteractionHand.OFF_HAND
+            );
+        }
+    }
+
+    public static void handleClearTransceiverTarget(
+            ServerPlayer player,
+            ClearTransceiverTargetPayload payload
+    ) {
+        if (player == null
+                || !player.isAlive()
+                || player.isSpectator()) {
+            return;
+        }
+
+        boolean hasTransceiver =
+                player.getMainHandItem()
+                        .is(ModItems.TRANSCEIVER)
+
+                        || player.getOffhandItem()
+                        .is(ModItems.TRANSCEIVER);
+
+        if (!hasTransceiver) {
+            return;
+        }
+
+        TransceiverCommandManager.clearCommandTarget(
+                player
+        );
     }
 }

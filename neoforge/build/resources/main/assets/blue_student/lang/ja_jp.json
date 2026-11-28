@@ -1,3 +1,33 @@
 {
-  "itemGroup.blue_student": "ブルースチューデント"
+  "itemGroup.blue_student": "ブルースチューデント",
+  "item.blue_student.tablet_block": "タブレット",
+  "item.blue_student.craft_chamber": "クラフトチャンバー",
+  "item.blue_student.ticket": "チケット",
+  "item.blue_student.hoshino_br_equip_item": "ホシノBR装備",
+  "item.blue_student.aris_br_equip_item": "アリスBR装備",
+  "item.blue_student.transceiver": "トランシーバー",
+
+
+  "screen.blue_student.transceiver": "トランシーバー",
+
+  "filter.blue_student.all": "全員",
+  "filter.blue_student.frontline": "前衛",
+  "filter.blue_student.midline": "中衛",
+  "filter.blue_student.backline": "後衛",
+  "filter.blue_student.support": "支援",
+
+  "role.blue_student.frontline": "前衛",
+  "role.blue_student.midline": "中衛",
+  "role.blue_student.backline": "後衛",
+  "role.blue_student.support": "支援",
+
+  "button.blue_student.select_all": "全員選択",
+  "button.blue_student.clear": "全員解除",
+  "message.blue_student.transceiver.no_students": "対象となる生徒がいません",
+
+  "message.blue_student.transceiver.target_set": "作戦地点を指定しました [%s, %s, %s]",
+  "message.blue_student.transceiver.target_cleared": "作戦地点を解除しました",
+
+  "key.blue_student.open_transceiver": "トランシーバーメニュー",
+  "key.category.blue_student.controls": "Blue Student"
 }

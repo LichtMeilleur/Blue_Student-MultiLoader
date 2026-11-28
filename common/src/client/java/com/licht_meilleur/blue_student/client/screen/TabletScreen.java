@@ -23,6 +23,11 @@ public class TabletScreen extends Screen {
     private static final int BG_W = 256;
     private static final int BG_H = 256;
 
+    private static final int FACE_TEXTURE_W = 128;
+    private static final int FACE_TEXTURE_H = 128;
+
+    private static final int FACE_SIZE = 40;
+
     private final BlockPos tabletPos;
     private final @Nullable StudentId[] slots = new StudentId[10];
 
@@ -55,7 +60,7 @@ public class TabletScreen extends Screen {
         this.x0 = (this.width - BG_W) / 2;
         this.y0 = (this.height - BG_H) / 2;
 
-        int startX = this.x0 + 25;
+        int startX = this.x0 + 18;
         int startY = this.y0 + 60;
         int cell = 45;
 
@@ -88,46 +93,119 @@ public class TabletScreen extends Screen {
     }
 
     private class FaceButton extends AbstractButton {
+
         private final int index;
 
-        protected FaceButton(int x, int y, int index) {
-            super(x, y, 32, 32, Component.empty());
+        protected FaceButton(
+                int x,
+                int y,
+                int index
+        ) {
+            super(
+                    x,
+                    y,
+                    FACE_SIZE,
+                    FACE_SIZE,
+                    Component.empty()
+            );
+
             this.index = index;
         }
 
         @Override
         public void onPress(InputWithModifiers input) {
+
             StudentId id = slots[this.index];
+
             if (id == null) {
                 return;
             }
 
-            TabletScreen.this.minecraft.setScreen(new TabletStudentScreen(tabletPos, id));
+            TabletScreen.this.minecraft.setScreen(
+                    new TabletStudentScreen(
+                            tabletPos,
+                            id
+                    )
+            );
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            StudentId id = slots[this.index];
-            Identifier tex = id != null ? id.getFaceTexture() : EMPTY_FACE;
+        protected void extractContents(
+                GuiGraphicsExtractor graphics,
+                int mouseX,
+                int mouseY,
+                float a
+        ) {
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, tex, this.getX(), this.getY(), 0.0F, 0.0F, 32, 32, 32, 32);
+            StudentId id = slots[this.index];
+
+            Identifier tex = id != null
+                    ? id.getFaceTexture()
+                    : EMPTY_FACE;
+
+            int textureWidth = id != null
+                    ? FACE_TEXTURE_W
+                    : 32;
+
+            int textureHeight = id != null
+                    ? FACE_TEXTURE_H
+                    : 32;
+
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    tex,
+                    this.getX(),
+                    this.getY(),
+                    0.0F,
+                    0.0F,
+                    FACE_SIZE,
+                    FACE_SIZE,
+                    textureWidth,
+                    textureHeight,
+                    textureWidth,
+                    textureHeight
+            );
 
             if (this.isHovered()) {
+
                 int x = this.getX();
                 int y = this.getY();
+
                 int w = this.width;
                 int h = this.height;
+
                 int c = 0x80FFFFFF;
 
-                graphics.fill(x, y, x + w, y + 1, c);
-                graphics.fill(x, y + h - 1, x + w, y + h, c);
-                graphics.fill(x, y, x + 1, y + h, c);
-                graphics.fill(x + w - 1, y, x + w, y + h, c);
+                graphics.fill(
+                        x, y,
+                        x + w, y + 1,
+                        c
+                );
+
+                graphics.fill(
+                        x, y + h - 1,
+                        x + w, y + h,
+                        c
+                );
+
+                graphics.fill(
+                        x, y,
+                        x + 1, y + h,
+                        c
+                );
+
+                graphics.fill(
+                        x + w - 1, y,
+                        x + w, y + h,
+                        c
+                );
             }
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        protected void updateWidgetNarration(
+                NarrationElementOutput narrationElementOutput
+        ) {
         }
     }
 }

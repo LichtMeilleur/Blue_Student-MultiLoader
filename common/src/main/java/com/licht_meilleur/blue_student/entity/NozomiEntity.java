@@ -113,27 +113,146 @@ public class NozomiEntity extends AbstractStudentEntity {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new StudentRideWithOwnerGoal(this, this));
-        this.goalSelector.addGoal(1, new FloatGoal(this));
 
-        this.goalSelector.addGoal(2, new NozomiHikariMergeGoGoTrainGoal(this));
-        this.goalSelector.addGoal(3, new NozomiTrainGoal(this));
-        this.goalSelector.addGoal(4, new StudentEvadeGoal(this, this));
-        this.goalSelector.addGoal(5, new StudentStuckEscapeGoal(this, this));
-        this.goalSelector.addGoal(6, new StudentCliffAvoidGoal(this));
-        this.goalSelector.addGoal(7, new StudentReturnToOwnerGoal(this, this, 1.35, 28.0, 2.5, 48.0, 20));
+        /*
+         * 最優先の特殊状態。
+         */
+        this.goalSelector.addGoal(
+                0,
+                new StudentRideWithOwnerGoal(this, this)
+        );
 
-        this.goalSelector.addGoal(8, new StudentAimGoal(this, this));
-        this.goalSelector.addGoal(9, new StudentCombatGoal(this, this));
-        this.goalSelector.addGoal(10, new PanicGoal(this, 1.25));
+        this.goalSelector.addGoal(
+                1,
+                new FloatGoal(this)
+        );
 
-        this.goalSelector.addGoal(11, new StudentFollowGoal(this, this, 1.1));
-        this.goalSelector.addGoal(12, new StudentSecurityGoal(this, this,
-                new StudentSecurityGoal.ISecurityPosProvider() {
-                    @Override public BlockPos getSecurityPos() { return NozomiEntity.this.getSecurityPos(); }
-                    @Override public void setSecurityPos(BlockPos pos) { NozomiEntity.this.setSecurityPos(pos); }
-                }, 1.0));
-        this.goalSelector.addGoal(13, new StudentEatGoal(this, this));
+        /*
+         * ノゾミ・ヒカリ合体列車。
+         */
+        this.goalSelector.addGoal(
+                2,
+                new NozomiHikariMergeGoGoTrainGoal(this)
+        );
+
+        /*
+         * ノゾミ単独列車。
+         */
+        this.goalSelector.addGoal(
+                3,
+                new NozomiTrainGoal(this)
+        );
+
+        /*
+         * 接近された際の緊急回避。
+         */
+        this.goalSelector.addGoal(
+                4,
+                new StudentEvadeGoal(this, this)
+        );
+
+        /*
+         * 味方の射線から退避。
+         */
+        this.goalSelector.addGoal(
+                5,
+                new StudentFireLaneAvoidGoal(this)
+        );
+
+        /*
+         * 移動不能・崖への対処。
+         */
+        this.goalSelector.addGoal(
+                6,
+                new StudentStuckEscapeGoal(this, this)
+        );
+
+        this.goalSelector.addGoal(
+                7,
+                new StudentCliffAvoidGoal(this)
+        );
+
+        /*
+         * 配置地点への集合。
+         */
+        this.goalSelector.addGoal(
+                8,
+                new StudentSecurityGoal(
+                        this,
+                        this,
+                        new StudentSecurityGoal.ISecurityPosProvider() {
+                            @Override
+                            public BlockPos getSecurityPos() {
+                                return NozomiEntity.this
+                                        .getSecurityPos();
+                            }
+
+                            @Override
+                            public void setSecurityPos(
+                                    BlockPos position
+                            ) {
+                                NozomiEntity.this
+                                        .setSecurityPos(position);
+                            }
+                        },
+                        1.0D
+                )
+        );
+
+        /*
+         * FOLLOW時のオーナー帰還。
+         */
+        this.goalSelector.addGoal(
+                8,
+                new StudentReturnToOwnerGoal(
+                        this,
+                        this,
+                        1.35D,
+                        28.0D,
+                        2.5D,
+                        48.0D,
+                        20
+                )
+        );
+
+        /*
+         * 集合後の遮蔽物利用。
+         */
+        this.goalSelector.addGoal(
+                9,
+                new StudentCoverGoal(this)
+        );
+
+        /*
+         * 照準・通常戦闘。
+         */
+        this.goalSelector.addGoal(
+                10,
+                new StudentAimGoal(this, this)
+        );
+
+        this.goalSelector.addGoal(
+                11,
+                new StudentCombatGoal(this, this)
+        );
+
+        /*
+         * その他の行動。
+         */
+        this.goalSelector.addGoal(
+                12,
+                new PanicGoal(this, 1.25D)
+        );
+
+        this.goalSelector.addGoal(
+                13,
+                new StudentFollowGoal(this, this, 1.1D)
+        );
+
+        this.goalSelector.addGoal(
+                14,
+                new StudentEatGoal(this, this)
+        );
     }
 
     @Override

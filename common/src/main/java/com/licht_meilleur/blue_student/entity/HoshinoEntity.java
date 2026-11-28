@@ -159,28 +159,71 @@ public class HoshinoEntity extends AbstractStudentEntity {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new StudentRideWithOwnerGoal(this, this));
-        this.goalSelector.addGoal(1, new FloatGoal(this));
 
-        this.goalSelector.addGoal(2, new StudentEvadeGoal(this, this));
-        this.goalSelector.addGoal(3, new StudentStuckEscapeGoal(this, this));
-        this.goalSelector.addGoal(4, new StudentCliffAvoidGoal(this));
-        this.goalSelector.addGoal(5, new StudentReturnToOwnerGoal(this, this, 1.35, 28.0, 2.5, 48.0, 20));
+        int priority = 0;
 
-        this.goalSelector.addGoal(6, new StudentAimGoal(this, this));
-        this.goalSelector.addGoal(7, new HoshinoBrCombatGoal(this, this));
-        this.goalSelector.addGoal(8, new HoshinoBrMoveGoal(this, this));
-        this.goalSelector.addGoal(9, new HoshinoGuardGoal(this, this));
-        this.goalSelector.addGoal(10, new StudentCombatGoal(this, this));
+        // 特殊状態
+        this.goalSelector.addGoal(priority++,
+                new StudentRideWithOwnerGoal(this, this));
 
+        this.goalSelector.addGoal(priority++,
+                new FloatGoal(this));
 
-        this.goalSelector.addGoal(11, new StudentFollowGoal(this, this, 1.1));
-        this.goalSelector.addGoal(12, new StudentSecurityGoal(this, this,
-                new StudentSecurityGoal.ISecurityPosProvider() {
-                    @Override public BlockPos getSecurityPos() { return HoshinoEntity.this.getSecurityPos(); }
-                    @Override public void setSecurityPos(BlockPos pos) { HoshinoEntity.this.setSecurityPos(pos); }
-                }, 1.0));
-        this.goalSelector.addGoal(13, new StudentEatGoal(this, this));
+        // 回避・移動補助
+        this.goalSelector.addGoal(priority++,
+                new StudentEvadeGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentFireLaneAvoidGoal(this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentStuckEscapeGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentCliffAvoidGoal(this));
+
+        // 警備・集合・オーナー帰還
+        this.goalSelector.addGoal(priority,
+                new StudentSecurityGoal(this, 1.0D));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentReturnToOwnerGoal(
+                        this, this,
+                        1.35D,
+                        28.0D,
+                        2.5D,
+                        48.0D,
+                        20
+                ));
+
+        // 遮蔽物
+        this.goalSelector.addGoal(priority++,
+                new StudentCoverGoal(this));
+
+        // 照準
+        this.goalSelector.addGoal(priority++,
+                new StudentAimGoal(this, this));
+
+        // BR戦闘
+        this.goalSelector.addGoal(priority++,
+                new HoshinoBrCombatGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new HoshinoBrMoveGoal(this, this));
+
+        this.goalSelector.addGoal(priority++,
+                new HoshinoGuardGoal(this, this));
+
+        // 通常戦闘
+        this.goalSelector.addGoal(priority++,
+                new StudentCombatGoal(this, this));
+
+        // 追従・食事
+        this.goalSelector.addGoal(priority++,
+                new StudentFollowGoal(this, this, 1.1D));
+
+        this.goalSelector.addGoal(priority++,
+                new StudentEatGoal(this, this));
     }
 
     @Override

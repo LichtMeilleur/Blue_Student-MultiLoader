@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.ai.br_ai;
 
+import com.licht_meilleur.blue_student.ai.StudentCombatArea;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.entity.AliceEntity;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
@@ -57,19 +58,31 @@ public class AliceBrCombatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
-        if (!isBr()) return false;
-        if (alice.isLifeLockedForGoal()) return false;
+
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
+
+        if (!isBr()) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                alice
+        )) {
+            return false;
+        }
 
         target = findTarget();
-        if (target != null) mob.setTarget(target);
 
-        Player owner = resolveOwner();
-        if (owner != null && owner.level() == mob.level()) {
-            double dOwner = mob.distanceToSqr(owner);
-            if (dOwner > 22.0 * 22.0) return false;
+        if (target == null) {
+            return false;
         }
-        return target != null;
+
+        mob.setTarget(target);
+
+        return true;
     }
 
     @Nullable
@@ -83,13 +96,33 @@ public class AliceBrCombatGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (!(mob.level() instanceof ServerLevel)) return false;
-        if (!isBr()) return false;
-        if (alice.isLifeLockedForGoal()) return false;
-        if (target == null || !target.isAlive()) return false;
 
-        double keep = 28.0;
-        return mob.distanceToSqr(target) <= keep * keep;
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
+
+        if (!isBr()) {
+            return false;
+        }
+
+        if (!StudentCombatArea.canCombat(
+                mob,
+                alice
+        )) {
+            return false;
+        }
+
+        if (!StudentCombatArea.isTargetInsideArea(
+                alice,
+                target
+        )) {
+            return false;
+        }
+
+        double keep = 28.0D;
+
+        return mob.distanceToSqr(target)
+                <= keep * keep;
     }
 
     @Override
@@ -104,9 +137,15 @@ public class AliceBrCombatGoal extends Goal {
 
     @Override
     public void stop() {
+
         target = null;
+
         mob.setTarget(null);
+
         mob.getNavigation().stop();
+
+        mob.setDeltaMovement(Vec3.ZERO);
+
         hyperSetTicks = 0;
         hyperBeamTicks = 0;
     }
@@ -340,9 +379,24 @@ public class AliceBrCombatGoal extends Goal {
 
         if (frontBlocked) velY = Math.max(velY, 0.22);
 
+        Vec3 velocity = new Vec3(
+                velXZ.x,
+                velY,
+                velXZ.z
+        );
+
+        velocity = StudentCombatArea.clampMoveVelocity(
+                mob,
+                alice,
+                velocity
+        );
+
         mob.getNavigation().stop();
+
         mob.setNoGravity(true);
-        mob.setDeltaMovement(velXZ.x, velY, velXZ.z);
+
+        mob.setDeltaMovement(velocity);
+
         mob.fallDistance = 0;
     }
 
@@ -381,14 +435,31 @@ public class AliceBrCombatGoal extends Goal {
     }
 
     private LivingEntity findTarget() {
-        double r = 24.0;
-        AABB box = mob.getBoundingBox().inflate(r);
-        return mob.level().getEntitiesOfClass(
+
+        double radius = 24.0D;
+
+        AABB box = mob.getBoundingBox()
+                .inflate(radius);
+
+        return mob.level()
+                .getEntitiesOfClass(
                         LivingEntity.class,
                         box,
-                        e -> e.isAlive() && e instanceof Monster
-                ).stream()
-                .min(Comparator.comparingDouble(mob::distanceToSqr))
+                        entity ->
+                                entity.isAlive()
+                                        && entity instanceof Monster
+                                        && StudentCombatArea
+                                        .isTargetInsideArea(
+                                                alice,
+                                                entity
+                                        )
+                )
+                .stream()
+                .min(
+                        Comparator.comparingDouble(
+                                mob::distanceToSqr
+                        )
+                )
                 .orElse(null);
     }
 

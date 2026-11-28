@@ -3,6 +3,14 @@
   "screen.blue_student.tablet": "Tablet",
   "screen.blue_student.student_card": "Student Profile",
 
+  "item.blue_student.tablet_block": "Tablet",
+  "item.blue_student.craft_chamber": "Craft Chamber",
+  "item.blue_student.ticket": "Ticket",
+  "item.blue_student.hoshino_br_equip_item": "Hoshino BR Equipment",
+  "item.blue_student.aris_br_equip_item": "Aris BR Equipment",
+  "item.blue_student.transceiver": "Transceiver",
+
+
   "student.blue_student.shiroko": "Shiroko",
     "skill.blue_student.shiroko.only": "Drone Attack",
     "weapon.blue_student.shiroko": "Assault Rifle",
@@ -40,7 +48,33 @@
   "ability.blue_student.alice": "Fires a high-power hyper shot.",
   "ability.blue_student.marie": "Buffs the player.",
 
-  "msg.blue_student.not_in_same_dimension":"Does not exist in the same dimension"
+  "msg.blue_student.not_in_same_dimension":"Does not exist in the same dimension",
+
+
+
+  "screen.blue_student.transceiver": "Transceiver",
+
+  "filter.blue_student.all": "All",
+  "filter.blue_student.frontline": "Front",
+  "filter.blue_student.midline": "Middle",
+  "filter.blue_student.backline": "Rear",
+  "filter.blue_student.support": "Support",
+
+  "role.blue_student.frontline": "Frontline",
+  "role.blue_student.midline": "Midline",
+  "role.blue_student.backline": "Backline",
+  "role.blue_student.support": "Support",
+
+  "button.blue_student.select_all": "Select All",
+  "button.blue_student.clear": "Clear All",
+  "message.blue_student.transceiver.no_students": "No available students",
+
+  "message.blue_student.transceiver.target_set": "Rally point set [%s, %s, %s]",
+  "message.blue_student.transceiver.target_cleared": "Rally point cleared",
+
+  "key.blue_student.open_transceiver": "Open Transceiver Menu",
+  "key.category.blue_student.controls": "Blue Student"
+
 
 
 }
