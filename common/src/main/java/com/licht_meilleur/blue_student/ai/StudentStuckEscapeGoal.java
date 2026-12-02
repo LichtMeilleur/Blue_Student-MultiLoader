@@ -59,6 +59,11 @@ public class StudentStuckEscapeGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (mob.getTarget() != null
+                && mob.getTarget().isAlive()) {
+
+            return false;
+        }
         if (!(mob.level() instanceof ServerLevel)) return false;
         if (mob instanceof AbstractStudentEntity ase && ase.isBrActionActiveServer()) return false;
 
@@ -89,6 +94,12 @@ public class StudentStuckEscapeGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
+
+        if (mob.getTarget() != null
+                && mob.getTarget().isAlive()) {
+
+            return false;
+        }
         return escapeTicks > 0;
     }
 

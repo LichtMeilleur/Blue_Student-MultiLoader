@@ -107,8 +107,11 @@ public class KisakiEntity extends AbstractStudentEntity {
                 new KisakiBuffGoal(this, this));
 
         // 回避・移動補助
+        /*
         this.goalSelector.addGoal(priority++,
                 new StudentEvadeGoal(this, this));
+
+         */
 
         this.goalSelector.addGoal(priority++,
                 new StudentFireLaneAvoidGoal(this));

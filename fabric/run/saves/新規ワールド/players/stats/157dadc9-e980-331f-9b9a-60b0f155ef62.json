@@ -1,0 +1,32 @@
+{
+  "stats": {
+    "minecraft:dropped": {
+      "blue_student:transceiver": 1
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 2496,
+      "minecraft:walk_one_cm": 3477,
+      "minecraft:total_world_time": 8747,
+      "minecraft:fly_one_cm": 31633,
+      "minecraft:crouch_one_cm": 1639,
+      "minecraft:sneak_time": 506,
+      "minecraft:play_time": 4663,
+      "minecraft:deaths": 2,
+      "minecraft:jump": 8,
+      "minecraft:time_since_death": 2458,
+      "minecraft:drop": 1
+    },
+    "minecraft:picked_up": {
+      "blue_student:transceiver": 2,
+      "minecraft:emerald_block": 2,
+      "minecraft:ladder": 2,
+      "minecraft:diamond_block": 2
+    },
+    "minecraft:used": {
+      "blue_student:transceiver": 9,
+      "minecraft:oak_wood": 68,
+      "minecraft:ladder": 6
+    }
+  },
+  "DataVersion": 4790
+}

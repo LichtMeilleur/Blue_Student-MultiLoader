@@ -8,6 +8,11 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.licht_meilleur.blue_student.BlueStudentMod;
+import com.licht_meilleur.blue_student.ai.brain.StudentBrain;
+import com.licht_meilleur.blue_student.ai.brain.StudentMovementMode;
+import com.licht_meilleur.blue_student.ai.brain.StudentTargetLock;
+import com.licht_meilleur.blue_student.ai.movement.StudentStamina;
+import com.licht_meilleur.blue_student.ai.movement.brain.StudentMovementBrain;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
 import com.licht_meilleur.blue_student.block.OnlyBedBlock;
 import com.licht_meilleur.blue_student.block.entity.OnlyBedBlockEntity;
@@ -80,6 +85,11 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     public static final String ANIM_EXIT   = "animation.model.exit";
     public static final String ANIM_ACTION = "animation.model.action";
     public static final String ANIM_EAT = "animation.model.eat";
+    public static final String ANIM_SPRINT =
+            "animation.model.sprint";
+
+
+
 
     private static final EntityDataAccessor<Integer> SHOT_TRIGGER =
             SynchedEntityData.defineId(AbstractStudentEntity.class, EntityDataSerializers.INT);
@@ -128,10 +138,34 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     private static final RawAnimation FALL   = RawAnimation.begin().thenLoop(ANIM_FALL);
     private static final RawAnimation ACTION = RawAnimation.begin().thenPlay(ANIM_ACTION);
     private static final RawAnimation EAT = RawAnimation.begin().thenPlay(ANIM_EAT);
+    private static final RawAnimation SPRINT = RawAnimation.begin().thenLoop(ANIM_SPRINT);
+
+
 
     private static final int DODGE_ANIM_TICKS = 10;
     private static final int JUMP_ANIM_TICKS  = 8;
     private static final int EAT_ANIM_TICKS   = 16;
+
+
+    private final StudentStamina combatStamina =
+            new StudentStamina();
+
+    /*
+     * 敵視連動型の逃走AIが実行中か。
+     *
+     * スタミナ切れでRUNになってもtrueを維持する。
+     */
+    private boolean sprintEscaping = false;
+
+
+    /*
+     * 生徒固有の共通移動思考。
+     *
+     * 戦闘・逃走・警備・追従で共有する。
+     */
+    @Nullable
+    private StudentMovementBrain movementBrain;
+
 
 
     @Nullable
@@ -230,6 +264,57 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
     private long transceiverCommandRevision = -1L;
 
+    /*
+     * 生徒ごとのロックオン情報。
+     * サーバー側の戦闘AIで利用する。
+     */
+    private final StudentTargetLock combatTargetLock =
+            new StudentTargetLock();
+
+
+    /*
+     * 生徒固有の統括Brain。
+     *
+     * 必要になった時点で生成する。
+     */
+    @Nullable
+    private StudentBrain studentBrain;
+
+    public StudentBrain getStudentBrain() {
+
+        if (studentBrain == null) {
+
+            studentBrain = new StudentBrain();
+        }
+
+        return studentBrain;
+    }
+
+    /*
+     * クライアントにも同期する移動状態。
+     */
+    private static final EntityDataAccessor<Integer>
+            COMBAT_MOVEMENT_MODE =
+
+            SynchedEntityData.defineId(
+
+                    AbstractStudentEntity.class,
+
+                    EntityDataSerializers.INT
+            );
+
+    public StudentMovementBrain getMovementBrain() {
+
+        if (movementBrain == null) {
+
+            movementBrain =
+                    new StudentMovementBrain(this);
+        }
+
+        return movementBrain;
+    }
+
+
     protected AbstractStudentEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
 
@@ -243,12 +328,25 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     }
 
     public static AttributeSupplier.Builder createAttributes() {
+
         return PathfinderMob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.35)
-                .add(Attributes.ATTACK_DAMAGE, 2.0)
-                .add(Attributes.ARMOR, 20.0)
-                .add(Attributes.ARMOR_TOUGHNESS, 4.0);
+
+                .add(Attributes.MAX_HEALTH, 20.0D)
+
+                .add(Attributes.MOVEMENT_SPEED, 0.35D)
+
+                .add(Attributes.ATTACK_DAMAGE, 2.0D)
+
+                .add(Attributes.ARMOR, 20.0D)
+
+                .add(Attributes.ARMOR_TOUGHNESS, 4.0D)
+
+                /*
+                 * 生徒の基礎身体能力。
+                 */
+                .add(Attributes.JUMP_STRENGTH, 0.60D)
+
+                .add(Attributes.SAFE_FALL_DISTANCE, 4.0D);
     }
 
     @Override
@@ -279,6 +377,55 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
                 ItemStack.EMPTY
         );
 
+        builder.define(
+                COMBAT_MOVEMENT_MODE,
+                StudentMovementMode.IDLE.ordinal()
+        );
+
+    }
+
+    public StudentTargetLock getCombatTargetLock() {
+
+        return combatTargetLock;
+    }
+
+    public void setCombatMovementMode(
+            StudentMovementMode mode
+    ) {
+
+        if (this.level().isClientSide()) {
+
+            return;
+        }
+
+        this.entityData.set(
+                COMBAT_MOVEMENT_MODE,
+                mode.ordinal()
+        );
+    }
+
+    public StudentMovementMode getCombatMovementMode() {
+
+        int id =
+                this.entityData.get(
+                        COMBAT_MOVEMENT_MODE
+                );
+
+        StudentMovementMode[] values =
+                StudentMovementMode.values();
+
+        if (id < 0 || id >= values.length) {
+
+            return StudentMovementMode.IDLE;
+        }
+
+        return values[id];
+    }
+
+    public boolean isCombatSprinting() {
+
+        return getCombatMovementMode()
+                == StudentMovementMode.SPRINT;
     }
 
     @Override
@@ -554,6 +701,34 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
             return;
         }
 
+        if (!this.level().isClientSide()) {
+
+            boolean sprinting =
+
+                    getCombatMovementMode()
+                            == StudentMovementMode.SPRINT
+
+                            && (
+
+                            isSprintEscaping()
+
+                                    || !getNavigation().isDone()
+
+                                    || (
+                                    movementBrain != null
+
+                                            && movementBrain.isMoving()
+                            )
+
+                    )
+
+                            && !isLifeLockedForGoal()
+
+                            && !isPassenger();
+
+            combatStamina.tick(sprinting);
+        }
+
         if (tickCount % 20 == 0
                 && level() instanceof ServerLevel serverLevel
                 && !validateCoreIdentity(serverLevel)) {
@@ -796,6 +971,8 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         }
     }
 
+
+    //ホシノ盾関係
     protected void applyGuardBuff(boolean on, double addArmor, double addMaxHp, float healOnApply) {
         AttributeInstance armor = getAttribute(Attributes.ARMOR);
         AttributeInstance maxHp = getAttribute(Attributes.MAX_HEALTH);
@@ -1164,65 +1341,145 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         }
     }
     private RawAnimation resolveMainAnimation() {
+
         StudentLifeState ls = getLifeStateClientSafe();
 
-        if (ls == StudentLifeState.EXITING) return EXIT;
-        if (ls == StudentLifeState.WARPING_TO_BED) return IDLE;
-        if (ls == StudentLifeState.SLEEPING || ls == StudentLifeState.RECOVERING) return SLEEP;
+        /*
+         * 生存・復活状態。
+         */
+        if (ls == StudentLifeState.EXITING) {
+            return EXIT;
+        }
 
+        if (ls == StudentLifeState.WARPING_TO_BED) {
+            return IDLE;
+        }
+
+        if (ls == StudentLifeState.SLEEPING
+                || ls == StudentLifeState.RECOVERING) {
+
+            return SLEEP;
+        }
+
+        /*
+         * 生徒固有アニメーション。
+         */
         RawAnimation ov = getOverrideAnimationIfAny();
-        if (ov != null) return ov;
 
+        if (ov != null) {
+
+            return ov;
+        }
+
+        /*
+         * 食事。
+         */
         if (clientEatTicks > 0
                 && !getEatingStackForRender().isEmpty()) {
+
             return EAT;
         }
-        if (clientDodgeTicks > 0 && getForm() != StudentForm.BR) return DODGE;
 
-        if (isPassenger()) return SIT;
-        if (isInWater()) return SWIM;
-        if (clientJumpTicks > 0) return JUMP;
-        if (!onGround() && getDeltaMovement().y < -0.08) return FALL;
+        /*
+         * 緊急回避。
+         */
+        if (clientDodgeTicks > 0
+                && getForm() != StudentForm.BR) {
 
+            return DODGE;
+        }
+
+        /*
+         * 特殊移動状態。
+         */
+        if (isPassenger()) {
+            return SIT;
+        }
+
+        if (isInWater()) {
+            return SWIM;
+        }
+
+        if (clientJumpTicks > 0) {
+            return JUMP;
+        }
+
+        if (!onGround()
+                && getDeltaMovement().y < -0.08) {
+
+            return FALL;
+        }
+
+        /*
+         * BR形態。
+         *
+         * 既存の専用アニメーションを維持。
+         */
         if (getForm() == StudentForm.BR) {
-            if (!onGround() && getDeltaMovement().y < -0.08) {
-                //logBrAnim(StudentBrAction.NONE, "FALL");
-                return FALL;
-            }
 
-            StudentBrAction action = getBrActionForAnimationClient();
+            StudentBrAction action =
+                    getBrActionForAnimationClient();
+
             if (action != StudentBrAction.NONE) {
-                RawAnimation brAnim = getBrAnimationForAction(action);
+
+                RawAnimation brAnim =
+                        getBrAnimationForAction(action);
+
                 if (brAnim != null) {
-                    // logBrAnim(action, getBrAnimationName(action));
+
                     return brAnim;
-                } else {
-                    // logBrAnim(action, "NULL_BR_ANIM");
                 }
             }
 
             if (isActuallyMovingForAnim()) {
-                //logBrAnim(StudentBrAction.NONE, "RUN");
+
                 return RUN;
             }
 
-            //logBrAnim(StudentBrAction.NONE, "IDLE");
             return IDLE;
         }
 
-        if (clientShotTicks > 0 || clientShotHoldTicks > 0) {
-            if (getForm() != StudentForm.BR) {
-                if (shotJustStarted) {
-                    shotJustStarted = false;
-                    return RawAnimation.begin().thenPlay(ANIM_SHOT);
-                }
-                return SHOT;
+        /*
+         * 通常形態の移動アニメーション。
+         *
+         * 射撃・リロードよりも優先する。
+         */
+        if (isActuallyMovingForAnim()) {
+
+            if (isCombatSprinting()) {
+
+                return SPRINT;
             }
+
+            return RUN;
         }
 
-        if (clientReloadTicks > 0) return RELOAD;
+        /*
+         * 停止中の射撃アニメーション。
+         */
+        if (clientShotTicks > 0
+                || clientShotHoldTicks > 0) {
 
-        return isActuallyMoving() ? RUN : IDLE;
+            if (shotJustStarted) {
+
+                shotJustStarted = false;
+
+                return RawAnimation.begin()
+                        .thenPlay(ANIM_SHOT);
+            }
+
+            return SHOT;
+        }
+
+        /*
+         * 停止中のリロード。
+         */
+        if (clientReloadTicks > 0) {
+
+            return RELOAD;
+        }
+
+        return IDLE;
     }
 
     /*
@@ -1234,7 +1491,7 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         lastLoggedBrAction = action;
         lastLoggedBrAnim = animName;
 
-        System.out.println("[BR-ANIM] action=" + action + " anim=" + animName);
+        StudentAiDebug.log(StudentAiDebug.BR_ANIMATION,"[BR-ANIM] action=" + action + " anim=" + animName);
     }
 
 
@@ -2806,6 +3063,46 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
     protected static float clampDeg(float value, float min, float max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    public void clearCombatFireRequests() {
+
+        for (var queue : queuedFire.values()) {
+
+            queue.clear();
+        }
+
+        lookReq.clear();
+    }
+
+    public StudentStamina getCombatStamina() {
+
+        return combatStamina;
+    }
+
+    public float getCombatStaminaRatio() {
+
+        return combatStamina.getRatio();
+    }
+
+    public boolean canCombatSprint() {
+
+        return combatStamina.canSprint();
+    }
+
+    public boolean isSprintEscaping() {
+
+        return sprintEscaping;
+    }
+
+    public void setSprintEscaping(boolean escaping) {
+
+        if (this.level().isClientSide()) {
+
+            return;
+        }
+
+        this.sprintEscaping = escaping;
     }
 
 }

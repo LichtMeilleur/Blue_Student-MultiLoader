@@ -2333,6 +2333,201 @@
 					}
 				}
 			}
+		},
+		"animation.model.sprint": {
+			"loop": true,
+			"animation_length": 0.25,
+			"bones": {
+				"AllBody": {
+					"rotation": {
+						"vector": [57.5, 0, 0]
+					}
+				},
+				"UpperBody": {
+					"rotation": {
+						"vector": [-12.5, 0, 0]
+					}
+				},
+				"AllHead": {
+					"rotation": {
+						"vector": [-12.5, 0, 0]
+					}
+				},
+				"Head": {
+					"rotation": {
+						"vector": [-7.5, 0, 0]
+					}
+				},
+				"front_h1": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.05": {
+							"vector": [-5, 0, 0]
+						},
+						"0.1": {
+							"vector": [0, 0, 0]
+						},
+						"0.15": {
+							"vector": [-5, 0, 0]
+						},
+						"0.2": {
+							"vector": [0, 0, 0]
+						},
+						"0.25": {
+							"vector": [-5, 0, 0]
+						}
+					}
+				},
+				"LeftEyebrow2": {
+					"rotation": {
+						"vector": [0, 0, -22.5]
+					}
+				},
+				"RightEyebrow2": {
+					"rotation": {
+						"vector": [0, 0, 25]
+					}
+				},
+				"LeftLeg": {
+					"rotation": {
+						"vector": [27.5, 0, 0]
+					}
+				},
+				"LeftFoot": {
+					"rotation": {
+						"vector": [25, 0, 0]
+					}
+				},
+				"RightLeg": {
+					"rotation": {
+						"vector": [-12.5, 0, 0]
+					}
+				},
+				"RightLowerLeg": {
+					"rotation": {
+						"vector": [22.5, 0, 0]
+					}
+				},
+				"LeftSideTail": {
+					"rotation": {
+						"0.0": {
+							"vector": [62.5, 0, 0]
+						},
+						"0.25": {
+							"vector": [62.5, 0, 0]
+						}
+					}
+				},
+				"LeftSideTail2": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.05": {
+							"vector": [10, 0, 0]
+						},
+						"0.1": {
+							"vector": [0, 0, 0]
+						},
+						"0.15": {
+							"vector": [10, 0, 0]
+						},
+						"0.2": {
+							"vector": [0, 0, 0]
+						},
+						"0.25": {
+							"vector": [10, 0, 0]
+						}
+					}
+				},
+				"RightSideTail": {
+					"rotation": {
+						"0.0": {
+							"vector": [57.5, 0, 0]
+						},
+						"0.25": {
+							"vector": [57.5, 0, 0]
+						}
+					}
+				},
+				"RightSideTail2": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.05": {
+							"vector": [10, 0, 0]
+						},
+						"0.1": {
+							"vector": [0, 0, 0]
+						},
+						"0.15": {
+							"vector": [10, 0, 0]
+						},
+						"0.2": {
+							"vector": [0, 0, 0]
+						},
+						"0.25": {
+							"vector": [10, 0, 0]
+						}
+					}
+				},
+				"LeftJet": {
+					"rotation": {
+						"vector": [30.48, -11.8655, 19.2566]
+					}
+				},
+				"RightJet": {
+					"rotation": {
+						"vector": [31.525, 9.5767, -11.5994]
+					}
+				},
+				"LeftJetFire": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 1, 1]
+						},
+						"0.05": {
+							"vector": [2, 2, 2]
+						},
+						"0.1": {
+							"vector": [1, 1, 1]
+						},
+						"0.15": {
+							"vector": [2, 2, 2]
+						},
+						"0.2": {
+							"vector": [1, 1, 1]
+						}
+					}
+				},
+				"RightJetFire": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 1, 1]
+						},
+						"0.05": {
+							"vector": [2, 2, 2]
+						},
+						"0.1": {
+							"vector": [1, 1, 1]
+						},
+						"0.15": {
+							"vector": [2, 2, 2]
+						},
+						"0.2": {
+							"vector": [1, 1, 1]
+						}
+					}
+				},
+				"gun_hand": {
+					"scale": {
+						"vector": [1, 0, 0]
+					}
+				}
+			}
 		}
 	}
 }

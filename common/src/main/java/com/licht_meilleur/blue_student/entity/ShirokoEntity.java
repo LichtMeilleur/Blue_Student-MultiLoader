@@ -88,123 +88,236 @@ public class ShirokoEntity extends AbstractStudentEntity {
     @Override
     protected void registerGoals() {
 
+        this.goalSelector.addGoal(
+
+                0,
+
+                new FloatGoal(this)
+        );
+
+        this.goalSelector.addGoal(
+
+                1,
+
+                new StudentSecurityGoal(
+
+                        this,
+
+                        1.35D,
+
+                        true
+                )
+        );
+    }
+
+    /*
+
+    @Override
+    protected void registerGoals() {
+
         int priority = 0;
 
         /*
-         * 最優先の特殊状態。
+         * ========================================
+         * 最優先の特殊行動
+         * ========================================
          */
+
+
+
+    /*
+
         this.goalSelector.addGoal(
+
                 priority++,
+
                 new StudentRideWithOwnerGoal(this, this)
         );
 
         this.goalSelector.addGoal(
+
                 priority++,
+
                 new FloatGoal(this)
         );
 
         /*
-         * シロコ固有のドローン。
+         * シロコ固有スキル。
          */
+
+
+    /*
         this.goalSelector.addGoal(
+
                 priority++,
+
                 new ShirokoDroneGoal(this)
         );
 
         /*
-         * 緊急回避。
+         * 崖からの転落防止。
          */
-        this.goalSelector.addGoal(
-                priority++,
-                new StudentEvadeGoal(this, this)
-        );
 
-        /*
-         * 味方の射線から退避。
-         */
-        this.goalSelector.addGoal(
-                priority++,
-                new StudentFireLaneAvoidGoal(this)
-        );
 
-        /*
-         * 移動不能・崖への対処。
-         */
-        this.goalSelector.addGoal(
-                priority++,
-                new StudentStuckEscapeGoal(this, this)
-        );
 
+
+    /*
         this.goalSelector.addGoal(
+
                 priority++,
+
                 new StudentCliffAvoidGoal(this)
         );
 
         /*
-         * 通常警備・トランシーバー指示地点への集合。
+         * オーナーから離れすぎた場合の帰還。
          */
-        this.goalSelector.addGoal(priority,
-                new StudentSecurityGoal(this, 1.0D));
 
         /*
-         * FOLLOW時のオーナー帰還。
-         * SecurityGoalと同じ優先順位。
-         */
         this.goalSelector.addGoal(
+
                 priority++,
+
                 new StudentReturnToOwnerGoal(
+
                         this,
+
                         this,
+
                         1.35D,
+
                         28.0D,
+
                         2.5D,
+
                         48.0D,
+
                         20
                 )
         );
 
-        /*
-         * 遮蔽物利用。
          */
 
-        this.goalSelector.addGoal(
-                priority++,
-                new StudentCoverGoal(this)
-        );
-
-
-
         /*
-         * 照準・通常戦闘。
+         * ========================================
+         * Brainによる戦闘・逃走
+         * ========================================
          */
-        this.goalSelector.addGoal(
-                priority++,
-                new StudentAimGoal(this, this)
-        );
 
+
+
+    /*
         this.goalSelector.addGoal(
+
                 priority++,
-                new StudentCombatGoal(this, this)
+
+                new StudentBrainGoal(this, this)
         );
 
         /*
-         * その他の行動。
+         * Brainの判断を受けて射撃する。
+         *
+         * 思考より後に実行されるようにする。
          */
+
+
+
+
+    /*
         this.goalSelector.addGoal(
+
                 priority++,
-                new PanicGoal(this, 1.25D)
+
+                new StudentAimGoal(
+
+                        this,
+
+                        this,
+
+                        true
+                )
+        );
+
+        /*
+         * ========================================
+         * 非戦闘行動
+         *
+         * 今回はまだ既存Goalを利用する。
+         * ========================================
+         */
+
+
+
+    /*
+
+        this.goalSelector.addGoal(
+
+                priority++,
+
+                new StudentSecurityGoal(this, 1.0D)
         );
 
         this.goalSelector.addGoal(
-                priority++,
-                new StudentFollowGoal(this, this, 1.1D)
-        );
 
-        this.goalSelector.addGoal(
                 priority++,
+
                 new StudentEatGoal(this, this)
         );
+
+        this.goalSelector.addGoal(
+
+                priority++,
+
+                new StudentFollowGoal(
+
+                        this,
+
+                        this,
+
+                        1.1D
+                )
+        );
+
+        /*
+         * ========================================
+         * Brainへの移行待ち
+         * ========================================
+         */
+
+    /*
+    this.goalSelector.addGoal(
+            priority++,
+            new StudentSprintEscapeGoal(this, this)
+    );
+
+    this.goalSelector.addGoal(
+            priority++,
+            new StudentEvadeGoal(this, this)
+    );
+
+    this.goalSelector.addGoal(
+            priority++,
+            new StudentFireLaneAvoidGoal(this)
+    );
+
+    this.goalSelector.addGoal(
+            priority++,
+            new StudentStuckEscapeGoal(this, this)
+    );
+
+    this.goalSelector.addGoal(
+            priority++,
+            new StudentCoverGoal(this)
+    );
+
+    this.goalSelector.addGoal(
+            priority++,
+            new PanicGoal(this, 1.25D)
+    );
+
     }
+    */
+
 
     public void requestDroneStart() {
         if (this.level().isClientSide()) return;

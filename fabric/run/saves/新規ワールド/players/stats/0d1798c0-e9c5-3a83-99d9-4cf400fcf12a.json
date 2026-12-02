@@ -1,0 +1,36 @@
+{
+  "stats": {
+    "minecraft:picked_up": {
+      "minecraft:slime_ball": 15
+    },
+    "minecraft:killed": {
+      "minecraft:slime": 15
+    },
+    "minecraft:used": {
+      "minecraft:ladder": 3,
+      "minecraft:oak_wood": 512,
+      "minecraft:netherite_sword": 10,
+      "minecraft:diamond_spear": 4,
+      "blue_student:tablet": 1,
+      "minecraft:torch": 26,
+      "minecraft:soul_torch": 4,
+      "minecraft:bedrock": 1
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 13615,
+      "minecraft:walk_one_cm": 21974,
+      "minecraft:leave_game": 1,
+      "minecraft:mob_kills": 15,
+      "minecraft:play_time": 13615,
+      "minecraft:damage_dealt": 350,
+      "minecraft:jump": 54,
+      "minecraft:time_since_death": 13615,
+      "minecraft:sprint_one_cm": 17977,
+      "minecraft:total_world_time": 14080,
+      "minecraft:fly_one_cm": 32356,
+      "minecraft:crouch_one_cm": 15042,
+      "minecraft:sneak_time": 3576
+    }
+  },
+  "DataVersion": 4790
+}

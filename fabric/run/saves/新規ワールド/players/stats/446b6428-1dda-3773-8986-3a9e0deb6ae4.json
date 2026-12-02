@@ -1,0 +1,25 @@
+{
+  "stats": {
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 3096,
+      "minecraft:walk_one_cm": 3978,
+      "minecraft:leave_game": 1,
+      "minecraft:play_time": 3966,
+      "minecraft:damage_dealt": 623,
+      "minecraft:jump": 11,
+      "minecraft:time_since_death": 3060,
+      "minecraft:sprint_one_cm": 84,
+      "minecraft:total_world_time": 6048,
+      "minecraft:fly_one_cm": 11789,
+      "minecraft:crouch_one_cm": 147,
+      "minecraft:sneak_time": 104,
+      "minecraft:deaths": 1
+    },
+    "minecraft:used": {
+      "blue_student:transceiver": 1,
+      "minecraft:netherite_sword": 25,
+      "minecraft:oak_wood": 30
+    }
+  },
+  "DataVersion": 4790
+}

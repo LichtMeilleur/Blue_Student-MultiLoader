@@ -1,0 +1,23 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:warden_spawn_egg": 1
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 1976,
+      "minecraft:walk_one_cm": 9670,
+      "minecraft:total_world_time": 31069,
+      "minecraft:leave_game": 1,
+      "minecraft:fly_one_cm": 775,
+      "minecraft:crouch_one_cm": 35,
+      "minecraft:sneak_time": 22,
+      "minecraft:play_time": 1976,
+      "minecraft:jump": 2,
+      "minecraft:time_since_death": 1976
+    },
+    "minecraft:picked_up": {
+      "minecraft:arrow": 1
+    }
+  },
+  "DataVersion": 4790
+}

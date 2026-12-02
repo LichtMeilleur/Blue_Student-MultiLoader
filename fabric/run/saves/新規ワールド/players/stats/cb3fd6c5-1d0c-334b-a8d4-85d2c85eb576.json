@@ -1,0 +1,20 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:oak_wood": 57,
+      "minecraft:ladder": 4
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 2558,
+      "minecraft:walk_one_cm": 178,
+      "minecraft:total_world_time": 2690,
+      "minecraft:leave_game": 1,
+      "minecraft:fly_one_cm": 9895,
+      "minecraft:crouch_one_cm": 20,
+      "minecraft:sneak_time": 57,
+      "minecraft:play_time": 2558,
+      "minecraft:time_since_death": 2558
+    }
+  },
+  "DataVersion": 4790
+}

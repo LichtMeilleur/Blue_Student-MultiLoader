@@ -27,13 +27,6 @@ public class ProjectileWeaponAction implements WeaponAction {
                 ? se.getMuzzlePosFor(spec)
                 : shooterEntity.getEyePosition();
 
-        if (shooterEntity.tickCount % 10 == 0) {
-            System.out.println("[MUZZLE] spec=" + spec.muzzleLocator
-                    + " shooterPos=" + shooterEntity.position()
-                    + " eye=" + shooterEntity.getEyePosition()
-                    + " spawn=" + spawnPos
-                    + " isClient=" + shooterEntity.level().isClientSide());
-        }
 
         RandomSource r = sw.getRandom();
 

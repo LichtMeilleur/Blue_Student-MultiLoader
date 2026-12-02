@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.neoforge.client;
 
+import com.licht_meilleur.blue_student.ai.hate.EnemyHateManager;
 import com.licht_meilleur.blue_student.client.block.CraftChamberRenderer;
 import com.licht_meilleur.blue_student.client.block.OnlyBedRenderer;
 import com.licht_meilleur.blue_student.client.block.TabletBlockRenderer;
@@ -49,6 +50,8 @@ public final class NeoForgeBlueStudentClient {
      * =========================================================
      */
 
+
+
     @SubscribeEvent
     public static void clientSetup(
             FMLClientSetupEvent event
@@ -59,6 +62,8 @@ public final class NeoForgeBlueStudentClient {
                                 TabletScreen::open
                         )
         );
+
+
     }
 
     /*

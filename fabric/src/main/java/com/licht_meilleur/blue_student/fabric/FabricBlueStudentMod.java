@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.fabric;
 
+import com.licht_meilleur.blue_student.ai.hate.EnemyHateManager;
 import com.licht_meilleur.blue_student.block.entity.CraftChamberBlockEntity;
 import com.licht_meilleur.blue_student.block.entity.OnlyBedBlockEntity;
 import com.licht_meilleur.blue_student.block.entity.TabletBlockEntity;
@@ -16,6 +17,9 @@ import com.licht_meilleur.blue_student.registry.ModItemGroups;
 import com.licht_meilleur.blue_student.registry.ModItems;
 import com.licht_meilleur.blue_student.registry.ModStudents;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
@@ -101,6 +105,51 @@ public final class FabricBlueStudentMod
                                 ModBlocks.CRAFT_CHAMBER
                         ).build()
                 );
+
+        /*
+         * ヘイト蓄積。
+         */
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(
+
+                (
+                        entity,
+                        source,
+                        baseDamageTaken,
+                        damageTaken,
+                        blocked
+                ) -> {
+
+                    if (blocked) {
+
+                        return;
+                    }
+
+                    EnemyHateManager.onDamage(
+
+                            entity,
+
+                            source,
+
+                            damageTaken
+                    );
+                }
+        );
+
+        /*
+         * ヘイト比較とターゲット管理。
+         */
+        ServerTickEvents.END_SERVER_TICK.register(
+
+                EnemyHateManager::tickServer
+        );
+
+        /*
+         * サーバー終了時のデータ削除。
+         */
+        ServerLifecycleEvents.SERVER_STOPPING.register(
+
+                EnemyHateManager::clearServer
+        );
 
         /*
          * common側の参照へFabricの登録結果を渡す。

@@ -1,6 +1,7 @@
 package com.licht_meilleur.blue_student.ai.tactical;
 
 import com.licht_meilleur.blue_student.ai.StudentCombatArea;
+import com.licht_meilleur.blue_student.ai.brain.StudentMemory;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,7 +13,47 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 public final class StudentCombatMovement {
+
+    /*
+     * 1回の探索で行う経路検索の上限。
+     */
+    private static final int MAX_PATH_CHECKS = 10;
+
+    private static final double[] SEARCH_RADII = {
+
+            2.0D,
+
+            4.0D,
+
+            6.0D,
+
+            8.0D,
+
+            10.0D
+    };
+
+    private static final double[] RETREAT_SEARCH_RADII = {
+
+            6.0D,
+
+            8.0D,
+
+            10.0D,
+
+            12.0D,
+
+            15.0D
+    };
+
+    private static final double RETREAT_EXTRA_DISTANCE =
+            5.0D;
 
     private StudentCombatMovement() {
     }
@@ -24,6 +65,16 @@ public final class StudentCombatMovement {
     ) {
     }
 
+    private record PositionCandidate(
+            BlockPos block,
+            Vec3 position,
+            double score
+    ) {
+    }
+
+    /*
+     * 既存コードとの互換性を維持。
+     */
     @Nullable
     public static MoveCandidate findCombatPosition(
             PathfinderMob mob,
@@ -31,8 +82,56 @@ public final class StudentCombatMovement {
             LivingEntity target,
             StudentCombatIntent intent,
             double weaponRange
+
     ) {
-        Vec3 origin = mob.position();
+
+        return findCombatPosition(
+                mob,
+                student,
+                target,
+                intent,
+                weaponRange,
+                new StudentMemory()
+        );
+    }
+
+    @Nullable
+    public static MoveCandidate findCombatPosition(
+            PathfinderMob mob,
+            IStudentEntity student,
+            LivingEntity target,
+            StudentCombatIntent intent,
+            double weaponRange,
+            StudentMemory memory
+    ) {
+
+        return findCombatPosition(
+                mob,
+                student,
+                target,
+                intent,
+                weaponRange,
+                memory,
+                null
+        );
+    }
+
+    @Nullable
+    public static MoveCandidate findCombatPosition(
+            PathfinderMob mob,
+            IStudentEntity student,
+            LivingEntity target,
+            StudentCombatIntent intent,
+            double weaponRange,
+            StudentMemory memory,
+            @Nullable StudentCombatPointManager pointManager
+    ) {
+
+        long now =
+                mob.level().getGameTime();
+
+        Vec3 origin =
+                mob.position();
 
         Vec3 away = origin.subtract(
                 target.position()
@@ -45,6 +144,7 @@ public final class StudentCombatMovement {
         );
 
         if (away.lengthSqr() < 1.0E-6D) {
+
             away = new Vec3(0, 0, 1);
         }
 
@@ -56,35 +156,69 @@ public final class StudentCombatMovement {
                 away.x
         );
 
-        Vec3[] directions = {
+        List<PositionCandidate> candidates =
+                new ArrayList<>();
 
-                away,
-
-                away.add(right).normalize(),
-
-                away.subtract(right).normalize(),
-
-                right,
-
-                right.scale(-1),
-
-                away.scale(-1)
-                        .add(right).normalize(),
-
-                away.scale(-1)
-                        .subtract(right).normalize(),
-
-                away.scale(-1)
-        };
+        Set<BlockPos> checked =
+                new HashSet<>();
 
         double currentDistance =
                 mob.distanceTo(target);
 
-        MoveCandidate best = null;
+        boolean currentCanShoot =
+                currentDistance <= weaponRange
+                        && mob.hasLineOfSight(target);
 
-        for (Vec3 direction : directions) {
+        /*
+         * 16方向の候補を調べる。
+         */
+        for (int directionIndex = 0;
+             directionIndex < 16;
+             directionIndex++) {
 
-            for (double radius : new double[]{2.0D, 4.0D}) {
+            double angle =
+                    Math.PI * 2.0D
+                            * directionIndex
+                            / 16.0D;
+
+            Vec3 direction =
+                    away.scale(Math.cos(angle))
+                            .add(
+                                    right.scale(
+                                            Math.sin(angle)
+                                    )
+                            );
+
+
+
+            double[] searchRadii =
+                    intent == StudentCombatIntent.RETREAT
+                            ? RETREAT_SEARCH_RADII
+                            : SEARCH_RADII;
+
+            for (double radius : searchRadii) {
+
+
+                if (intent == StudentCombatIntent.REPOSITION
+                        && (radius < 4.0D || radius > 8.0D)) {
+
+                    continue;
+                }
+                /*
+                 * 通常の横移動や後退は
+                 * 必要以上に遠くまで移動しない。
+                 */
+                if (intent == StudentCombatIntent.STRAFE
+                        && radius > 4.0D) {
+
+                    continue;
+                }
+
+                if (intent == StudentCombatIntent.RETREAT
+                        && radius > 7.0D) {
+
+                    continue;
+                }
 
                 Vec3 desired =
                         origin.add(
@@ -102,11 +236,27 @@ public final class StudentCombatMovement {
 
                 for (int dy : new int[]{0, 1, -1}) {
 
-                    BlockPos feet = base.offset(
-                            0,
-                            dy,
-                            0
-                    );
+                    BlockPos feet =
+                            base.offset(
+                                    0,
+                                    dy,
+                                    0
+                            );
+
+                    if (!checked.add(feet)) {
+                        continue;
+                    }
+
+                    /*
+                     * 過去に失敗した地点を除外。
+                     */
+                    if (memory.isFailedPosition(
+                            feet,
+                            now
+                    )) {
+
+                        continue;
+                    }
 
                     if (!isSafePosition(mob, feet)) {
                         continue;
@@ -115,21 +265,23 @@ public final class StudentCombatMovement {
                     Vec3 candidate =
                             Vec3.atBottomCenterOf(feet);
 
-                    double moveDistance =
-                            origin.distanceTo(candidate);
-
-                    if (moveDistance < 0.8D) {
-                        continue;
-                    }
-
                     Vec3 clamped =
                             StudentCombatArea.clampMovePosition(
                                     student,
                                     candidate
                             );
 
-                    if (candidate.distanceToSqr(clamped)
-                            > 0.01D) {
+                    if (candidate.distanceToSqr(
+                            clamped
+                    ) > 0.01D) {
+
+                        continue;
+                    }
+
+                    double moveDistance =
+                            candidate.distanceTo(origin);
+
+                    if (moveDistance < 1.0D) {
                         continue;
                     }
 
@@ -146,121 +298,283 @@ public final class StudentCombatMovement {
                                     target
                             );
 
-                    double score = scorePosition(
-                            intent,
-                            currentDistance,
-                            enemyDistance,
-                            moveDistance,
-                            direction.dot(away),
-                            canShoot
-                    );
+                    double gain =
+                            enemyDistance
+                                    - currentDistance;
 
-                    if (score == Double.NEGATIVE_INFINITY) {
-                        continue;
-                    }
+                    Vec3 actualDirection =
+                            candidate.subtract(origin);
 
-                    if (best != null
-                            && score <= best.score()) {
-                        continue;
+                    actualDirection = new Vec3(
+                            actualDirection.x,
+                            0.0D,
+                            actualDirection.z
+                    ).normalize();
+
+                    double alignment =
+                            actualDirection.dot(away);
+
+                    double score;
+
+                    switch (intent) {
+
+                        case APPROACH -> {
+
+                            /*
+                             * 射線を確保できる地点なら、
+                             * 敵に近づかなくても候補にする。
+                             */
+                            if (!canShoot
+                                    && gain >= -0.4D) {
+
+                                continue;
+                            }
+
+                            score = -gain * 1.4D;
+                        }
+
+                        case RETREAT -> {
+
+                            /*
+                             * 少なくとも敵との距離が広がること。
+                             */
+                            if (gain < 1.0D) {
+
+                                continue;
+                            }
+
+                            /*
+                             * 退避先で確保したい距離。
+                             *
+                             * 基準5ブロック + 余剰5ブロック。
+                             */
+                            double desiredDistance =
+                                    5.0D + RETREAT_EXTRA_DISTANCE;
+
+                            /*
+                             * 現在の距離より離れる地点を評価。
+                             */
+                            score = gain * 2.5D;
+
+                            /*
+                             * 十分な距離を確保できる地点を優先。
+                             */
+                            if (enemyDistance >= desiredDistance) {
+
+                                score += 15.0D;
+
+                            } else {
+
+                                double shortage =
+                                        desiredDistance - enemyDistance;
+
+                                score -= shortage * 2.0D;
+                            }
+
+                            /*
+                             * 敵の正面方向から遠ざかる地点。
+                             */
+                            score += Math.max(
+                                    0.0D,
+                                    alignment
+                            ) * 5.0D;
+                        }
+
+                        case STRAFE -> {
+
+                            if (!canShoot) {
+                                continue;
+                            }
+
+                            /*
+                             * 横方向への移動を優先。
+                             */
+                            if (Math.abs(alignment) > 0.65D) {
+                                continue;
+                            }
+
+                            score =
+                                    (1.0D
+                                            - Math.abs(alignment))
+                                            * 5.0D;
+
+                            score -= Math.abs(gain);
+                        }
+
+                        case REPOSITION -> {
+
+                            /*
+                             * 新しい地点でも射撃できること。
+                             */
+                            if (!canShoot) {
+                                continue;
+                            }
+
+                            /*
+                             * 同じ地点の微調整ではなく、
+                             * 明確に位置を変更する。
+                             */
+                            if (moveDistance < 3.0D) {
+                                continue;
+                            }
+
+                            /*
+                             * 敵の至近距離へ自ら移動するのを防止。
+                             *
+                             * 現在すでに近距離の場合には、
+                             * 横方向への移動も許可する。
+                             */
+                            double minimumSafeDistance =
+                                    Math.min(
+                                            3.0D,
+                                            currentDistance
+                                    );
+
+                            if (enemyDistance < minimumSafeDistance) {
+                                continue;
+                            }
+
+                            /*
+                             * 基礎評価。
+                             */
+                            score = 15.0D;
+
+                            /*
+                             * 敵に対して横方向へ移動する
+                             * 地点を少し高く評価。
+                             *
+                             * 後退だけを繰り返さないようにする。
+                             */
+                            score += (
+                                    1.0D - Math.abs(alignment)
+                            ) * 8.0D;
+
+                            /*
+                             * 敵に近づきすぎる場合のみ減点。
+                             */
+                            if (gain < 0.0D) {
+
+                                score -= Math.abs(gain) * 1.2D;
+                            }
+
+                            /*
+                             * 新しい地点で利用可能な
+                             * 遮蔽物を評価する。
+                             */
+                            StudentCoverEvaluator.CoverResult cover =
+                                    StudentCoverEvaluator.evaluate(
+                                            mob,
+                                            target,
+                                            candidate
+                                    );
+
+                            if (cover.isUsefulFiringCover()) {
+
+                                score += 12.0D;
+
+                                score += cover.score() * 10.0D;
+                            }
+                        }
+
+                        default -> {
+
+                            continue;
+                        }
                     }
 
                     /*
-                     * 実際に到達可能か確認。
+                     * 射撃可能な位置を優先。
                      */
-                    Path path =
-                            mob.getNavigation()
-                                    .createPath(feet, 0);
+                    if (canShoot) {
 
-                    if (path == null
-                            || !path.canReach()) {
-                        continue;
+                        score += 12.0D;
                     }
 
-                    best = new MoveCandidate(
-                            candidate,
-                            path,
-                            score
+                    /*
+                     * 近くにある有効な位置を優先。
+                     */
+                    score -= moveDistance * 0.65D;
+
+                    /*
+                     * 同じ場所への往復を抑制する。
+                     */
+                    if (memory.isRecentPosition(
+                            feet,
+                            now
+                    )) {
+
+                        score -= 8.0D;
+                    }
+
+                    /*
+                     * 以前の射撃地点や被弾地点を減点。
+                     */
+                    if (pointManager != null) {
+
+                        score -= pointManager.getPositionPenalty(
+                                candidate,
+                                now
+                        );
+                    }
+
+                    candidates.add(
+                            new PositionCandidate(
+                                    feet.immutable(),
+                                    candidate,
+                                    score
+                            )
                     );
                 }
             }
         }
 
-        return best;
-    }
+        /*
+         * 点数の高い候補から経路探索。
+         */
+        candidates.sort(
+                Comparator.comparingDouble(
+                        PositionCandidate::score
+                ).reversed()
+        );
 
-    private static double scorePosition(
-            StudentCombatIntent intent,
-            double currentDistance,
-            double enemyDistance,
-            double moveDistance,
-            double directionAlignment,
-            boolean canShoot
-    ) {
+        int attempts = 0;
 
-        double distanceGain =
-                enemyDistance - currentDistance;
+        for (PositionCandidate candidate : candidates) {
 
-        double score = 0.0D;
-
-        switch (intent) {
-
-            case RETREAT -> {
-
-                /*
-                 * 実際に敵から離れられる
-                 * 場所だけを後退先にする。
-                 */
-                if (distanceGain < 0.6D) {
-                    return Double.NEGATIVE_INFINITY;
-                }
-
-                score += distanceGain * 2.0D;
+            if (attempts++ >= MAX_PATH_CHECKS) {
+                break;
             }
 
-            case STRAFE -> {
+            Path path =
+                    mob.getNavigation()
+                            .createPath(
+                                    candidate.block(),
+                                    0
+                            );
 
-                /*
-                 * 横移動では射線を失わないことを優先。
-                 */
-                if (!canShoot) {
-                    return Double.NEGATIVE_INFINITY;
-                }
+            /*
+             * 部分的な経路しか見つからない場合も
+             * 到達失敗として扱う。
+             */
+            if (path == null
+                    || !path.canReach()) {
 
-                score +=
-                        (1.0D - Math.abs(directionAlignment))
-                                * 4.0D;
+                memory.rememberFailedPosition(
+                        candidate.block(),
+                        now
+                );
 
-                score -= Math.abs(distanceGain);
+                continue;
             }
 
-            case APPROACH -> {
-
-                if (!canShoot
-                        && distanceGain >= -0.5D) {
-                    return Double.NEGATIVE_INFINITY;
-                }
-
-                score -= distanceGain * 2.0D;
-            }
-
-            default -> {
-                return Double.NEGATIVE_INFINITY;
-            }
+            return new MoveCandidate(
+                    candidate.position(),
+                    path,
+                    candidate.score()
+            );
         }
 
-        /*
-         * 移動先で射撃できる場所を高く評価。
-         */
-        if (canShoot) {
-            score += 5.0D;
-        }
-
-        /*
-         * 必要以上に遠くへ移動しない。
-         */
-        score -= moveDistance * 0.5D;
-
-        return score;
+        return null;
     }
 
     public static boolean hasFiringLine(
@@ -268,6 +582,7 @@ public final class StudentCombatMovement {
             Vec3 feet,
             LivingEntity target
     ) {
+
         Vec3 from = feet.add(
                 0.0D,
                 mob.getEyeHeight(),
@@ -284,16 +599,19 @@ public final class StudentCombatMovement {
                 )
         );
 
-        return hit.getType() == HitResult.Type.MISS;
+        return hit.getType()
+                == HitResult.Type.MISS;
     }
 
     public static boolean isSafePosition(
             PathfinderMob mob,
             BlockPos feet
     ) {
+
         var level = mob.level();
 
         BlockPos head = feet.above();
+
         BlockPos floor = feet.below();
 
         if (!level.hasChunkAt(feet)) {
@@ -303,32 +621,60 @@ public final class StudentCombatMovement {
         if (!level.getBlockState(feet)
                 .getCollisionShape(level, feet)
                 .isEmpty()) {
+
             return false;
         }
 
         if (!level.getBlockState(head)
                 .getCollisionShape(level, head)
                 .isEmpty()) {
+
             return false;
         }
 
         if (level.getBlockState(floor)
                 .getCollisionShape(level, floor)
                 .isEmpty()) {
+
             return false;
         }
 
         if (!level.getFluidState(feet).isEmpty()
                 || !level.getFluidState(head).isEmpty()
                 || !level.getFluidState(floor).isEmpty()) {
+
             return false;
         }
 
-        var floorState = level.getBlockState(floor);
+        var floorState =
+                level.getBlockState(floor);
 
-        return !floorState.is(Blocks.MAGMA_BLOCK)
-                && !floorState.is(Blocks.CAMPFIRE)
-                && !floorState.is(Blocks.SOUL_CAMPFIRE)
-                && !floorState.is(Blocks.CACTUS);
+        if (floorState.is(Blocks.MAGMA_BLOCK)
+                || floorState.is(Blocks.CAMPFIRE)
+                || floorState.is(Blocks.SOUL_CAMPFIRE)
+                || floorState.is(Blocks.CACTUS)) {
+
+            return false;
+        }
+
+        /*
+         * 生徒の体全体が収まるか確認。
+         */
+        Vec3 destination =
+                Vec3.atBottomCenterOf(feet);
+
+        Vec3 offset =
+                destination.subtract(
+                        mob.position()
+                );
+
+        return level.noCollision(
+                mob,
+                mob.getBoundingBox().move(
+                        offset.x,
+                        offset.y,
+                        offset.z
+                )
+        );
     }
 }

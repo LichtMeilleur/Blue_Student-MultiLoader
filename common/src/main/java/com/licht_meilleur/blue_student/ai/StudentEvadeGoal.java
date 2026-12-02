@@ -3,8 +3,10 @@ package com.licht_meilleur.blue_student.ai;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentAnalyzer;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentRead;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
+import com.licht_meilleur.blue_student.entity.HoshinoEntity;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.student.StudentAiMode;
+import com.licht_meilleur.blue_student.student.StudentForm;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
 import com.licht_meilleur.blue_student.weapon.WeaponSpecs;
 import net.minecraft.core.BlockPos;
@@ -36,13 +38,36 @@ public class StudentEvadeGoal extends Goal {
     private static final int EVADE_DURATION = 10;
     private static final int STEP_COOLDOWN = 60;
     private static final double STEP_DIST = 3.0;
-    private static final double STEP_SPEED = 0.65D;
+    private static final double STEP_SPEED = 0.95D;
     private static final double MAX_DROP = 2.0;
 
-    private static final int EVADE_GLOBAL_COOLDOWN = 60;
     private int lastEvadeStartAge = -999999;
 
+
+    private static final int EVADE_GLOBAL_COOLDOWN = 40;
+
+    private static final int EMERGENCY_EVADE_COOLDOWN = 12;
+
+    /*
+     * 被弾したことを一時的に記憶する。
+     */
+    private static final int DAMAGE_MEMORY_TICKS = 25;
+
+    /*
+     * 敵からの危険な接近を認識する距離。
+     */
+    private static final double MELEE_DANGER_RANGE = 4.5D;
+
     private static final double GUARD_RADIUS = 14.0;
+
+
+    private int lastHurtAge = -999999;
+
+    private int lastHandledHurtAge = -999999;
+
+    private boolean wasHurt = false;
+
+    private float previousHealth = -1.0F;
 
     public StudentEvadeGoal(PathfinderMob mob, IStudentEntity student) {
         this.mob = mob;
@@ -56,6 +81,12 @@ public class StudentEvadeGoal extends Goal {
         if (mob.level().isClientSide()) {
             return false;
         }
+
+        /*
+         * 空中やノックバック中であっても、
+         * 被弾した事実は記憶する。
+         */
+        observeDamage();
 
         if (mob instanceof AbstractStudentEntity ase) {
 
@@ -74,12 +105,8 @@ public class StudentEvadeGoal extends Goal {
         }
 
         if (mob.isNoGravity()
-                || !mob.onGround()) {
-            return false;
-        }
-
-        if (mob.tickCount - lastEvadeStartAge
-                < EVADE_GLOBAL_COOLDOWN) {
+                || !mob.onGround()
+                || mob.isPassenger()) {
 
             return false;
         }
@@ -91,7 +118,9 @@ public class StudentEvadeGoal extends Goal {
             target = findNearestHostile();
         }
 
-        if (target == null) {
+        if (target == null
+                || !target.isAlive()) {
+
             return false;
         }
 
@@ -99,16 +128,33 @@ public class StudentEvadeGoal extends Goal {
                 student,
                 target
         )) {
+
             return false;
         }
 
-        double dist = mob.distanceTo(target);
+        /*
+         * ホシノは盾で正面の攻撃を
+         * 防げる場合、迎撃を優先する。
+         */
+        if (mob instanceof HoshinoEntity hoshino
+                && hoshino.getForm() != StudentForm.BR
+                && hoshino.isGuarding()
+                && !(target instanceof Creeper)) {
 
-        if (target instanceof Creeper
-                && dist <= 5.0D) {
+            EnemyIntentRead guardRead =
+                    EnemyIntentAnalyzer.analyze(
+                            mob,
+                            target
+                    );
 
-            return true;
+            if (!hasRecentUnhandledDamage()
+                    && guardRead.targetingSelf) {
+
+                return false;
+            }
         }
+
+        double dist = mob.distanceTo(target);
 
         EnemyIntentRead read =
                 EnemyIntentAnalyzer.analyze(
@@ -116,17 +162,89 @@ public class StudentEvadeGoal extends Goal {
                         target
                 );
 
+        boolean recentDamage =
+                hasRecentUnhandledDamage();
+
         /*
-         * 距離だけではなく、接近動作や
-         * 攻撃の危険性によって回避。
+         * 爆発の危険。
          */
-        return dist <= 3.0D
-                && read.meleeThreat >= 0.65D
-                && read.targetingSelf
-                && (
-                read.closingIn
-                        || mob.hurtTime > 0
-        );
+        boolean explosionDanger =
+                target instanceof Creeper
+                        && dist <= 6.0D;
+
+        /*
+         * 敵がこちらに向かって
+         * 危険な距離まで接近している。
+         */
+        boolean approachingDanger =
+                dist <= MELEE_DANGER_RANGE
+                        && read.closingIn
+                        && (
+                        read.targetingSelf
+                                || read.targetFacingSelf
+                );
+
+        /*
+         * 接近されている状態で被弾した。
+         */
+        boolean damageDanger =
+                recentDamage
+                        && dist <= 8.0D;
+
+        /*
+         * 既に攻撃される寸前まで
+         * 接近されている。
+         */
+        boolean criticalDistance =
+                dist <= 2.5D
+                        && read.targetingSelf;
+
+        boolean emergency =
+                explosionDanger
+                        || damageDanger
+                        || criticalDistance;
+
+        int requiredCooldown =
+                emergency
+                        ? EMERGENCY_EVADE_COOLDOWN
+                        : EVADE_GLOBAL_COOLDOWN;
+
+        if (mob.tickCount - lastEvadeStartAge
+                < requiredCooldown) {
+
+            return false;
+        }
+
+        return emergency || approachingDanger;
+    }
+
+
+    private void observeDamage() {
+
+        float health = mob.getHealth();
+
+        boolean damaged =
+                previousHealth >= 0.0F
+                        && health < previousHealth;
+
+        boolean hurt = mob.hurtTime > 0;
+
+        if (damaged || (hurt && !wasHurt)) {
+
+            lastHurtAge = mob.tickCount;
+        }
+
+        previousHealth = health;
+
+        wasHurt = hurt;
+    }
+
+    private boolean hasRecentUnhandledDamage() {
+
+        return lastHurtAge != lastHandledHurtAge
+
+                && mob.tickCount - lastHurtAge
+                <= DAMAGE_MEMORY_TICKS;
     }
 
     @Override
@@ -144,19 +262,30 @@ public class StudentEvadeGoal extends Goal {
 
     @Override
     public void start() {
+
         mob.getNavigation().stop();
+
         evadeTicks = EVADE_DURATION;
+
         stepCooldown = 0;
+
+        lastEvadeStartAge = mob.tickCount;
+
+        lastHandledHurtAge = lastHurtAge;
+
         student.setEvading(true);
     }
 
     @Override
     public void stop() {
+
         evadeTicks = 0;
+
         stepCooldown = 0;
+
         target = null;
+
         student.setEvading(false);
-        lastEvadeStartAge = mob.tickCount;
     }
 
     @Override
@@ -243,14 +372,63 @@ public class StudentEvadeGoal extends Goal {
 
             if (!isSafeStepDestination(start, desired)) continue;
 
-            double open = opennessScore(start, d, 3.0);
-            double align = d.dot(forward.scale(-1.0));
+            double currentDistance =
+                    start.distanceTo(target.position());
 
-            double score = open * 2.0 + align * 0.2;
+            double nextDistance =
+                    desired.distanceTo(target.position());
+
+            double distanceGain =
+                    nextDistance - currentDistance;
+
+            /*
+             * 敵に近づく回避先は除外する。
+             */
+            if (distanceGain < -0.25D) {
+                continue;
+            }
+
+            Vec3 actualDirection =
+                    desired.subtract(start);
+
+            actualDirection = new Vec3(
+                    actualDirection.x,
+                    0.0D,
+                    actualDirection.z
+            );
+
+            if (actualDirection.lengthSqr() < 0.25D) {
+                continue;
+            }
+
+            actualDirection = actualDirection.normalize();
+
+            /*
+             * 回避経路の途中に壁や穴がないか確認。
+             */
+            if (!isSafeEvadeRoute(start, desired)) {
+                continue;
+            }
+
+            double open = opennessScore(
+                    start,
+                    actualDirection,
+                    3.0D
+            );
+
+            double backwardAlignment =
+                    actualDirection.dot(
+                            forward.scale(-1.0D)
+                    );
+
+            double score =
+                    open * 1.5D
+                            + distanceGain * 3.0D
+                            + backwardAlignment * 1.5D;
 
             if (score > bestScore) {
                 bestScore = score;
-                bestDir = d;
+                bestDir = actualDirection;
                 bestPos = desired;
             }
         }
@@ -264,6 +442,74 @@ public class StudentEvadeGoal extends Goal {
         }
 
         mob.getNavigation().moveTo(bestPos.x, bestPos.y, bestPos.z, 1.2);
+        return true;
+    }
+
+    private boolean isSafeEvadeRoute(
+            Vec3 start,
+            Vec3 destination
+    ) {
+
+        Vec3 offset =
+                destination.subtract(start);
+
+        int steps = Math.max(
+                1,
+                (int) Math.ceil(
+                        offset.length() / 0.35D
+                )
+        );
+
+        var level = mob.level();
+
+        for (int i = 1; i <= steps; i++) {
+
+            double progress =
+                    (double) i / steps;
+
+            Vec3 movement =
+                    offset.scale(progress);
+
+            Vec3 position =
+                    start.add(movement);
+
+            BlockPos feet =
+                    BlockPos.containing(position);
+
+            if (!level.hasChunkAt(feet)) {
+                return false;
+            }
+
+            if (!level.noCollision(
+                    mob,
+                    mob.getBoundingBox().move(
+                            movement.x,
+                            movement.y,
+                            movement.z
+                    )
+            )) {
+
+                return false;
+            }
+
+            BlockPos floor = feet.below();
+
+            if (level.getBlockState(floor)
+                    .getCollisionShape(level, floor)
+                    .isEmpty()) {
+
+                return false;
+            }
+
+            if (isDangerousFloor(floor)) {
+                return false;
+            }
+
+            if (!level.getFluidState(feet).isEmpty()) {
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -358,5 +604,10 @@ public class StudentEvadeGoal extends Goal {
 
         if (st.is(Blocks.MAGMA_BLOCK)) return true;
         return !w.getFluidState(below).isEmpty() && w.getFluidState(below).is(Fluids.LAVA);
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
     }
 }

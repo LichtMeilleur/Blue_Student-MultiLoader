@@ -1,3 +1,15 @@
 /gamemode survival
 /gamemode creative
 /gamemode survival
+/kill @a
+/kill @e
+/give Player778 minecraft:command_block
+/kill @n
+/kick @e
+/kill @e
+/kill @n
+/kill @s
+/kill @r
+/kill @e
+/kill @s
+/kill @e

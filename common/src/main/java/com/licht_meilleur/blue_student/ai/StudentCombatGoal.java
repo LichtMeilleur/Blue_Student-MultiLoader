@@ -1,174 +1,309 @@
 package com.licht_meilleur.blue_student.ai;
 
-import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentAnalyzer;
-import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentRead;
-import com.licht_meilleur.blue_student.ai.tactical.StudentCombatIntent;
-import com.licht_meilleur.blue_student.ai.tactical.StudentCombatMovement;
+import com.licht_meilleur.blue_student.ai.action.StudentEscapeExecutor;
+import com.licht_meilleur.blue_student.ai.action.StudentMovementExecutor;
+import com.licht_meilleur.blue_student.ai.action.StudentWeaponExecutor;
+import com.licht_meilleur.blue_student.ai.brain.*;
+import com.licht_meilleur.blue_student.ai.debug.StudentAiDebug;
+import com.licht_meilleur.blue_student.ai.movement.StudentEscapeController;
+import com.licht_meilleur.blue_student.ai.movement.StudentSprintController;
+import com.licht_meilleur.blue_student.ai.perception.StudentThreatSensor;
+import com.licht_meilleur.blue_student.ai.tactical.*;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.entity.HinaEntity;
+import com.licht_meilleur.blue_student.entity.HoshinoEntity;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
-import com.licht_meilleur.blue_student.student.StudentAiMode;
 import com.licht_meilleur.blue_student.student.StudentForm;
-import com.licht_meilleur.blue_student.student.StudentTacticalRole;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
 import com.licht_meilleur.blue_student.weapon.WeaponSpecs;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
 
 public class StudentCombatGoal extends Goal {
 
+
+
     private final PathfinderMob mob;
+
     private final IStudentEntity student;
 
-    private int cooldown = 0;
-    private LivingEntity target;
-
-    private static final double COMBAT_CHASE_SPEED = 1.35;
-    private static final double COMBAT_AIM_SPEED = 1.10;
-
-    private static final int REPATH_INTERVAL = 16;
-    private int repathCooldown = 0;
+    /*
+     * 生徒ごとに独立した思考機構。
+     */
+    private final StudentBrain brain;
 
     /*
-     * 適正距離へ移動できないとき、その場で迎撃するための状態。
-     * 12tickほとんど位置が変わらなければ、60tickだけ位置調整を諦める。
+     * 共通の武器実行処理。
      */
-    private static final int REPOSITION_STALL_THRESHOLD = 12;
-    private static final int INTERCEPT_DURATION = 60;
-    private static final double REPOSITION_PROGRESS_SQUARED = 0.35D * 0.35D;
+    private final StudentWeaponExecutor weaponExecutor;
 
-    private int repositionStallTicks = 0;
-    private int interceptTicks = 0;
-    private Vec3 lastRepositionCheckPos;
+    private final StudentMovementExecutor movementExecutor;
 
-    private static final double GUARD_RADIUS = 16.0;
-
-    private int combatLockTicks = 0;
+    private final StudentEscapeExecutor escapeExecutor;
 
 
-    private StudentCombatIntent combatIntent =
-            StudentCombatIntent.HOLD_AND_FIRE;
+    private final boolean useDomainBrain;
 
-    private int intentTicks = 0;
+    private final StudentThreatSensor threatSensor =
+            new StudentThreatSensor();
 
-    private static final int HOLD_DURATION = 30;
+    private StudentBrainPlan activePlan =
+            StudentBrainPlan.idle();
 
-    private static final int STRAFE_DURATION = 20;
 
-    private static final int RETREAT_DURATION = 20;
 
-    private static final int APPROACH_DURATION = 20;
 
-    private static final int LAST_STAND_DURATION = 60;
 
-    public StudentCombatGoal(PathfinderMob mob, IStudentEntity student) {
-        this.mob = mob;
-        this.student = student;
-        this.setFlags(EnumSet.of(Flag.MOVE));
+    @Nullable
+    private LivingEntity target;
+
+
+    private long nextFireTime = 0L;
+
+
+
+
+    /*
+     * 前回のtickで戦闘移動中だったか。
+     */
+    private boolean wasMovingForCombat = false;
+
+    /*
+     * 射撃を許可する向きの誤差。
+     */
+    private static final double FIRE_YAW_TOLERANCE = 15.0D;
+    /*
+     * 生徒ごとの射撃ポイント管理。
+     */
+    private final StudentCombatPointManager combatPoints =
+            new StudentCombatPointManager();
+
+    public StudentCombatGoal(
+
+            PathfinderMob mob,
+
+            IStudentEntity student
+    ) {
+
+        this(mob, student, false);
     }
 
-    private boolean isBr() {
-        return (student instanceof AbstractStudentEntity ase)
-                && ase.getForm() == StudentForm.BR;
+    protected StudentCombatGoal(
+            PathfinderMob mob,
+            IStudentEntity student,
+            boolean useDomainBrain
+    ) {
+
+        this.mob = mob;
+
+        this.student = student;
+
+        this.useDomainBrain = useDomainBrain;
+
+        this.brain =
+
+                useDomainBrain
+
+                        && mob instanceof AbstractStudentEntity se
+
+                        ? se.getStudentBrain()
+
+                        : new StudentBrain();
+
+        /*
+         * 武器処理。
+         */
+        this.weaponExecutor =
+                new StudentWeaponExecutor(
+                        mob,
+                        student
+                );
+
+        /*
+         * 通常戦闘の移動処理。
+         */
+        this.movementExecutor =
+                new StudentMovementExecutor(
+                        mob,
+                        student,
+                        brain,
+                        combatPoints,
+                        this::debugDecision,
+                        this::debugCombatPoint
+                );
+
+        /*
+         * 逃走移動処理。
+         */
+        this.escapeExecutor =
+                new StudentEscapeExecutor(
+                        mob,
+                        student,
+                        brain,
+                        movementExecutor
+                );
+
+        this.combatPoints.setStableFiringPoints(
+                useDomainBrain
+        );
+
+        this.setFlags(
+                EnumSet.of(Flag.MOVE)
+        );
+    }
+
+    private boolean canRunCombat() {
+
+        if (!(mob.level() instanceof ServerLevel)) {
+            return false;
+        }
+
+        if (!mob.isAlive()) {
+            return false;
+        }
+
+        if (student instanceof AbstractStudentEntity se) {
+
+            if (se.isLifeLockedForGoal()
+
+                    || se.getForm() == StudentForm.BR
+
+                    || (!useDomainBrain && se.isSprintEscaping())) {
+
+                return false;
+            }
+        }
+
+        if (useDomainBrain && mob.isInWater()) {
+
+            return false;
+        }
+
+        /*
+         * ヒナの飛行中は専用戦闘AIに任せる。
+         */
+        if (mob instanceof HinaEntity hina
+                && hina.isFlying()) {
+
+            return false;
+        }
+
+        if (mob.isPassenger()) {
+            return false;
+        }
+
+        return StudentCombatArea.canCombat(
+                mob,
+                student
+        );
     }
 
     @Override
     public boolean canUse() {
 
-        if (isBr()) {
+        if (!canRunCombat()) {
+
+            if (useDomainBrain && mob.tickCount % 20 == 0) {
+
+                StudentAiDebug.log(
+                        StudentAiDebug.BRAIN_START,
+
+                        "[BRAIN-START] "
+
+                                + student.getStudentId()
+
+                                + " CombatUnavailable"
+
+                                + " AreaAllowed="
+
+                                + StudentCombatArea.canCombat(
+                                mob,
+                                student
+                        )
+                );
+            }
+
             return false;
         }
 
-        if (!(mob.level() instanceof ServerLevel)) {
-            return false;
+        if (mob instanceof AbstractStudentEntity se) {
+
+            target = se.getCombatTargetLock().resolveVisible(
+                    mob,
+                    this::isValidTarget,
+                    this::findTarget
+            );
+
+        } else {
+
+            target = mob.getTarget();
+
+            if (!isValidTarget(target)) {
+
+                target = findTarget();
+            }
         }
 
-        if (mob instanceof AbstractStudentEntity se
-                && se.isLifeLockedForGoal()) {
-            return false;
-        }
+        if (!isValidTarget(target)) {
 
-        StudentAiMode mode = getEffectiveMode();
-
-        if (mode != StudentAiMode.FOLLOW
-                && mode != StudentAiMode.SECURITY) {
-            return false;
-        }
-
-        if (isOutsideOwnerCombatRange()) {
             target = null;
+
             mob.setTarget(null);
+
+            if (mob instanceof AbstractStudentEntity se) {
+
+                se.clearCombatFireRequests();
+            }
+
             return false;
         }
-
-        LivingEntity found = findTarget();
-
-        if (found == null || !found.isAlive()) {
-            target = null;
-            mob.setTarget(null);
-            return false;
-        }
-
-        target = found;
-        mob.setTarget(target);
 
         return true;
-    }
-
-    @Nullable
-    private Player resolveOwner() {
-        if (student instanceof AbstractStudentEntity se) {
-            Player p = se.getOwnerPlayer();
-            if (p != null) return p;
-        }
-        return null;
     }
 
     @Override
     public boolean canContinueToUse() {
 
-        if (isBr()) {
+        return canRunCombat()
+
+                && isValidTarget(target);
+    }
+
+    private boolean isValidTarget(
+            @Nullable LivingEntity entity
+    ) {
+
+        if (entity == null
+
+                || !entity.isAlive()
+
+                || entity.isRemoved()
+
+                || entity.level() != mob.level()
+
+                || !(entity instanceof Monster)
+
+                || mob.isAlliedTo(entity)) {
+
             return false;
         }
 
-        if (!(mob.level() instanceof ServerLevel)) {
-            return false;
-        }
+        if (!StudentCombatArea.isTargetInsideArea(
+                student,
+                entity
+        )) {
 
-        if (mob instanceof AbstractStudentEntity se
-                && se.isLifeLockedForGoal()) {
-            return false;
-        }
-
-        StudentAiMode mode = getEffectiveMode();
-
-        if (mode != StudentAiMode.FOLLOW
-                && mode != StudentAiMode.SECURITY) {
-            return false;
-        }
-
-        if (target == null || !target.isAlive()) {
-            return false;
-        }
-
-        if (isOutsideOwnerCombatRange()) {
-            return false;
-        }
-
-        if (!isWithinGuardRange(target)) {
             return false;
         }
 
@@ -177,519 +312,775 @@ public class StudentCombatGoal extends Goal {
                         student.getStudentId()
                 );
 
-        double keep = spec.range + 8.0D;
+        double keep =
+                spec.range + 8.0D;
 
-        return mob.distanceToSqr(target)
-                <= keep * keep;
+        if (mob.distanceToSqr(entity)
+                > keep * keep) {
+
+            return false;
+        }
+
+        /*
+         * 視認できない敵は
+         * 通常戦闘の対象にしない。
+         */
+        return mob.getSensing()
+                .hasLineOfSight(entity);
     }
 
     @Override
     public void start() {
 
-        repathCooldown = 0;
+        mob.setTarget(target);
 
-        resetRepositionTracking();
+        movementExecutor.clearAppliedAction();
 
-        interceptTicks = 0;
+        brain.suspend();
 
-        combatIntent =
-                StudentCombatIntent.HOLD_AND_FIRE;
+        combatPoints.interruptMovement();
 
-        intentTicks = 0;
+        movementExecutor.setNextMovementSearchTime(0L);
+
+        if (useDomainBrain) {
+
+            resetEscapeExecution();
+
+            activePlan = StudentBrainPlan.idle();
+
+            threatSensor.reset();
+        }
     }
 
     @Override
     public void stop() {
 
-        if (mob.getTarget() == target) {
+        mob.getNavigation().stop();
+
+        /*
+         * 敵が無効になった場合のみ
+         * ターゲットを解除する。
+         *
+         * 緊急回避などで一時中断した場合は
+         * 戦闘対象を維持する。
+         */
+        if (mob.getTarget() == target
+                && (
+                !canRunCombat()
+                        || !isValidTarget(target)
+        )) {
+
             mob.setTarget(null);
+
+            if (mob instanceof AbstractStudentEntity se) {
+
+                se.clearCombatFireRequests();
+            }
         }
 
         target = null;
 
-        mob.getNavigation().stop();
+        movementExecutor.clearAppliedAction();
 
-        resetRepositionTracking();
+        /*
+         * 中断を経路探索失敗として扱わない。
+         */
+        brain.suspend();
 
-        interceptTicks = 0;
+        combatPoints.interruptMovement();
 
-        intentTicks = 0;
+        setMovementMode(
+                StudentMovementMode.IDLE
+        );
 
-        combatIntent =
-                StudentCombatIntent.HOLD_AND_FIRE;
+        wasMovingForCombat = false;
+
+        if (useDomainBrain) {
+
+            resetEscapeExecution();
+
+            activePlan = StudentBrainPlan.idle();
+
+            threatSensor.reset();
+
+            if (mob instanceof AbstractStudentEntity se) {
+
+                se.setSprintEscaping(false);
+
+                se.clearCombatFireRequests();
+            }
+        }
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+
+        return true;
     }
 
     @Override
     public void tick() {
 
-        if (!(mob.level() instanceof ServerLevel)) {
+        if (!canRunCombat()) {
+
             return;
         }
 
-        if (cooldown > 0) {
-            cooldown--;
+        /*
+         * 1. ロックオン対象の確認。
+         */
+        LivingEntity previousTarget = target;
+
+        if (mob instanceof AbstractStudentEntity se) {
+
+            target = se.getCombatTargetLock().resolveVisible(
+                    mob,
+                    this::isValidTarget,
+                    this::findTarget
+            );
         }
 
-        if (intentTicks > 0) {
-            intentTicks--;
-        }
+        if (!isValidTarget(target)) {
 
-        if (target == null
-                || !target.isAlive()
-                || !isWithinGuardRange(target)) {
+            target = null;
 
-            target = findTarget();
-
-            mob.setTarget(target);
+            mob.setTarget(null);
 
             mob.getNavigation().stop();
 
-            intentTicks = 0;
+            brain.suspend();
 
-            resetRepositionTracking();
+            brain.getMemory().clearMovement();
+
+            combatPoints.interruptMovement();
+
+            movementExecutor.clearAppliedAction();
+
+            if (mob instanceof AbstractStudentEntity se) {
+
+                se.clearCombatFireRequests();
+            }
+
+            setMovementMode(
+                    StudentMovementMode.IDLE
+            );
 
             return;
         }
 
-        WeaponSpec spec = WeaponSpecs.forStudent(
-                student.getStudentId()
+        /*
+         * 他のAIが攻撃対象を変更しても、
+         * ロックオン対象を優先する。
+         */
+        if (mob.getTarget() != target) {
+
+            mob.setTarget(target);
+        }
+
+        /*
+         * ロックオン対象が変更された場合、
+         * 以前の敵に対する移動経路を破棄。
+         */
+        if (previousTarget != target) {
+
+            mob.getNavigation().stop();
+
+            brain.suspend();
+
+            combatPoints.resetCurrentPoint();
+
+            movementExecutor.clearAppliedAction();
+
+            movementExecutor.setNextMovementSearchTime(0L);
+
+            /*
+             * 新Brain方式の初期化。
+             *
+             * ターゲット変更時のみ実行する。
+             */
+            if (useDomainBrain) {
+
+                resetEscapeExecution();
+
+                activePlan = StudentBrainPlan.idle();
+
+                if (mob instanceof AbstractStudentEntity se) {
+
+                    se.setSprintEscaping(false);
+
+                    se.clearCombatFireRequests();
+                }
+
+                weaponExecutor.beginAimSettle(
+
+                        mob.level().getGameTime()
+                );
+            }
+        }
+
+        /*
+         * 2. 武器・状況認識。
+         */
+        WeaponSpec spec =
+                WeaponSpecs.forStudent(
+                        student.getStudentId()
+                );
+
+        StudentPerception perception =
+                StudentPerception.capture(
+
+                        mob,
+
+                        student,
+
+                        target,
+
+                        spec
+                );
+
+        if (useDomainBrain) {
+
+            tickDomainCombat(perception, spec);
+
+            return;
+        }
+
+        boolean moving =
+                brain.getMemory()
+                        .getMovementDestination() != null;
+
+        /*
+         * 3. 現在の射撃地点を評価。
+         */
+        combatPoints.update(
+
+                mob,
+
+                perception,
+
+                moving
         );
 
-        double dist = mob.distanceTo(target);
+        /*
+         * 4. 思考。
+         */
+        StudentDecision decision =
+                brain.thinkPointCombat(
 
-        boolean canSee =
-                mob.getSensing()
-                        .hasLineOfSight(target);
+                        perception,
 
-        boolean canAttack =
-                canSee && dist <= spec.range;
+                        combatPoints,
 
-        EnemyIntentRead read =
-                EnemyIntentAnalyzer.analyze(
-                        mob,
-                        target
+                        spec
                 );
 
         /*
-         * 射撃と移動を独立して処理する。
-         *
-         * 移動中であることを理由に
-         * 射撃処理を終了しない。
+         * 5. 移動処理。
          */
-        tickCombatMovement(
-                spec,
-                read,
-                canAttack
+        updateMovement(
+
+                perception,
+
+                decision,
+
+                spec
         );
 
+        boolean movingNow =
+                isMovingToCombatPoint();
+
+        long now = perception.gameTime();
+
         /*
-         * 弾切れの場合は敵との距離に
-         * 関係なくリロードする。
+         * 6. 方向・移動モード。
          */
-        if (!spec.infiniteAmmo) {
+        if (movingNow) {
 
-            if (student.isReloading()) {
+            /*
+             * 移動中は盾を解除する。
+             */
+            if (mob instanceof HoshinoEntity hoshino) {
 
-                student.tickReload(spec);
-
-                return;
-            }
-
-            if (student.getAmmoInMag() <= 0) {
-
-                student.startReload(spec);
-
-                return;
+                hoshino.releaseGuardForMovement();
             }
 
             /*
-             * 予備リロードは
-             * 安全な状況でのみ行う。
+             * 逃走時のみスプリントを要求する。
              */
-            if (student.getAmmoInMag()
-                    <= spec.reloadStartAmmo
-                    && !isImmediateDanger(read)) {
+            boolean sprintRequested =
+                    decision.action()
+                            == StudentAction.RETREAT_AND_FIRE;
 
-                student.startReload(spec);
+            /*
+             * スタミナが残っている場合のみ
+             * スプリントを許可する。
+             */
+            boolean sprint =
+                    canSprintForMovement(sprintRequested);
 
-                return;
+            setMovementMode(
+                    sprint
+                            ? StudentMovementMode.SPRINT
+                            : StudentMovementMode.RUN
+            );
+
+            /*
+             * 移動途中でも速度を更新する。
+             *
+             * スタミナが切れた場合はRUNへ移行。
+             */
+            mob.getNavigation().setSpeedModifier(
+                    sprint
+                            ? StudentSprintController.SPRINT_SPEED
+                            : StudentSprintController.RUN_SPEED
+            );
+
+            StudentFacingController.faceMovement(mob);
+
+        } else {
+
+            if (mob instanceof HoshinoEntity hoshino
+                    && hoshino.isGuarding()) {
+
+                setMovementMode(
+                        StudentMovementMode.GUARD
+                );
+
+            } else {
+
+                setMovementMode(
+                        StudentMovementMode.IDLE
+                );
             }
+
+            StudentFacingController.faceTarget(
+                    mob,
+                    target
+            );
         }
 
-        if (!canAttack) {
-            return;
+        /*
+         * 7. 移動から停止への切り替え。
+         */
+        if (wasMovingForCombat && !movingNow) {
+
+            weaponExecutor.beginAimSettle(now);
         }
 
-        student.requestLookTarget(
-                target,
-                50,
-                2
+        wasMovingForCombat = movingNow;
+
+        /*
+         * 8. 射撃・リロード。
+         */
+        tickWeapon(
+                perception,
+                spec
         );
-
-        if (cooldown > 0) {
-            return;
-        }
-
-        if (!student.hasQueuedFire()) {
-
-            student.queueFire(target);
-
-            cooldown =
-                    Math.max(
-                            1,
-                            spec.cooldownTicks
-                    );
-        }
     }
 
-    private void tickCombatMovement(
-            WeaponSpec spec,
-            EnemyIntentRead read,
-            boolean canAttack
+
+    private void tickDomainCombat(
+
+            StudentPerception perception,
+
+            WeaponSpec spec
     ) {
 
-        /*
-         * ヒナの飛行移動は専用Goalに任せる。
-         */
-        if (mob instanceof HinaEntity hina
-                && hina.isFlying()) {
+        if (!(mob instanceof AbstractStudentEntity se)) {
+
             return;
         }
 
-        boolean immediateDanger =
-                isImmediateDanger(read);
+        long now = perception.gameTime();
 
         /*
-         * 迎撃中は必要以上に移動を再試行しない。
-         *
-         * ただし爆発の危険や射線消失時は再評価する。
+         * 攻撃対象とは別に、
+         * 自分を狙っている敵を認識する。
          */
-        if (combatIntent
-                == StudentCombatIntent.LAST_STAND
-                && intentTicks > 0
-                && canAttack
-                && !isExplosionDanger()) {
+        StudentThreatSensor.ThreatRead threats =
+
+                threatSensor.read(
+
+                        mob,
+
+                        student
+                );
+
+        boolean guarding =
+
+                mob instanceof HoshinoEntity hoshino
+
+                        && hoshino.isGuarding();
+
+        /*
+         * 現在の射撃地点を更新する。
+         */
+        combatPoints.update(
+
+                mob,
+
+                perception,
+
+                isMovingToCombatPoint()
+        );
+
+        /*
+         * Brainへ現在の状況を渡す。
+         */
+        StudentBrainContext context =
+                new StudentBrainContext(
+                        perception,
+                        combatPoints,
+                        spec,
+                        threats.targetedByEnemy(),
+                        threats.nearestThreatDistance(),
+                        threats.meleeThreat(),
+                        se.canCombatSprint(),
+
+                        escapeExecutor.consumeRouteFailure(),
+
+                        guarding,
+                        true
+                );
+
+
+        StudentBrainPlan previous = activePlan;
+
+        StudentBrainPlan next =
+                brain.thinkDomain(context);
+
+        boolean domainChanged =
+
+                previous.domain() != next.domain();
+
+        boolean actionChanged =
+
+                previous.action() != next.action();
+
+        /*
+         * 思考分野または行動が変わった場合。
+         *
+         * 速度がSPRINTからRUNへ変化しただけなら
+         * 経路は維持する。
+         */
+        if (domainChanged || actionChanged) {
 
             mob.getNavigation().stop();
 
-            return;
+            brain.getMemory().clearMovement();
+
+            combatPoints.interruptMovement();
+
+            se.clearCombatFireRequests();
+
+            movementExecutor.clearAppliedAction();
+
+            movementExecutor.setNextMovementSearchTime(0L);
+
+            resetEscapeExecution();
+
+            weaponExecutor.beginAimSettle(now);
+
+            StudentAiDebug.log(
+                    StudentAiDebug.BRAIN,
+                    "[BRAIN-ACTION] "
+                            + student.getStudentId()
+                            + " "
+                            + next.toDebugString()
+            );
         }
+
+        activePlan = next;
+
+
+        if (mob.tickCount % 20 == 0) {
+
+            StudentAiDebug.log(
+                    StudentAiDebug.BRAIN_STATUS,
+
+                    "[BRAIN-STATUS] "
+
+                            + student.getStudentId()
+
+                            + " Domain=" + next.domain()
+
+                            + " Action=" + next.action()
+
+                            + " Target=" + target
+
+                            + " Visible=" + perception.targetVisible()
+
+                            + " Distance=" + perception.distance()
+
+                            + " CanAttack=" + perception.canAttack()
+
+                            + " AllowsFire=" + next.allowsFire()
+
+                            + " NavigationDone="
+                            + mob.getNavigation().isDone()
+
+                            + " Ammo=" + student.getAmmoInMag()
+
+                            + " Reloading=" + student.isReloading()
+
+                            + " Escaping=" + se.isSprintEscaping()
+            );
+        }
+
+        boolean retreating =
+
+                next.domain() == StudentThoughtDomain.ESCAPE
+
+                        && next.isMovementAction();
 
         /*
-         * 射線を失った場合や敵が射程外へ
-         * 移動した場合は接近を再評価。
+         * sprintEscapingは思考分野ではなく、
+         * 実際に逃走移動している間だけtrue。
+         *
+         * 停止して反撃する時にはfalseに戻す。
          */
-        if (!canAttack
-                && combatIntent
-                != StudentCombatIntent.APPROACH) {
+        se.setSprintEscaping(retreating);
 
-            intentTicks = 0;
+        if (retreating) {
+
+            tickDomainEscape(
+
+                    perception,
+
+                    spec,
+
+                    threats,
+
+                    next
+            );
+
+        } else {
+
+            /*
+             * 従来の戦闘移動を利用する。
+             */
+            updateMovement(
+
+                    perception,
+
+                    next.decision(),
+
+                    spec
+            );
         }
 
-        if (immediateDanger
-                && combatIntent
-                != StudentCombatIntent.RETREAT) {
+        boolean movingNow =
 
-            intentTicks = 0;
-        }
+                isMovingToCombatPoint();
 
         /*
-         * 現在の移動が進んでいない場合は
-         * 行き止まりとして迎撃へ移行。
+         * 実際の移動状態を反映する。
          */
-        if (isMovingIntent()) {
+        if (movingNow) {
 
-            if (mob.getNavigation().isDone()) {
+            boolean sprint =
 
-                intentTicks = 0;
+                    retreating
 
-            } else if (updateRepositionStall()) {
+                            && next.wantsSprint()
 
-                if (canAttack) {
+                            && se.canCombatSprint();
 
-                    beginLastStand();
+            setMovementMode(
 
-                    return;
-                }
+                    sprint
 
-                intentTicks = 0;
+                            ? StudentMovementMode.SPRINT
+
+                            : StudentMovementMode.RUN
+            );
+
+            mob.getNavigation().setSpeedModifier(
+
+                    sprint
+
+                            ? StudentSprintController.SPRINT_SPEED
+
+                            : StudentSprintController.RUN_SPEED
+            );
+
+            se.clearCombatFireRequests();
+
+            StudentFacingController.faceMovement(mob);
+
+        } else {
+
+            setMovementMode(
+
+                    guarding
+
+                            ? StudentMovementMode.GUARD
+
+                            : StudentMovementMode.IDLE
+            );
+
+            if (!next.isMovementAction()) {
+
+                StudentFacingController.faceTarget(
+
+                        mob,
+
+                        target
+                );
             }
         }
 
         /*
-         * 一度決めた行動は一定時間維持。
+         * 停止直後は照準を安定させる。
          */
-        if (intentTicks > 0) {
-            return;
+        if (wasMovingForCombat && !movingNow) {
+
+            weaponExecutor.beginAimSettle(now);
         }
 
-        resetRepositionTracking();
+        wasMovingForCombat = movingNow;
 
-        StudentCombatIntent next =
-                decideCombatIntent(
+        /*
+         * 射撃・装填処理は毎tick実行する。
+         *
+         * Brainの思考間隔とは独立。
+         */
+        tickWeapon(perception, spec);
+    }
+
+    private void setMovementMode(
+            StudentMovementMode mode
+    ) {
+
+        movementExecutor.setMovementMode(mode);
+    }
+
+    /*
+     * スプリントの実行可否。
+     */
+    private boolean canSprintForMovement(
+            boolean sprintRequested
+    ) {
+
+        /*
+         * 継続スプリントは
+         * StudentSprintEscapeGoalへ移管。
+         *
+         * 通常戦闘中の退避はRUNで行う。
+         */
+        return false;
+    }
+
+    private boolean isMovingToCombatPoint() {
+
+        return movementExecutor.isMoving();
+    }
+
+    private void updateMovement(
+            StudentPerception perception,
+            StudentDecision decision,
+            WeaponSpec spec
+    ) {
+
+        boolean started =
+                movementExecutor.tick(
+                        perception,
+                        decision,
                         spec,
-                        read,
-                        canAttack
+                        target
                 );
 
-        applyCombatIntent(
-                next,
-                spec,
-                canAttack
-        );
+        if (started) {
+
+            wasMovingForCombat = true;
+        }
     }
 
-    private StudentCombatIntent decideCombatIntent(
+
+
+
+
+    private void tickWeapon(
+
+            StudentPerception perception,
+
+            WeaponSpec spec
+    ) {
+
+        /*
+         * 新Brain方式の場合は
+         * 現在の行動計画に従う。
+         *
+         * 旧方式では従来通りの判定を使用。
+         */
+        boolean allowsFire =
+
+                !useDomainBrain
+
+                        || activePlan.allowsFire();
+
+        /*
+         * 武器関連の処理をExecutorへ委譲。
+         */
+        boolean requested =
+
+                weaponExecutor.tick(
+
+                        perception,
+
+                        spec,
+
+                        target,
+
+                        allowsFire,
+
+                        isMovingToCombatPoint()
+                );
+
+        /*
+         * 射撃要求が生成された場合のみ、
+         * 戦闘記憶と射撃地点を更新する。
+         */
+        if (requested) {
+
+            brain.getMemory()
+
+                    .recordFireRequest(
+
+                            perception.gameTime()
+                    );
+
+            combatPoints.recordAttackRequest();
+        }
+    }
+
+    private void tickDomainEscape(
+            StudentPerception perception,
             WeaponSpec spec,
-            EnemyIntentRead read,
-            boolean canAttack
+            StudentThreatSensor.ThreatRead threatRead,
+            StudentBrainPlan plan
     ) {
 
-        StudentTacticalRole role =
-                student.getStudentId()
-                        .getTacticalRole();
+        boolean started =
+                escapeExecutor.tick(
+                        perception,
+                        threatRead,
+                        plan
+                );
 
-        /*
-         * 爆発の危険からは優先的に離れる。
-         */
-        if (isExplosionDanger()) {
+        if (started) {
 
-            return StudentCombatIntent.RETREAT;
-        }
-
-        /*
-         * 近接攻撃が差し迫っている。
-         */
-        if (isImmediateDanger(read)) {
-
-            if (role == StudentTacticalRole.FRONTLINE
-                    && canAttack
-                    && mob.getHealth()
-                    > mob.getMaxHealth() * 0.5F) {
-
-                /*
-                 * 前衛は多少接近されても迎撃する。
-                 */
-                return StudentCombatIntent.HOLD_AND_FIRE;
-            }
-
-            return StudentCombatIntent.RETREAT;
-        }
-
-        /*
-         * 射撃できない場合に限り接近を検討。
-         */
-        if (!canAttack) {
-
-            return StudentCombatIntent.APPROACH;
-        }
-
-        /*
-         * 射撃圧が高い場合は横移動。
-         */
-        if (read.targetingSelf
-                && read.rangedThreat >= 0.60D) {
-
-            return StudentCombatIntent.STRAFE;
-        }
-
-        /*
-         * リロード中は位置調整を行いやすくする。
-         */
-        if (student.isReloading()
-                && read.closingIn) {
-
-            return StudentCombatIntent.RETREAT;
-        }
-
-        /*
-         * 適正距離から多少外れていても、
-         * 射撃可能なら基本的にはその場で戦う。
-         */
-        if (role == StudentTacticalRole.BACKLINE
-                || role == StudentTacticalRole.SUPPORT) {
-
-            if (read.distance < spec.preferredMinRange
-                    && read.closingIn
-                    && read.targetingSelf) {
-
-                return StudentCombatIntent.RETREAT;
-            }
-        }
-
-        /*
-         * 適度に横移動を混ぜる。
-         */
-        if (read.targetingSelf
-                && mob.getRandom().nextFloat() < 0.25F) {
-
-            return StudentCombatIntent.STRAFE;
-        }
-
-        return StudentCombatIntent.HOLD_AND_FIRE;
-    }
-
-    private void applyCombatIntent(
-            StudentCombatIntent next,
-            WeaponSpec spec,
-            boolean canAttack
-    ) {
-
-        combatIntent = next;
-
-        switch (next) {
-
-            case HOLD_AND_FIRE -> {
-
-                mob.getNavigation().stop();
-
-                intentTicks = HOLD_DURATION;
-            }
-
-            case STRAFE, RETREAT, APPROACH -> {
-
-                StudentCombatMovement.MoveCandidate move =
-                        StudentCombatMovement.findCombatPosition(
-                                mob,
-                                student,
-                                target,
-                                next,
-                                spec.range
-                        );
-
-                if (move == null) {
-
-                    if (canAttack) {
-
-                        beginLastStand();
-
-                    } else {
-
-                        /*
-                         * 射撃できない場合は
-                         * 少し待って再探索。
-                         */
-                        mob.getNavigation().stop();
-
-                        intentTicks = 10;
-                    }
-
-                    return;
-                }
-
-                double speed = next
-                        == StudentCombatIntent.STRAFE
-                        ? COMBAT_AIM_SPEED
-                        : COMBAT_CHASE_SPEED;
-
-                boolean moving =
-                        mob.getNavigation().moveTo(
-                                move.path(),
-                                speed
-                        );
-
-                if (!moving) {
-
-                    if (canAttack) {
-
-                        beginLastStand();
-
-                    } else {
-
-                        intentTicks = 10;
-                    }
-
-                    return;
-                }
-
-                intentTicks = switch (next) {
-
-                    case STRAFE -> STRAFE_DURATION;
-
-                    case RETREAT -> RETREAT_DURATION;
-
-                    default -> APPROACH_DURATION;
-                };
-            }
-
-            default -> {
-
-                mob.getNavigation().stop();
-
-                intentTicks = HOLD_DURATION;
-            }
+            wasMovingForCombat = true;
         }
     }
 
-    private boolean isMovingIntent() {
 
-        return combatIntent == StudentCombatIntent.APPROACH
-                || combatIntent == StudentCombatIntent.RETREAT
-                || combatIntent == StudentCombatIntent.STRAFE;
+    private void resetEscapeExecution() {
+
+        escapeExecutor.resetExecutionState();
     }
 
-    private boolean isImmediateDanger(
-            EnemyIntentRead read
-    ) {
-
-        if (isExplosionDanger()) {
-            return true;
-        }
-
-        /*
-         * 単なる適正距離ではなく、
-         * 実際の近接攻撃の危険性で判断する。
-         */
-        return read.distance <= 2.8D
-                && read.meleeThreat >= 0.65D
-                && (
-                read.targetingSelf
-                        || read.targetFacingSelf
-        );
-    }
-
-    private boolean isExplosionDanger() {
-
-        return target instanceof Creeper
-                && mob.distanceToSqr(target)
-                <= 6.0D * 6.0D;
-    }
-
-    private void beginLastStand() {
-
-        combatIntent =
-                StudentCombatIntent.LAST_STAND;
-
-        intentTicks = LAST_STAND_DURATION;
-
-        mob.getNavigation().stop();
-
-        resetRepositionTracking();
-    }
-
-    private boolean tryMoveTowardTarget(double speed, WeaponSpec spec) {
-        if (repathCooldown > 0) return true;
-        repathCooldown = REPATH_INTERVAL;
-
-        Vec3 to = target.position().subtract(mob.position());
-        to = new Vec3(to.x, 0, to.z);
-        if (to.lengthSqr() < 1.0e-6) return false;
-
-        Vec3 dir = to.normalize();
-        double want = Math.max(spec.preferredMinRange + 0.5, Math.min(spec.preferredMaxRange, spec.range - 0.5));
-        Vec3 desired = target.position().subtract(dir.scale(want));
-
-        desired = clampToGuardAreaIfNeeded(desired);
-
-        return mob.getNavigation().moveTo(
-                desired.x,
-                desired.y,
-                desired.z,
-                speed
-        );
-    }
-
-
+    @Nullable
     private LivingEntity findTarget() {
 
         WeaponSpec spec =
@@ -697,17 +1088,17 @@ public class StudentCombatGoal extends Goal {
                         student.getStudentId()
                 );
 
-        AABB box = mob.getBoundingBox()
-                .inflate(spec.range + 8.0D);
+        AABB box =
+                mob.getBoundingBox()
+                        .inflate(
+                                spec.range + 8.0D
+                        );
 
         return mob.level()
                 .getEntitiesOfClass(
                         LivingEntity.class,
                         box,
-                        entity ->
-                                entity.isAlive()
-                                        && entity instanceof Monster
-                                        && isWithinGuardRange(entity)
+                        this::isValidTarget
                 )
                 .stream()
                 .min(
@@ -718,116 +1109,72 @@ public class StudentCombatGoal extends Goal {
                 .orElse(null);
     }
 
-    private boolean tryMoveAwayFromTarget(double speed, WeaponSpec spec) {
-        if (repathCooldown > 0) return true;
-        repathCooldown = REPATH_INTERVAL;
+    public StudentBrain getBrain() {
 
-        Vec3 away = mob.position().subtract(target.position());
-        away = new Vec3(away.x, 0, away.z);
-        if (away.lengthSqr() < 1.0e-6) return false;
+        return brain;
+    }
 
-        Vec3 dir = away.normalize();
-        Vec3 desired = mob.position().add(dir.scale(6.0));
-        desired = clampToGuardAreaIfNeeded(desired);
+    private void debugDecision(StudentDecision decision) {
 
-        Vec3 pos = DefaultRandomPos.getPosTowards(mob, 12, 7, desired, Math.PI / 2);
-        if (pos == null) pos = desired;
-        pos = clampToGuardAreaIfNeeded(pos);
+        StudentAiDebug.log(
+                StudentAiDebug.COMBAT,
 
-        return mob.getNavigation().moveTo(
-                pos.x,
-                pos.y,
-                pos.z,
-                speed
+                "[StudentBrain] "
+                        + student.getStudentId()
+                        + " "
+                        + decision.toDebugString()
+                        + ", MoveFailures="
+                        + brain.getMemory()
+                        .getConsecutiveMoveFailures()
         );
     }
 
-    private boolean updateRepositionStall() {
-        Vec3 current = mob.position();
+    private void debugCombatPoint(String event) {
 
-        if (lastRepositionCheckPos == null) {
-            lastRepositionCheckPos = current;
-            repositionStallTicks = 0;
-            return false;
+        if (!StudentAiDebug.ENABLED
+                || !StudentAiDebug.COMBAT) {
+
+            return;
         }
 
-        double dx = current.x - lastRepositionCheckPos.x;
-        double dz = current.z - lastRepositionCheckPos.z;
-        double horizontalProgressSquared = dx * dx + dz * dz;
+        StudentCombatPoint point =
+                combatPoints.getCurrentPoint();
 
-        if (horizontalProgressSquared
-                >= REPOSITION_PROGRESS_SQUARED) {
-            lastRepositionCheckPos = current;
-            repositionStallTicks = 0;
-            return false;
+        if (point == null) {
+
+            return;
         }
 
-        repositionStallTicks++;
-        return repositionStallTicks
-                >= REPOSITION_STALL_THRESHOLD;
-    }
+        long now =
+                mob.level().getGameTime();
 
-    private void beginIntercept() {
-        interceptTicks = INTERCEPT_DURATION;
-        mob.getNavigation().stop();
-        resetRepositionTracking();
-    }
+        StudentAiDebug.log(
+                StudentAiDebug.COMBAT,
 
-    private void resetRepositionTracking() {
-        repositionStallTicks = 0;
-        lastRepositionCheckPos = null;
-    }
+                "[StudentCombatPoint] "
 
-    private void tryTriggerSkill(WeaponSpec spec, double dist) {
-        if (!(mob instanceof AbstractStudentEntity se)) return;
-        if (!se.canStartSkill()) return;
-        if (mob.tickCount % 200 != 0) return;
-        se.startSkillNow();
-    }
+                        + student.getStudentId()
 
-    private StudentAiMode getEffectiveMode() {
+                        + " Event=" + event
 
-        return StudentCombatArea.getEffectiveMode(
-                student
+                        + " Position="
+                        + point.getPosition()
+
+                        + " Destination="
+                        + brain.getMemory()
+                        .getMovementDestination()
+
+                        + " StayTicks="
+                        + point.getStayTicks(now)
+
+                        + " Attacks="
+                        + point.getAttackCount()
+
+                        + " Damage="
+                        + point.getDamageReceived()
+
+                        + " Cover="
+                        + point.hasCover()
         );
-    }
-
-    @Nullable
-    private BlockPos getEffectiveGuardPosition() {
-
-        return StudentCombatArea.getGuardPosition(
-                student
-        );
-    }
-
-    private boolean isOutsideOwnerCombatRange() {
-
-        return !StudentCombatArea.canCombat(
-                mob,
-                student
-        );
-    }
-
-    private boolean isWithinGuardRange(
-            LivingEntity entity
-    ) {
-        return StudentCombatArea.isTargetInsideArea(
-                student,
-                entity
-        );
-    }
-
-    private Vec3 clampToGuardAreaIfNeeded(
-            Vec3 desired
-    ) {
-        return StudentCombatArea.clampMovePosition(
-                student,
-                desired
-        );
-    }
-
-    @Override
-    public boolean requiresUpdateEveryTick() {
-        return true;
     }
 }

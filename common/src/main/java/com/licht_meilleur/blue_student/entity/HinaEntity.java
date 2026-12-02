@@ -2,6 +2,7 @@ package com.licht_meilleur.blue_student.entity;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
 import com.licht_meilleur.blue_student.ai.*;
+import com.licht_meilleur.blue_student.ai.debug.StudentAiDebug;
 import com.licht_meilleur.blue_student.ai.only.HinaAirCombatGoal;
 import com.licht_meilleur.blue_student.ai.only.HinaFlyGoal;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
@@ -493,7 +494,7 @@ public class HinaEntity extends AbstractStudentEntity {
             Vec3 v = this.getDeltaMovement();
             double sp = v.length();
             if (sp > 2.0) {
-                System.out.println("[HinaFlySpike] sp=" + sp + " v=" + v +
+                StudentAiDebug.log(StudentAiDebug.FLIGHT,"[HinaFlySpike] sp=" + sp + " v=" + v +
                         " flyingSpeed=" + getAttributeValue(Attributes.FLYING_SPEED) +
                         " moveSpeed=" + getAttributeValue(Attributes.MOVEMENT_SPEED));
             }

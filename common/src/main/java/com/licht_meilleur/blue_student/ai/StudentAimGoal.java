@@ -1,5 +1,9 @@
 package com.licht_meilleur.blue_student.ai;
 
+import com.licht_meilleur.blue_student.ai.brain.StudentBrainPlan;
+import com.licht_meilleur.blue_student.ai.brain.StudentMovementMode;
+import com.licht_meilleur.blue_student.ai.brain.StudentThoughtDomain;
+import com.licht_meilleur.blue_student.ai.tactical.StudentFireLaneSensor;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.entity.HikariEntity;
 import com.licht_meilleur.blue_student.entity.HinaEntity;
@@ -41,14 +45,46 @@ public class StudentAimGoal extends Goal {
 
     private LookRequest activeLook;
 
-    public StudentAimGoal(PathfinderMob mob, IStudentEntity student) {
+    private final boolean domainControlled;
+
+    public StudentAimGoal(
+
+            PathfinderMob mob,
+
+            IStudentEntity student
+    ) {
+
+        this(mob, student, false);
+    }
+
+    public StudentAimGoal(
+
+            PathfinderMob mob,
+
+            IStudentEntity student,
+
+            boolean domainControlled
+    ) {
+
         this.mob = mob;
+
         this.student = student;
-        this.setFlags(EnumSet.of(Flag.LOOK));
+
+        this.domainControlled = domainControlled;
+
+        this.setFlags(
+
+                EnumSet.of(Flag.LOOK)
+        );
     }
 
     @Override
     public boolean canUse() {
+
+        if (shouldSuspendAimForMovement()) {
+
+            return false;
+        }
 
         if (mob.level().isClientSide()) {
             return false;
@@ -72,20 +108,81 @@ public class StudentAimGoal extends Goal {
         LivingEntity target = mob.getTarget();
 
         return target != null
+
                 && target.isAlive()
+
+                && target.level() == mob.level()
+
                 && StudentCombatArea.isTargetInsideArea(
                 student,
                 target
+        )
+
+                && (
+
+                !StudentFireLaneSensor.isNormalGroundCombat(mob)
+
+                        || mob.getSensing()
+                        .hasLineOfSight(target)
+
         );
     }
 
     @Override
     public boolean canContinueToUse() {
+
+        if (shouldSuspendAimForMovement()) {
+
+            return false;
+        }
         return canUse();
     }
 
     @Override
+    public void stop() {
+
+        fireTarget = null;
+
+        aimTicks = 0;
+
+        activeLook = null;
+
+        if (mob instanceof AbstractStudentEntity se) {
+
+            if (shouldSuspendAimForMovement()
+
+                    || StudentFireLaneSensor
+                    .isNormalGroundCombat(mob)) {
+
+                se.clearCombatFireRequests();
+            }
+        }
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+
+        return domainControlled;
+    }
+
+    @Override
     public void tick() {
+        if (shouldSuspendAimForMovement()) {
+
+            fireTarget = null;
+
+            aimTicks = 0;
+
+            activeLook = null;
+
+            if (mob instanceof AbstractStudentEntity se) {
+
+                se.clearCombatFireRequests();
+            }
+
+            return;
+        }
+
         if (student.isEvading()) {
             fireTarget = null;
             aimTicks = 0;
@@ -166,6 +263,47 @@ public class StudentAimGoal extends Goal {
             }
         }
 
+        /*
+         * 通常戦闘では見失った敵への
+         * 照準要求を破棄する。
+         */
+        if (StudentFireLaneSensor.isNormalGroundCombat(mob)) {
+
+            if (fireTarget != null
+
+                    && (
+
+                    !fireTarget.isAlive()
+
+                            || fireTarget != mob.getTarget()
+
+                            || !mob.getSensing()
+                            .hasLineOfSight(fireTarget)
+
+            )) {
+
+                fireTarget = null;
+
+                aimTicks = 0;
+            }
+
+            if (activeLook != null
+
+                    && activeLook.target != null
+
+                    && (
+
+                    !activeLook.target.isAlive()
+
+                            || !mob.getSensing()
+                            .hasLineOfSight(activeLook.target)
+
+            )) {
+
+                activeLook = null;
+            }
+        }
+
         AimResult aim = null;
 
         if (activeLook != null) {
@@ -194,6 +332,8 @@ public class StudentAimGoal extends Goal {
                     mob.yHeadRot = newYaw;
                 }
             }
+
+
         }
 
         if (activeLook != null) {
@@ -232,6 +372,21 @@ public class StudentAimGoal extends Goal {
 
         if (mob instanceof AbstractStudentEntity se) {
             se.faceTargetForShot(fireTarget, 35f, 25f);
+        }
+
+        /*
+         * 通常戦闘の最終射撃許可。
+         */
+        if (StudentFireLaneSensor.isNormalGroundCombat(mob)) {
+
+            if (!canFireNormally(fireTarget, spec)) {
+
+                fireTarget = null;
+
+                aimTicks = 0;
+
+                return;
+            }
         }
 
         boolean fired;
@@ -283,6 +438,169 @@ public class StudentAimGoal extends Goal {
                 mob.getNavigation().stop();
             }
         }
+    }
+
+    private boolean canFireNormally(
+
+            LivingEntity target,
+
+            WeaponSpec spec
+    ) {
+
+        if (target == null
+
+                || !target.isAlive()
+
+                || target != mob.getTarget()
+
+                || target.level() != mob.level()) {
+
+            return false;
+        }
+
+        /*
+         * 射撃要求が出された後に
+         * リロードが開始された場合などへの対策。
+         */
+        if (domainControlled
+
+                && !spec.infiniteAmmo
+
+                && (
+
+                student.isReloading()
+
+                        || student.getAmmoInMag() <= 0
+
+        )) {
+
+            return false;
+        }
+
+        if (student.isEvading()
+
+                || shouldSuspendAimForMovement()) {
+
+            return false;
+        }
+
+        /*
+         * Navigationによる移動が停止していること。
+         */
+        if (!mob.getNavigation().isDone()) {
+
+            return false;
+        }
+
+        /*
+         * 慣性による移動も確認。
+         */
+        Vec3 velocity =
+                mob.getDeltaMovement();
+
+        double horizontalSpeedSqr =
+
+                velocity.x * velocity.x
+
+                        + velocity.z * velocity.z;
+
+        if (horizontalSpeedSqr
+                > 0.02D * 0.02D) {
+
+            return false;
+        }
+
+        /*
+         * 敵の視認。
+         */
+        if (!mob.getSensing()
+                .hasLineOfSight(target)) {
+
+            return false;
+        }
+
+        /*
+         * 身体と敵の方向の誤差を確認。
+         */
+        Vec3 direction =
+                target.position()
+                        .subtract(mob.position());
+
+        double horizontalDistanceSqr =
+
+                direction.x * direction.x
+
+                        + direction.z * direction.z;
+
+        if (horizontalDistanceSqr > 1.0E-6D) {
+
+            float targetYaw =
+                    (float) (
+
+                            Math.toDegrees(
+
+                                    Math.atan2(
+                                            direction.z,
+                                            direction.x
+                                    )
+                            ) - 90.0D
+                    );
+
+            float bodyDifference =
+                    Math.abs(
+
+                            Mth.wrapDegrees(
+
+                                    targetYaw
+                                            - mob.yBodyRot
+                            )
+                    );
+
+            float headDifference =
+                    Math.abs(
+
+                            Mth.wrapDegrees(
+
+                                    targetYaw
+                                            - mob.yHeadRot
+                            )
+                    );
+
+            if (bodyDifference > 5.0F
+
+                    || headDifference > 5.0F) {
+
+                return false;
+            }
+        }
+
+        /*
+         * 銃口からの射線確認。
+         */
+        if (!StudentFireLaneSensor.hasClearBlockLine(
+
+                mob,
+
+                target,
+
+                spec
+        )) {
+
+            return false;
+        }
+
+        /*
+         * 味方の移動予測範囲も含めて
+         * 誤射の危険性を確認する。
+         */
+        return !StudentFireLaneSensor.isShotBlockedByAlly(
+
+                mob,
+
+                target,
+
+                spec
+        );
     }
 
     private AimResult computeAimMoveDir() {
@@ -352,6 +670,58 @@ public class StudentAimGoal extends Goal {
         if (delta > maxStep) delta = maxStep;
         if (delta < -maxStep) delta = -maxStep;
         return cur + delta;
+    }
+
+    private boolean shouldSuspendAimForMovement() {
+
+
+        if (mob instanceof AbstractStudentEntity se
+                && se.isSprintEscaping()) {
+
+            return true;
+        }
+
+        if (!(mob instanceof AbstractStudentEntity se)) {
+
+            return false;
+        }
+
+        /*
+         * 固有の移動射撃は維持。
+         */
+        if (se.getForm() == StudentForm.BR) {
+
+            return false;
+        }
+
+        if (mob instanceof HinaEntity hina
+                && hina.isFlying()) {
+
+            return false;
+        }
+
+        if (mob instanceof HikariEntity hikari
+                && hikari.isGunTrainSkillActive()) {
+
+            return false;
+        }
+
+        if (mob instanceof NozomiEntity nozomi
+                && nozomi.isTrainSkillActive()) {
+
+            return false;
+        }
+
+
+
+        StudentMovementMode mode =
+                se.getCombatMovementMode();
+
+        return mode == StudentMovementMode.RUN
+
+                || mode == StudentMovementMode.SPRINT
+
+                || !mob.getNavigation().isDone();
     }
 
     private record AimResult(double x, double y, double z, float yaw, float pitch) {}

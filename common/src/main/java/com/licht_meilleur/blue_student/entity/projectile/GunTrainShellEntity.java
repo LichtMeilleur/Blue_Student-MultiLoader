@@ -190,23 +190,109 @@ public class GunTrainShellEntity extends Entity {
         this.setDeltaMovement(mixed.scale(speed));
     }
 
-    private void explodeNoBlock(ServerLevel serverLevel, Vec3 pos) {
-        serverLevel.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
-        serverLevel.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 18, 0.35, 0.2, 0.35, 0.02);
+    private void explodeNoBlock(
+            ServerLevel serverLevel,
+            Vec3 pos
+    ) {
 
-        serverLevel.playSound(
-                null,
-                BlockPos.containing(pos),
-                SoundEvents.GENERIC_EXPLODE.value(),
-                SoundSource.PLAYERS,
-                0.8f,
-                1.0f
+        serverLevel.sendParticles(
+                ParticleTypes.EXPLOSION,
+                pos.x,
+                pos.y,
+                pos.z,
+                1,
+                0,
+                0,
+                0,
+                0
         );
 
-        AABB box = new AABB(pos, pos).inflate(BLAST_RADIUS, 2.5, BLAST_RADIUS);
-        for (Monster h : serverLevel.getEntitiesOfClass(Monster.class, box, LivingEntity::isAlive)) {
-            if (h.distanceToSqr(pos) <= (BLAST_RADIUS * BLAST_RADIUS)) {
-                h.hurt(serverLevel.damageSources().magic(), DAMAGE);
+        serverLevel.sendParticles(
+                ParticleTypes.SMOKE,
+                pos.x,
+                pos.y,
+                pos.z,
+                18,
+                0.35,
+                0.2,
+                0.35,
+                0.02
+        );
+
+        serverLevel.playSound(
+
+                null,
+
+                BlockPos.containing(pos),
+
+                SoundEvents.GENERIC_EXPLODE.value(),
+
+                SoundSource.PLAYERS,
+
+                0.8F,
+
+                1.0F
+        );
+
+        /*
+         * ミサイルを発射した生徒を取得。
+         */
+        Entity owner =
+                ownerUuid != null
+
+                        ? serverLevel.getEntity(ownerUuid)
+
+                        : null;
+
+        /*
+         * 従来の魔法ダメージの性質を維持しつつ、
+         * 攻撃者情報を付与する。
+         */
+        DamageSource source =
+                serverLevel.damageSources().indirectMagic(
+                        this,
+                        owner
+                );
+
+        AABB box =
+                new AABB(pos, pos).inflate(
+
+                        BLAST_RADIUS,
+
+                        2.5D,
+
+                        BLAST_RADIUS
+                );
+
+        for (Monster h :
+                serverLevel.getEntitiesOfClass(
+
+                        Monster.class,
+
+                        box,
+
+                        LivingEntity::isAlive
+                )) {
+
+            if (h.distanceToSqr(pos)
+
+                    > BLAST_RADIUS * BLAST_RADIUS) {
+
+                continue;
+            }
+
+            boolean damaged =
+                    h.hurtServer(
+
+                            serverLevel,
+
+                            source,
+
+                            DAMAGE
+                    );
+
+            if (damaged) {
+
             }
         }
     }
@@ -261,9 +347,76 @@ public class GunTrainShellEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
+
+        String owner =
+                input.getString("Owner").orElse("");
+
+        ownerUuid =
+                owner.isEmpty()
+                        ? null
+                        : UUID.fromString(owner);
+
+        String target =
+                input.getString("Target").orElse("");
+
+        targetUuid =
+                target.isEmpty()
+                        ? null
+                        : UUID.fromString(target);
+
+        lifeTicks =
+                input.getIntOr("Life", 100);
+
+        ageTicks =
+                input.getIntOr("Age", 0);
+
+        curveSign =
+                input.getIntOr("CurveSign", 1);
+
+        double vx =
+                input.getDoubleOr("Vx", 0.0D);
+
+        double vy =
+                input.getDoubleOr("Vy", 0.0D);
+
+        double vz =
+                input.getDoubleOr("Vz", 0.0D);
+
+        this.setDeltaMovement(vx, vy, vz);
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
+
+        if (ownerUuid != null) {
+
+            output.putString(
+                    "Owner",
+                    ownerUuid.toString()
+            );
+        }
+
+        if (targetUuid != null) {
+
+            output.putString(
+                    "Target",
+                    targetUuid.toString()
+            );
+        }
+
+        output.putInt("Life", lifeTicks);
+
+        output.putInt("Age", ageTicks);
+
+        output.putInt("CurveSign", curveSign);
+
+        Vec3 v =
+                this.getDeltaMovement();
+
+        output.putDouble("Vx", v.x);
+
+        output.putDouble("Vy", v.y);
+
+        output.putDouble("Vz", v.z);
     }
 }

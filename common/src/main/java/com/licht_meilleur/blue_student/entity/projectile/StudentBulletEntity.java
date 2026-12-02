@@ -89,6 +89,10 @@ public class StudentBulletEntity extends Entity {
     public void tick() {
         super.tick();
 
+        if (!(this.level() instanceof ServerLevel)) {
+            return;
+        }
+
         Vec3 cur = this.position();
         Vec3 vel = this.getDeltaMovement();
         Vec3 next = cur.add(vel);
@@ -145,36 +149,105 @@ public class StudentBulletEntity extends Entity {
     }
 
     protected void onEntityHit(EntityHitResult r) {
-        Entity hit = r.getEntity();
-        Entity owner = getOwnerEntity();
-        if (hit == owner) return;
 
-        DamageSource source;
-        if (this.level() instanceof ServerLevel serverLevel) {
-            source = serverLevel.damageSources().generic();
-        } else {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        Entity hit = r.getEntity();
+
+        Entity owner = getOwnerEntity();
+
+        if (hit == owner) {
             this.discard();
             return;
         }
 
-        boolean damaged = hit.hurtServer(serverLevel, source, damage);
+        /*
+         * 弾丸の所有者を攻撃者として指定する。
+         *
+         * DirectEntity = 弾丸
+         * Entity       = 射撃した生徒
+         */
+        LivingEntity livingOwner =
+                owner instanceof LivingEntity le
+                        ? le
+                        : null;
+
+        DamageSource source =
+                serverLevel.damageSources().mobProjectile(
+                        this,
+                        livingOwner
+                );
+
+        /*
+         * デバッグ用：ダメージ適用前のHP。
+         */
+        float beforeHealth =
+                hit instanceof LivingEntity le
+                        ? le.getHealth()
+                        : 0.0F;
+
+        boolean damaged =
+                hit.hurtServer(
+                        serverLevel,
+                        source,
+                        damage
+                );
 
         if (damaged) {
-            if (bypassIFrames && hit instanceof LivingEntity le) {
+
+            if (bypassIFrames
+                    && hit instanceof LivingEntity le) {
+
                 le.hurtTime = 0;
             }
 
-            if (knockback > 0.001f && hit instanceof LivingEntity le) {
-                Vec3 v = this.getDeltaMovement();
-                Vec3 horiz = new Vec3(v.x, 0, v.z);
+            /*
+             * 既存のノックバック処理。
+             */
+            if (knockback > 0.001F
+                    && hit instanceof LivingEntity le) {
 
-                if (horiz.lengthSqr() < 1.0e-6) {
-                    Vec3 from = le.position().subtract(this.position());
-                    horiz = new Vec3(from.x, 0, from.z);
+                Vec3 v =
+                        this.getDeltaMovement();
+
+                Vec3 horiz =
+                        new Vec3(
+                                v.x,
+                                0.0D,
+                                v.z
+                        );
+
+                if (horiz.lengthSqr() < 1.0e-6D) {
+
+                    Vec3 from =
+                            le.position().subtract(
+                                    this.position()
+                            );
+
+                    horiz =
+                            new Vec3(
+                                    from.x,
+                                    0.0D,
+                                    from.z
+                            );
                 }
 
-                Vec3 dir = horiz.normalize();
-                le.setDeltaMovement(le.getDeltaMovement().add(dir.x * knockback, 0.05, dir.z * knockback));
+                Vec3 dir =
+                        horiz.normalize();
+
+                le.setDeltaMovement(
+
+                        le.getDeltaMovement().add(
+
+                                dir.x * knockback,
+
+                                0.05D,
+
+                                dir.z * knockback
+                        )
+                );
             }
         }
 

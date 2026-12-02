@@ -4,6 +4,7 @@ import com.licht_meilleur.blue_student.ai.StudentCombatArea;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentAnalyzer;
 import com.licht_meilleur.blue_student.ai.prediction.EnemyIntentRead;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
+import com.licht_meilleur.blue_student.entity.HoshinoEntity;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.student.StudentAiMode;
 import com.licht_meilleur.blue_student.student.StudentForm;
@@ -59,14 +60,17 @@ public class HoshinoBrMoveGoal extends Goal {
     public boolean canUse() {
 
         if (!(mob.level() instanceof ServerLevel)) {
+
             return false;
         }
 
-        if (!(student instanceof AbstractStudentEntity ase)) {
+        if (!(mob instanceof AbstractStudentEntity ase)) {
+
             return false;
         }
 
         if (ase.getForm() != StudentForm.BR) {
+
             return false;
         }
 
@@ -74,25 +78,24 @@ public class HoshinoBrMoveGoal extends Goal {
                 mob,
                 student
         )) {
+
             return false;
         }
 
-        target = mob.getTarget();
+        target =
+                ase.getCombatTargetLock()
+                        .getLockedTarget();
 
-        if (!StudentCombatArea.isTargetInsideArea(
+        if (target == null
+                || target.level() != mob.level()) {
+
+            return false;
+        }
+
+        return StudentCombatArea.isTargetInsideArea(
                 student,
                 target
-        )) {
-            target = findNearestHostile();
-        }
-
-        if (target == null) {
-            return false;
-        }
-
-        mob.setTarget(target);
-
-        return true;
+        );
     }
 
     @Nullable
@@ -107,33 +110,7 @@ public class HoshinoBrMoveGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
 
-        if (!(mob.level() instanceof ServerLevel)) {
-            return false;
-        }
-
-        if (!(student instanceof AbstractStudentEntity ase)) {
-            return false;
-        }
-
-        if (ase.getForm() != StudentForm.BR) {
-            return false;
-        }
-
-        if (!StudentCombatArea.canCombat(
-                mob,
-                student
-        )) {
-            return false;
-        }
-
-        if (target != mob.getTarget()) {
-            return false;
-        }
-
-        return StudentCombatArea.isTargetInsideArea(
-                student,
-                target
-        );
+        return canUse();
     }
 
     @Override
@@ -153,6 +130,35 @@ public class HoshinoBrMoveGoal extends Goal {
     public void tick() {
         if (!(mob.level() instanceof ServerLevel)) return;
         if (target == null || !target.isAlive()) return;
+
+        /*
+         * BR固有攻撃中は移動を
+         * HoshinoBrCombatGoalへ任せる。
+         *
+         * 盾突撃・回避射撃などを
+         * Navigationで妨害しない。
+         */
+        if (mob instanceof AbstractStudentEntity ase
+                && ase.isBrActionActiveServer()) {
+
+            mob.getNavigation().stop();
+
+            repathCooldown = 0;
+
+            commitTicks = 0;
+
+            return;
+        }
+
+        if (mob instanceof HoshinoEntity hoshino) {
+
+            if (hoshino.isBrGuarding()) {
+
+                mob.getNavigation().stop();
+
+                return;
+            }
+        }
 
         if (repathCooldown > 0) repathCooldown--;
         if (commitTicks > 0) commitTicks--;
@@ -176,6 +182,18 @@ public class HoshinoBrMoveGoal extends Goal {
     }
 
     private MoveIntent decideIntent(double dist, EnemyIntentRead read) {
+
+        /*
+         * 盾で防御できる間は
+         * 不必要に敵から後退しない。
+         */
+        if (mob instanceof HoshinoEntity hoshino
+                && hoshino.isBrGuarding()) {
+
+            commitTicks = 10;
+
+            return MoveIntent.HOLD;
+        }
 
         // 近すぎ → 後退
         if (dist < 3.0) {

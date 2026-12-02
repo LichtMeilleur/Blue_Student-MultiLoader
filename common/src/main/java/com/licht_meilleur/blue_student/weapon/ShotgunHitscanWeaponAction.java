@@ -3,6 +3,7 @@ package com.licht_meilleur.blue_student.weapon;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.network.ServerFx;
 import com.licht_meilleur.blue_student.student.IStudentEntity;
+import com.licht_meilleur.blue_student.student.StudentId;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -69,16 +70,42 @@ public class ShotgunHitscanWeaponAction implements WeaponAction {
         }
 
         if (hitCount > 0) {
-            DamageSource ds = sw.damageSources().mobAttack((LivingEntity) shooterEntity);
-            float total = damage * hitCount;
-            target.hurtServer(sw, ds, total);
 
-            if (spec.knockback > 0.001f) {
-                target.setDeltaMovement(target.getDeltaMovement().add(
-                        baseAim.x * 0.18 * spec.knockback,
-                        0.05 * spec.knockback,
-                        baseAim.z * 0.18 * spec.knockback
-                ));
+            DamageSource ds =
+                    sw.damageSources().mobAttack(
+                            (LivingEntity) shooterEntity
+                    );
+
+            float total = damage * hitCount;
+
+            boolean damaged =
+                    target.hurtServer(sw, ds, total);
+
+            if (damaged && target.isAlive()) {
+
+                boolean hoshino =
+                        shooter.getStudentId()
+                                == StudentId.HOSHINO;
+
+                if (hoshino) {
+
+                    applyHoshinoKnockback(
+                            shooterEntity,
+                            target,
+                            spec,
+                            hitCount
+                    );
+
+                } else if (spec.knockback > 0.001f) {
+
+                    target.setDeltaMovement(
+                            target.getDeltaMovement().add(
+                                    baseAim.x * 0.18 * spec.knockback,
+                                    0.05 * spec.knockback,
+                                    baseAim.z * 0.18 * spec.knockback
+                            )
+                    );
+                }
             }
         }
 
@@ -150,5 +177,109 @@ public class ShotgunHitscanWeaponAction implements WeaponAction {
         d = new Vec3(d.x, d.y * cosP - d.z * sinP, d.y * sinP + d.z * cosP);
 
         return d.normalize();
+    }
+
+    private void applyHoshinoKnockback(
+
+            Entity shooter,
+
+            LivingEntity target,
+
+            WeaponSpec spec,
+
+            int hitCount
+    ) {
+
+        final double MAX_DISTANCE = 5.0D;
+
+        final double MAX_HORIZONTAL_SPEED = 1.50D;
+
+        final double MIN_HORIZONTAL_SPEED = 0.60D;
+
+        final double VERTICAL_SPEED = 0.15D;
+
+        double distance = shooter.distanceTo(target);
+
+        /*
+         * 遠距離では従来のノックバック。
+         */
+        if (distance > MAX_DISTANCE || hitCount < 2) {
+
+            if (spec.knockback <= 0.001f) {
+                return;
+            }
+
+            Vec3 direction = target.position()
+                    .subtract(shooter.position())
+                    .normalize();
+
+            target.setDeltaMovement(
+                    target.getDeltaMovement().add(
+                            direction.x * 0.18 * spec.knockback,
+                            0.05 * spec.knockback,
+                            direction.z * 0.18 * spec.knockback
+                    )
+            );
+
+            return;
+        }
+
+        /*
+         * 射手から敵へ向かう水平方向。
+         */
+        Vec3 difference =
+                target.position().subtract(
+                        shooter.position()
+                );
+
+        Vec3 horizontal = new Vec3(
+                difference.x,
+                0.0D,
+                difference.z
+        );
+
+        if (horizontal.lengthSqr() < 0.000001D) {
+
+            return;
+        }
+
+        Vec3 direction = horizontal.normalize();
+
+        /*
+         * 命中したペレットの割合。
+         */
+        double hitRatio = Math.min(
+                1.0D,
+                (double) hitCount
+                        / Math.max(1, spec.pellets)
+        );
+
+        /*
+         * 近距離ほど強く押し返す。
+         */
+        double distanceFactor = Math.max(
+                0.35D,
+                1.0D - distance / MAX_DISTANCE
+        );
+
+        double strength = MIN_HORIZONTAL_SPEED
+                + (MAX_HORIZONTAL_SPEED - MIN_HORIZONTAL_SPEED)
+                * hitRatio
+                * distanceFactor;
+
+        /*
+         * 加算ではなく水平Velocityを上書き。
+         * 敵の接近速度を打ち消して押し返す。
+         */
+        Vec3 current = target.getDeltaMovement();
+
+        target.setDeltaMovement(
+
+                direction.x * strength,
+
+                Math.max(current.y, VERTICAL_SPEED),
+
+                direction.z * strength
+        );
     }
 }

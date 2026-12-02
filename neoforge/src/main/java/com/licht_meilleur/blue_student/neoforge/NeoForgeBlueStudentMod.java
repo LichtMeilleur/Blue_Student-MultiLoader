@@ -1,5 +1,6 @@
 package com.licht_meilleur.blue_student.neoforge;
 
+import com.licht_meilleur.blue_student.ai.hate.EnemyHateManager;
 import com.licht_meilleur.blue_student.command.BlueStudentDebugCommands;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.entity.HinaEntity;
@@ -22,6 +23,9 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -118,6 +122,43 @@ public final class NeoForgeBlueStudentMod {
 
         NeoForge.EVENT_BUS.register(
                 BedLinkEvents.class
+        );
+
+        NeoForge.EVENT_BUS.addListener(
+
+                (LivingDamageEvent.Post event) -> {
+
+                    EnemyHateManager.onDamage(
+
+                            event.getEntity(),
+
+                            event.getSource(),
+
+                            event.getNewDamage()
+                    );
+                }
+        );
+
+        NeoForge.EVENT_BUS.addListener(
+
+                (ServerTickEvent.Post event) -> {
+
+                    EnemyHateManager.tickServer(
+
+                            event.getServer()
+                    );
+                }
+        );
+
+        NeoForge.EVENT_BUS.addListener(
+
+                (ServerStoppingEvent event) -> {
+
+                    EnemyHateManager.clearServer(
+
+                            event.getServer()
+                    );
+                }
         );
 
         /*

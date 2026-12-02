@@ -1468,6 +1468,253 @@
 					}
 				}
 			}
+		},
+		"animation.model.pose": {
+			"loop": true,
+			"bones": {
+				"UpperBody": {
+					"rotation": {
+						"vector": [9, 0, 0]
+					}
+				},
+				"Head": {
+					"rotation": {
+						"vector": [-10.2377, -12.3071, 2.2046]
+					}
+				},
+				"RightEyesBase": {
+					"position": {
+						"vector": [0.1, 0, 0]
+					}
+				},
+				"LeftEyesBase": {
+					"position": {
+						"vector": [0.2, 0, 0]
+					}
+				},
+				"RightArm": {
+					"rotation": {
+						"vector": [-63.2658, 15.7442, 12.4933]
+					}
+				},
+				"RightForeArm": {
+					"rotation": {
+						"vector": [-68.3258, 35.4917, 12.9931]
+					}
+				},
+				"gun_hand": {
+					"position": {
+						"vector": [0, 1, 0.7]
+					},
+					"scale": {
+						"vector": [1, -0.2, 0.1]
+					}
+				}
+			}
+		},
+		"animation.model.sprint": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"AllBody": {
+					"rotation": {
+						"vector": [42.5, 0, 0]
+					},
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.05": {
+							"vector": [0, -1.4, 0]
+						},
+						"0.15": {
+							"vector": [0, -0.1, 0]
+						},
+						"0.25": {
+							"vector": [0, 0, 0]
+						},
+						"0.3": {
+							"vector": [0, -1.4, 0]
+						},
+						"0.4": {
+							"vector": [0, -0.1, 0]
+						},
+						"0.5": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"AllHead": {
+					"rotation": {
+						"vector": [-10, 0, 0]
+					}
+				},
+				"hl_m": {
+					"rotation": {
+						"0.0": {
+							"vector": [40, 0, 0]
+						},
+						"0.15": {
+							"vector": [7.5, 0, 0]
+						},
+						"0.25": {
+							"vector": [40, 0, 0]
+						},
+						"0.4": {
+							"vector": [7.5, 0, 0]
+						},
+						"0.5": {
+							"vector": [40, 0, 0]
+						}
+					}
+				},
+				"LeftArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [12.5, 0, 0]
+						},
+						"0.05": {
+							"vector": [2.5, 0, 0]
+						},
+						"0.25": {
+							"vector": [12.5, 0, 0]
+						},
+						"0.3": {
+							"vector": [2.5, 0, 0]
+						},
+						"0.5": {
+							"vector": [12.5, 0, 0]
+						}
+					}
+				},
+				"LeftForeArm": {
+					"rotation": {
+						"vector": [-22.5, 0, 0]
+					}
+				},
+				"RightArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [12.5, 0, 0]
+						},
+						"0.05": {
+							"vector": [-2.5, 0, 0]
+						},
+						"0.25": {
+							"vector": [12.5, 0, 0]
+						},
+						"0.3": {
+							"vector": [-2.5, 0, 0]
+						},
+						"0.5": {
+							"vector": [12.5, 0, 0]
+						}
+					}
+				},
+				"RightForeArm": {
+					"rotation": {
+						"vector": [-17.5, 0, 0]
+					}
+				},
+				"LeftLeg": {
+					"rotation": {
+						"0.0": {
+							"vector": [-82.5, 0, 0]
+						},
+						"0.05": {
+							"vector": [-57, 0, 0]
+						},
+						"0.25": {
+							"vector": [10, 0, 0]
+						},
+						"0.5": {
+							"vector": [-82.5, 0, 0]
+						}
+					}
+				},
+				"LeftLowerLeg": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.05": {
+							"vector": [28, 0, 0]
+						},
+						"0.25": {
+							"vector": [77.5, 0, 0]
+						},
+						"0.5": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"RightLeg": {
+					"rotation": {
+						"0.0": {
+							"vector": [5, 0, 0]
+						},
+						"0.25": {
+							"vector": [-82.5, 0, 0]
+						},
+						"0.3": {
+							"vector": [-85, 0, 0]
+						},
+						"0.5": {
+							"vector": [5, 0, 0]
+						}
+					}
+				},
+				"RightLowerLeg": {
+					"rotation": {
+						"0.0": {
+							"vector": [62.5, 0, 0]
+						},
+						"0.25": {
+							"vector": [2.5, 0, 0]
+						},
+						"0.3": {
+							"vector": [47, 0, 0]
+						},
+						"0.5": {
+							"vector": [62.5, 0, 0]
+						}
+					}
+				},
+				"RightFoot": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.3": {
+							"vector": [-10, 0, 0]
+						}
+					}
+				},
+				"tell": {
+					"rotation": {
+						"0.0": {
+							"vector": [40, 0, 0]
+						},
+						"0.15": {
+							"vector": [-5, 0, 0]
+						},
+						"0.25": {
+							"vector": [40, 0, 0]
+						},
+						"0.4": {
+							"vector": [-5, 0, 0]
+						},
+						"0.5": {
+							"vector": [40, 0, 0]
+						}
+					}
+				},
+				"gun_hand": {
+					"scale": {
+						"vector": [1, 0, 0]
+					}
+				}
+			}
 		}
 	}
 }

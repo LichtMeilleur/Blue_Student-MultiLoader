@@ -1,0 +1,25 @@
+{
+  "stats": {
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 2091,
+      "minecraft:walk_one_cm": 16347,
+      "minecraft:total_world_time": 19411,
+      "minecraft:leave_game": 1,
+      "minecraft:fly_one_cm": 364,
+      "minecraft:crouch_one_cm": 11,
+      "minecraft:sneak_time": 13,
+      "minecraft:play_time": 3913,
+      "minecraft:deaths": 2,
+      "minecraft:jump": 1,
+      "minecraft:time_since_death": 2045
+    },
+    "minecraft:picked_up": {
+      "minecraft:gunpowder": 1
+    },
+    "minecraft:used": {
+      "minecraft:witch_spawn_egg": 1,
+      "minecraft:skeleton_spawn_egg": 1
+    }
+  },
+  "DataVersion": 4790
+}

@@ -6,7 +6,7 @@
 				"identifier": "geometry.unknown",
 				"texture_width": 128,
 				"texture_height": 128,
-				"visible_bounds_width": 2,
+				"visible_bounds_width": 3,
 				"visible_bounds_height": 3.5,
 				"visible_bounds_offset": [0, 1.25, 0]
 			},
@@ -105,7 +105,7 @@
 				{
 					"name": "AllHead",
 					"parent": "UpperBody",
-					"pivot": [0, 18.855, -0.015],
+					"pivot": [0, 16.955, -0.015],
 					"cubes": [
 						{
 							"origin": [-0.9, 16.755, -0.915],
@@ -1371,7 +1371,7 @@
 				{
 					"name": "hl_m",
 					"parent": "LongHair",
-					"pivot": [-0.01064, 22.87708, 2.29069],
+					"pivot": [-0.01064, 17.87708, 2.29069],
 					"cubes": [
 						{
 							"origin": [-2.12264, 12.16221, 3.15463],
@@ -2083,13 +2083,13 @@
 				{
 					"name": "LeftEyebrow2",
 					"parent": "Eyebrow",
-					"pivot": [1.365, 20.73, -1.92],
+					"pivot": [1.165, 19.43, -1.92],
 					"rotation": [0, 0, 10],
 					"cubes": [
 						{
-							"origin": [0.65383, 19.38702, -2.22],
+							"origin": [0.42505, 19.402, -2.22],
 							"size": [0.88, 0.24, 0.6],
-							"pivot": [1.44, 20.04, 0],
+							"pivot": [1.21122, 20.05498, 0],
 							"rotation": [0, 0, -14],
 							"uv": {
 								"north": {"uv": [46, 43], "uv_size": [-4, 3]},
@@ -2105,13 +2105,13 @@
 				{
 					"name": "RightEyebrow2",
 					"parent": "Eyebrow",
-					"pivot": [-1.425, 20.79, -1.92],
+					"pivot": [-1.125, 19.49, -1.92],
 					"rotation": [0, 0, -4.5],
 					"cubes": [
 						{
-							"origin": [-1.54623, 19.41555, -2.22],
+							"origin": [-1.44331, 19.43508, -2.22],
 							"size": [0.88, 0.24, 0.6],
-							"pivot": [-1.7, 19.4, 0],
+							"pivot": [-1.59708, 19.41953, 0],
 							"rotation": [0, 0, 10],
 							"uv": {
 								"north": {"uv": [45, 43], "uv_size": [-3, 3]},
@@ -2866,7 +2866,7 @@
 				{
 					"name": "LeftFoot",
 					"parent": "LeftLowerLeg",
-					"pivot": [1.6725, 1.5, 0.0825],
+					"pivot": [1.6725, 2.6, 0.0825],
 					"cubes": [
 						{
 							"origin": [0.51, 0, -0.96],
@@ -2953,7 +2953,7 @@
 				{
 					"name": "RightFoot",
 					"parent": "RightLowerLeg",
-					"pivot": [-0.9525, 1.5, -0.0825],
+					"pivot": [-0.9525, 2.6, -0.0825],
 					"cubes": [
 						{
 							"origin": [-2.115, 0, -0.96],
@@ -3121,7 +3121,7 @@
 				{
 					"name": "tell",
 					"parent": "DownBody",
-					"pivot": [0, 11.79, 0],
+					"pivot": [0, 11.19, 2],
 					"cubes": [
 						{
 							"origin": [0.3, 9.19, 2.4],

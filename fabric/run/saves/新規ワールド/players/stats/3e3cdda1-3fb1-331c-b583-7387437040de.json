@@ -1,0 +1,21 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "blue_student:transceiver": 6
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 1833,
+      "minecraft:walk_one_cm": 318,
+      "minecraft:total_world_time": 2416,
+      "minecraft:leave_game": 1,
+      "minecraft:fly_one_cm": 29757,
+      "minecraft:crouch_one_cm": 121,
+      "minecraft:sneak_time": 198,
+      "minecraft:play_time": 2380,
+      "minecraft:deaths": 1,
+      "minecraft:jump": 3,
+      "minecraft:time_since_death": 1796
+    }
+  },
+  "DataVersion": 4790
+}

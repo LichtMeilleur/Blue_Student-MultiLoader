@@ -1,0 +1,23 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:warden_spawn_egg": 1,
+      "minecraft:jungle_wood": 3,
+      "minecraft:white_bed": 2
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 4400,
+      "minecraft:walk_one_cm": 10471,
+      "minecraft:total_world_time": 4891,
+      "minecraft:leave_game": 1,
+      "minecraft:fly_one_cm": 13158,
+      "minecraft:crouch_one_cm": 297,
+      "minecraft:sneak_time": 309,
+      "minecraft:play_time": 4400,
+      "minecraft:damage_dealt": 123,
+      "minecraft:jump": 11,
+      "minecraft:time_since_death": 4400
+    }
+  },
+  "DataVersion": 4790
+}

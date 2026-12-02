@@ -89,10 +89,12 @@ public class HoshinoBrCombatGoal extends Goal {
     public boolean canUse() {
 
         if (!(mob.level() instanceof ServerLevel)) {
+
             return false;
         }
 
         if (!isBr()) {
+
             return false;
         }
 
@@ -100,30 +102,35 @@ public class HoshinoBrCombatGoal extends Goal {
                 mob,
                 student
         )) {
+
             return false;
         }
 
-        LivingEntity cur = mob.getTarget();
+        if (mob instanceof AbstractStudentEntity se) {
 
-        if (isValidCombatTarget(cur)) {
+            target =
+                    se.getCombatTargetLock().resolve(
 
-            target = cur;
+                            mob,
 
-            return true;
+                            this::isValidCombatTarget,
+
+                            this::findTargetPreferVisibleAndPath
+                    );
+
+        } else {
+
+            target = findTargetLoose();
         }
 
-        target = findTargetLoose();
+        if (!isValidCombatTarget(target)) {
 
-        if (target != null) {
-
-            mob.setTarget(target);
-
-            return true;
+            return false;
         }
 
-        mob.setTarget(null);
+        mob.setTarget(target);
 
-        return false;
+        return true;
     }
 
     @Nullable
@@ -257,15 +264,44 @@ public class HoshinoBrCombatGoal extends Goal {
         if (hitReactCooldown > 0) hitReactCooldown--;
         if (actionLockTicks > 0) actionLockTicks--;
 
-        if (target == null || !target.isAlive()) {
-            if (target != null) EnemyIntentAnalyzer.clear(target);
+        LivingEntity previousTarget = target;
 
-            target = findTarget();
-            mob.setTarget(target);
+        if (mob instanceof AbstractStudentEntity se) {
+
+            target =
+                    se.getCombatTargetLock().resolve(
+
+                            mob,
+
+                            this::isValidCombatTarget,
+
+                            this::findTargetPreferVisibleAndPath
+                    );
+        }
+
+        if (!isValidCombatTarget(target)) {
+
             mob.getNavigation().stop();
+
             stopActionHard();
-            prevDist = 9999.0;
+
+            mob.setTarget(null);
+
             return;
+        }
+
+        if (target != previousTarget) {
+
+            mob.getNavigation().stop();
+
+            stopActionHard();
+
+            prevDist = 9999.0D;
+        }
+
+        if (mob.getTarget() != target) {
+
+            mob.setTarget(target);
         }
 
         final double dist = mob.distanceTo(target);
@@ -286,26 +322,9 @@ public class HoshinoBrCombatGoal extends Goal {
         if (!canSee) noSeeTicks++;
         else noSeeTicks = 0;
 
-        if (noSeeTicks >= DROP_TARGET_NOSEE_TICKS) {
-            EnemyIntentAnalyzer.clear(target);
-            target = findTargetPreferVisibleAndPath();
-            mob.setTarget(target);
-            mob.getNavigation().stop();
-            stopActionHard();
-            noSeeTicks = 0;
-            return;
-        }
 
-        if (mob.tickCount % REACQUIRE_INTERVAL == 0) {
-            LivingEntity better = findTargetPreferVisibleAndPath();
-            if (better != null && better != target) {
-                EnemyIntentAnalyzer.clear(target);
-                target = better;
-                mob.setTarget(target);
-                mob.getNavigation().stop();
-                stopActionHard();
-            }
-        }
+
+
 
         if (student.isReloading()) {
             student.tickReload(mainSpec);
@@ -338,7 +357,18 @@ public class HoshinoBrCombatGoal extends Goal {
             runCurrent(current, dist, canSee, mainSpec, subSpec, serverLevel);
 
             actionHoldTicks--;
+
             actionAge++;
+
+            /*
+             * 盾を使用する動作が終了したら
+             * 防御状態も終了する。
+             */
+            if (actionHoldTicks <= 0) {
+
+                clearBrGuardState();
+            }
+
             return;
         }
 
@@ -655,7 +685,7 @@ public class HoshinoBrCombatGoal extends Goal {
 
     /*
     private void logActionStart(StudentBrAction a) {
-        System.out.println("[BR-ACTION] " + a);
+        StudentAiDebug.log(StudentAiDebug.BR_ACTION,"[BR-ACTION] " + a);
     }
     */
 
@@ -947,10 +977,21 @@ public class HoshinoBrCombatGoal extends Goal {
                 .orElse(null);
     }
 
-    private void setBrGuardStateForAction(StudentBrAction action) {
+    private void setBrGuardStateForAction(
+            StudentBrAction action
+    ) {
+
         if (mob instanceof HoshinoEntity hoshino) {
-            boolean on = action == StudentBrAction.GUARD_TACKLE
-                    || action == StudentBrAction.GUARD_SHOT;
+
+            boolean on = switch (action) {
+
+                case GUARD_TACKLE,
+                     GUARD_BASH,
+                     GUARD_SHOT -> true;
+
+                default -> false;
+            };
+
             hoshino.setBrGuarding(on);
         }
     }

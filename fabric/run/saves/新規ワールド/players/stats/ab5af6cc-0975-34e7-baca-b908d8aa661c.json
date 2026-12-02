@@ -1,0 +1,20 @@
+{
+  "stats": {
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 1825,
+      "minecraft:walk_one_cm": 25670,
+      "minecraft:total_world_time": 1841,
+      "minecraft:leave_game": 1,
+      "minecraft:fly_one_cm": 1025,
+      "minecraft:play_time": 1825,
+      "minecraft:time_since_death": 1825
+    },
+    "minecraft:used": {
+      "minecraft:warden_spawn_egg": 1
+    },
+    "minecraft:picked_up": {
+      "minecraft:slime_ball": 3
+    }
+  },
+  "DataVersion": 4790
+}
