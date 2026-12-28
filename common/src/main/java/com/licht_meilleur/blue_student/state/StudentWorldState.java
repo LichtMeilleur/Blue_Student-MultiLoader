@@ -239,44 +239,44 @@ public final class StudentWorldState extends SavedData {
             UUID ownerUuid,
             StudentId studentId
     ) {
-        return getData(ownerUuid, studentId) != null;
+
+        StudentData data =
+                getData(
+                        ownerUuid,
+                        studentId
+                );
+
+        if (data == null) {
+
+            return false;
+        }
+
+        return StudentPresenceState.fromKey(
+                data.presence
+        ) != StudentPresenceState.UNSUMMONED;
     }
 
     public StudentData getData(
             UUID ownerUuid,
             StudentId studentId
     ) {
+
         if (ownerUuid == null || studentId == null) {
             return null;
         }
 
-        String key = coreKey(ownerUuid, studentId);
-
         StudentData data =
-                studentByCoreKey.get(key);
+                studentByCoreKey.get(
+                        coreKey(ownerUuid, studentId)
+                );
 
-        if (data != null) {
-            return data;
-        }
-
-        /*
-         * Entityが存在しないRESPAWNING状態でも旧データを引き継げるよう、
-         * 最初のowner付き参照時にlegacyキーを正式なコアキーへ移します。
-         */
-        Map.Entry<String, StudentData> legacyEntry =
-                findLegacyEntry(studentId);
-
-        if (legacyEntry == null) {
+        if (data == null) {
             return null;
         }
 
-        data = legacyEntry.getValue();
-        studentByCoreKey.remove(legacyEntry.getKey());
-        data.owner = ownerUuid;
-        data.studentId = studentId.asString();
-        data.generation = Math.max(1L, data.generation);
-        studentByCoreKey.put(key, data);
-        setDirty();
+        if (!ownerUuid.equals(data.owner)) {
+            return null;
+        }
 
         return data;
     }
@@ -355,6 +355,33 @@ public final class StudentWorldState extends SavedData {
             return;
         }
 
+        for (StudentData existing : studentByCoreKey.values()) {
+
+            if (!studentId.asString().equals(existing.studentId)) {
+                continue;
+            }
+
+            if (StudentPresenceState.fromKey(existing.presence)
+                    == StudentPresenceState.UNSUMMONED) {
+
+                continue;
+            }
+
+            if (!ownerUuid.equals(existing.owner)) {
+
+                System.out.println(
+                        "[STUDENT-LIFE] BLOCK_DUPLICATE_REGISTRATION"
+                                + " Student=" + studentId.asString()
+                                + " ExistingOwner=" + existing.owner
+                                + " RequestedOwner=" + ownerUuid
+                                + " ExistingUUID=" + existing.uuid
+                                + " RequestedUUID=" + entityUuid
+                );
+
+                return;
+            }
+        }
+
         StudentData data =
                 getOrCreate(ownerUuid, studentId);
 
@@ -378,17 +405,40 @@ public final class StudentWorldState extends SavedData {
             ServerLevel level,
             BlockPos position
     ) {
+
         StudentData data =
-                getData(ownerUuid, studentId);
+                getData(
+                        ownerUuid,
+                        studentId
+                );
 
         if (data == null || level == null) {
+
             return;
         }
 
-        data.dimension = dimensionId(level);
+        data.dimension =
+                dimensionId(level);
+
         data.pos = position;
-        data.lastSeenGameTime = level.getGameTime();
-        data.presence = StudentPresenceState.ACTIVE.asString();
+
+        data.lastSeenGameTime =
+                level.getGameTime();
+
+        /*
+         * 位置更新によって復活・睡眠状態を
+         * 上書きしない。
+         */
+        StudentPresenceState presence =
+                StudentPresenceState.fromKey(
+                        data.presence
+                );
+
+        if (presence == StudentPresenceState.MISSING) {
+
+            data.presence =
+                    StudentPresenceState.ACTIVE.asString();
+        }
 
         setDirty();
     }
@@ -409,7 +459,11 @@ public final class StudentWorldState extends SavedData {
         }
 
         StudentData data =
-                getOrCreate(ownerUuid, studentId);
+                getData(ownerUuid, studentId);
+
+        if (data == null) {
+            return;
+        }
 
         data.coreNbt = snapshot.copy();
         data.health = Math.max(0.0F, health);
@@ -674,10 +728,30 @@ public final class StudentWorldState extends SavedData {
     /* 新しい処理では必ずowner UUID付きのAPIを使用してください。             */
     /* --------------------------------------------------------------------- */
 
-    @Deprecated
     public boolean hasStudent(StudentId studentId) {
-        return findFirst(studentId) != null;
+
+        if (studentId == null) {
+            return false;
+        }
+
+        String id = studentId.asString();
+
+        for (StudentData data : studentByCoreKey.values()) {
+
+            if (!id.equals(data.studentId)) {
+                continue;
+            }
+
+            if (StudentPresenceState.fromKey(data.presence)
+                    != StudentPresenceState.UNSUMMONED) {
+
+                return true;
+            }
+        }
+
+        return false;
     }
+
 
     @Deprecated
     public StudentData getData(StudentId studentId) {
@@ -1219,5 +1293,45 @@ public final class StudentWorldState extends SavedData {
         }
 
         return mask;
+    }
+
+
+    /**
+     * 開発・管理者用。
+     *
+     * 指定した生徒の全所有者のコアを削除する。
+     */
+    public int resetStudentCores(
+            StudentId studentId
+    ) {
+
+        if (studentId == null) {
+
+            return 0;
+        }
+
+        int before =
+                studentByCoreKey.size();
+
+        String id =
+                studentId.asString();
+
+        studentByCoreKey.entrySet().removeIf(
+
+                entry -> id.equals(
+                        entry.getValue().studentId
+                )
+        );
+
+        int removed =
+
+                before - studentByCoreKey.size();
+
+        if (removed > 0) {
+
+            setDirty();
+        }
+
+        return removed;
     }
 }

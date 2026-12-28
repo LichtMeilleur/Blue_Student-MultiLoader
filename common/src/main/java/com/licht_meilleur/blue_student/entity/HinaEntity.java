@@ -1,15 +1,14 @@
 package com.licht_meilleur.blue_student.entity;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
-import com.licht_meilleur.blue_student.ai.*;
-import com.licht_meilleur.blue_student.ai.debug.StudentAiDebug;
-import com.licht_meilleur.blue_student.ai.only.HinaAirCombatGoal;
-import com.licht_meilleur.blue_student.ai.only.HinaFlyGoal;
+import com.licht_meilleur.blue_student.ai.goal.*;
+import com.licht_meilleur.blue_student.ai.goal.legacy.*;
+import com.licht_meilleur.blue_student.ai_archive.debug.StudentAiDebug;
+import com.licht_meilleur.blue_student.ai.ability.only.HinaAirCombatGoal;
+import com.licht_meilleur.blue_student.ai.ability.only.HinaFlyGoal;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
-import com.licht_meilleur.blue_student.student.StudentAiMode;
 import com.licht_meilleur.blue_student.student.StudentId;
 import com.geckolib.animation.RawAnimation;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;

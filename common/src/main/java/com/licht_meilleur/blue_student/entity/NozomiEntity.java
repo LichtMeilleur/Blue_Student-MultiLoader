@@ -1,9 +1,10 @@
 package com.licht_meilleur.blue_student.entity;
 
 import com.geckolib.animation.RawAnimation;
-import com.licht_meilleur.blue_student.ai.*;
-import com.licht_meilleur.blue_student.ai.only.NozomiHikariMergeGoGoTrainGoal;
-import com.licht_meilleur.blue_student.ai.only.NozomiTrainGoal;
+import com.licht_meilleur.blue_student.ai.ability.only.NozomiHikariMergeGoGoTrainGoal;
+import com.licht_meilleur.blue_student.ai.ability.only.NozomiTrainGoal;
+import com.licht_meilleur.blue_student.ai.goal.*;
+import com.licht_meilleur.blue_student.ai.goal.legacy.*;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
 import com.licht_meilleur.blue_student.student.StudentId;
 import net.minecraft.core.BlockPos;
@@ -14,10 +15,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;

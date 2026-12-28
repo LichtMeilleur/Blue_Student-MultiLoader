@@ -1,19 +1,18 @@
 package com.licht_meilleur.blue_student.entity;
 
-import com.licht_meilleur.blue_student.ai.*;
-import com.licht_meilleur.blue_student.ai.br_ai.HoshinoBrCombatGoal;
-import com.licht_meilleur.blue_student.ai.br_ai.HoshinoBrMoveGoal;
-import com.licht_meilleur.blue_student.ai.brain.StudentMovementMode;
-import com.licht_meilleur.blue_student.ai.hate.EnemyHateManager;
-import com.licht_meilleur.blue_student.ai.only.HoshinoGuardGoal;
-import com.licht_meilleur.blue_student.ai.tactical.StudentFacingController;
+import com.licht_meilleur.blue_student.ai.ability.br_ai.HoshinoBrCombatGoal;
+import com.licht_meilleur.blue_student.ai.ability.br_ai.HoshinoBrMoveGoal;
+import com.licht_meilleur.blue_student.ai.goal.*;
+import com.licht_meilleur.blue_student.ai.goal.legacy.*;
+import com.licht_meilleur.blue_student.ai.movement.StudentMovementMode;
+import com.licht_meilleur.blue_student.ai_archive.combat.hate.EnemyHateManager;
+import com.licht_meilleur.blue_student.ai.ability.only.HoshinoGuardGoal;
+import com.licht_meilleur.blue_student.ai_archive.movement.tactical.StudentFacingController;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
-import com.licht_meilleur.blue_student.student.StudentAiMode;
 import com.licht_meilleur.blue_student.student.StudentBrAction;
 import com.licht_meilleur.blue_student.student.StudentForm;
 import com.licht_meilleur.blue_student.student.StudentId;
 import com.geckolib.animation.RawAnimation;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;

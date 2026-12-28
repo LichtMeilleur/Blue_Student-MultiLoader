@@ -1,9 +1,10 @@
 package com.licht_meilleur.blue_student.fabric;
 
-import com.licht_meilleur.blue_student.ai.hate.EnemyHateManager;
+import com.licht_meilleur.blue_student.ai_archive.combat.hate.EnemyHateManager;
 import com.licht_meilleur.blue_student.block.entity.CraftChamberBlockEntity;
 import com.licht_meilleur.blue_student.block.entity.OnlyBedBlockEntity;
 import com.licht_meilleur.blue_student.block.entity.TabletBlockEntity;
+import com.licht_meilleur.blue_student.command.BlueStudentDebugCommands;
 import com.licht_meilleur.blue_student.entity.AbstractStudentEntity;
 import com.licht_meilleur.blue_student.entity.HinaEntity;
 import com.licht_meilleur.blue_student.fabric.bed.BedLinkEvents;
@@ -17,6 +18,7 @@ import com.licht_meilleur.blue_student.registry.ModItemGroups;
 import com.licht_meilleur.blue_student.registry.ModItems;
 import com.licht_meilleur.blue_student.registry.ModStudents;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -105,6 +107,16 @@ public final class FabricBlueStudentMod
                                 ModBlocks.CRAFT_CHAMBER
                         ).build()
                 );
+
+
+        CommandRegistrationCallback.EVENT.register(
+                (dispatcher, registryAccess, environment) -> {
+
+                    BlueStudentDebugCommands.register(
+                            dispatcher
+                    );
+                }
+        );
 
         /*
          * ヘイト蓄積。

@@ -1,707 +1,255 @@
 package com.licht_meilleur.blue_student.ai.movement.route;
 
-import com.licht_meilleur.blue_student.ai.movement.brain.StudentMovementMemory;
-import com.licht_meilleur.blue_student.ai.movement.terrain.StudentTerrainDecision;
-import com.licht_meilleur.blue_student.ai.movement.terrain.StudentTerrainUtil;
+import com.licht_meilleur.blue_student.ai.movement.layer.StudentMovementLayer;
+import com.licht_meilleur.blue_student.ai.vision.spatial.StudentBlockFlags;
+import com.licht_meilleur.blue_student.ai_archive.movement.terrain.StudentTerrainUtil;
+import com.licht_meilleur.blue_student.entity.ShirokoEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.Node;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.Predicate;
-
 public final class StudentClimbRouteFinder {
-
-    /*
-     * 周囲360度のはしご探索範囲。
-     */
-    private static final int SEARCH_RADIUS = 8;
-
-    private static final int SEARCH_DOWN = 2;
-
-    private static final int SEARCH_UP = 3;
 
     private static final int MAX_CLIMB_HEIGHT = 8;
 
-    /*
-     * 経路探索負荷の上限。
-     */
-    private static final int MAX_PATH_CHECKS = 8;
+    private static final double MAX_ENTRY_DISTANCE = 1.6D;
 
-    private static final double BASE_REACH_DISTANCE = 0.8D;
+    private StudentClimbRouteFinder() {
+    }
 
-    private record ClimbCandidate(
-
-            Vec3 base,
-
+    public record Route(
+            Vec3 entry,
             Vec3 exit,
-
-            int height,
-
             double score
-
     ) {
     }
 
-    /*
-     * はしごを利用した移動経路を探す。
-     */
     @Nullable
-    public StudentRouteStep findRoute(
-
-            PathfinderMob mob,
-
-            Vec3 destination,
-
-            Predicate<Vec3> positionAllowed,
-
-            @Nullable StudentMovementMemory memory
-
+    public static Route find(
+            ShirokoEntity student,
+            Vec3 destination
     ) {
 
-        Level level = mob.level();
+        var analysis =
+                student.getLatestTerrainAnalysis();
 
-        BlockPos origin =
-                StudentTerrainUtil.feetPos(
-                        mob.position()
-                );
+        if (analysis == null
+                || !student.onGround()) {
 
-        long now =
-                level.getGameTime();
+            return null;
+        }
 
-        List<ClimbCandidate> candidates =
-                new ArrayList<>();
+        Vec3 origin = student.position();
+
+        int startY = (int) Math.floor(
+                origin.y + 0.05D
+        );
+
+        boolean ascending =
+                destination.y > origin.y + 0.5D;
+
+        boolean descending =
+                destination.y < origin.y - 0.5D;
+
+        if (!ascending && !descending) {
+
+            return null;
+        }
+
+        int verticalDirection =
+                ascending ? 1 : -1;
+
+        double currentScore =
+                distanceScore(origin, destination);
+
+        Route best = null;
+
+        BlockPos center =
+                BlockPos.containing(origin);
 
         /*
-         * 前後左右すべてを探索する。
+         * 身体周辺の認識済み梯子を探す。
          */
-        for (int dx = -SEARCH_RADIUS;
-             dx <= SEARCH_RADIUS;
-             dx++) {
+        for (int dx = -1; dx <= 1; dx++) {
 
-            for (int dz = -SEARCH_RADIUS;
-                 dz <= SEARCH_RADIUS;
-                 dz++) {
+            for (int dz = -1; dz <= 1; dz++) {
 
-                if (dx * dx + dz * dz
-                        > SEARCH_RADIUS * SEARCH_RADIUS) {
+                int x = center.getX() + dx;
+
+                int z = center.getZ() + dz;
+
+                Vec3 entry = new Vec3(
+                        x + 0.5D,
+                        startY,
+                        z + 0.5D
+                );
+
+                if (entry.subtract(origin)
+                        .horizontalDistance()
+                        > MAX_ENTRY_DISTANCE) {
 
                     continue;
                 }
 
-                for (int dy = -SEARCH_DOWN;
-                     dy <= SEARCH_UP;
-                     dy++) {
-
-                    BlockPos base =
-                            origin.offset(dx, dy, dz);
-
-                    if (!level.hasChunkAt(base)) {
-
-                        continue;
-                    }
-
-                    if (!StudentTerrainUtil.isClimbable(
-                            level,
-                            base
-                    )) {
-
-                        continue;
-                    }
-
-                    /*
-                     * はしごの途中ではなく、
-                     * 一番下のブロックを探索する。
-                     */
-                    if (StudentTerrainUtil.isClimbable(
-                            level,
-                            base.below()
-                    )) {
-
-                        continue;
-                    }
-
-                    /*
-                     * 根元に安全に立てるか。
-                     */
-                    if (!StudentTerrainUtil.isStandable(
-                            level,
-                            base
-                    )) {
-
-                        continue;
-                    }
-
-                    collectCandidates(
-
-                            mob,
-
-                            destination,
-
-                            base,
-
-                            positionAllowed,
-
-                            memory,
-
-                            now,
-
-                            candidates
-                    );
-                }
-            }
-        }
-
-        /*
-         * 評価点の高い登攀経路から確認する。
-         */
-        candidates.sort(
-
-                Comparator.comparingDouble(
-
-                        ClimbCandidate::score
-
-                ).reversed()
-        );
-
-        int checkedPaths = 0;
-
-        for (ClimbCandidate candidate : candidates) {
-
-            Vec3 base = candidate.base();
-
-            /*
-             * 既にはしごの根元に到着している場合。
-             */
-            if (canStartClimbing(
-                    mob,
-                    base
-            )) {
-
-                StudentTerrainDecision decision =
-                        StudentTerrainDecision.climb(
-
-                                base,
-
-                                candidate.exit(),
-
-                                "climb_route_h"
-                                        + candidate.height()
-                        );
-
-                return StudentRouteStep.terrain(
-                        decision
-                );
-            }
-
-            /*
-             * はしごの根元までの通常経路を確認。
-             */
-            if (checkedPaths >= MAX_PATH_CHECKS) {
-
-                break;
-            }
-
-            checkedPaths++;
-
-            Path path =
-                    mob.getNavigation().createPath(
-
-                            BlockPos.containing(base),
-
-                            0
-                    );
-
-            if (path == null
-
-                    || !path.canReach()
-
-                    || path.getNodeCount() <= 1) {
-
-                continue;
-            }
-
-            if (!isSafeApproachPath(
-
-                    mob,
-
-                    path,
-
-                    positionAllowed
-
-            )) {
-
-                continue;
-            }
-
-            /*
-             * 登攀をすぐ開始せず、
-             * まずは根元まで移動する。
-             */
-            return StudentRouteStep.navigate(
-
-                    base,
-
-                    path,
-
-                    "climb_approach"
-            );
-        }
-
-        return null;
-    }
-
-    /*
-     * はしご上部の出口を探索する。
-     */
-    private void collectCandidates(
-
-            PathfinderMob mob,
-
-            Vec3 destination,
-
-            BlockPos base,
-
-            Predicate<Vec3> positionAllowed,
-
-            @Nullable StudentMovementMemory memory,
-
-            long now,
-
-            List<ClimbCandidate> candidates
-
-    ) {
-
-        Level level = mob.level();
-
-        Vec3 basePosition =
-                StudentTerrainUtil.centerOf(base);
-
-        if (!positionAllowed.test(basePosition)) {
-
-            return;
-        }
-
-        if (memory != null
-
-                && memory.isFailedPosition(
-                basePosition,
-                now
-        )) {
-
-            return;
-        }
-
-        int height = 0;
-
-        /*
-         * 連続したはしごの高さを計測する。
-         */
-        while (height < MAX_CLIMB_HEIGHT) {
-
-            BlockPos current =
-                    base.above(height);
-
-            if (!level.hasChunkAt(current)
-
-                    || !StudentTerrainUtil.isClimbable(
-                    level,
-                    current
-            )) {
-
-                break;
-            }
-
-            Vec3 climbPosition =
-                    StudentTerrainUtil.centerOf(
-                            current
-                    );
-
-            if (!positionAllowed.test(
-                    climbPosition
-            )) {
-
-                return;
-            }
-
-            height++;
-        }
-
-        if (height <= 0) {
-
-            return;
-        }
-
-        /*
-         * 探索上限より高いはしごは
-         * 今回の対象外。
-         */
-        if (StudentTerrainUtil.isClimbable(
-
-                level,
-
-                base.above(height)
-
-        )) {
-
-            return;
-        }
-
-        /*
-         * 最上段のはしごの1ブロック上。
-         *
-         * ここから隣接する足場を探す。
-         */
-        BlockPos top =
-                base.above(height);
-
-        if (!StudentTerrainUtil.hasHeadRoom(
-                level,
-                top
-        )) {
-
-            return;
-        }
-
-        if (!positionAllowed.test(
-                StudentTerrainUtil.centerOf(top)
-        )) {
-
-            return;
-        }
-
-        /*
-         * 上端から全方向の出口を確認。
-         */
-        for (Direction direction :
-                Direction.Plane.HORIZONTAL) {
-
-            BlockPos exit =
-                    top.relative(direction);
-
-            if (!level.hasChunkAt(exit)) {
-
-                continue;
-            }
-
-            if (!StudentTerrainUtil.isStandable(
-
-                    level,
-
-                    exit
-
-            )) {
-
-                continue;
-            }
-
-            Vec3 exitPosition =
-                    StudentTerrainUtil.centerOf(
-                            exit
-                    );
-
-            if (!positionAllowed.test(
-                    exitPosition
-            )) {
-
-                continue;
-            }
-
-            /*
-             * 実際の身体サイズで出口の空間を確認。
-             */
-            if (!level.noCollision(
-
-                    mob,
-
-                    mob.getBoundingBox().move(
-
-                            exitPosition.subtract(
-                                    mob.position()
-                            )
-                    )
-
-            )) {
-
-                continue;
-            }
-
-            if (memory != null) {
-
-                if (memory.isFailedPosition(
-                        exitPosition,
-                        now
+                /*
+                 * 梯子まで身体が通れるか確認する。
+                 */
+                if (!StudentTerrainUtil.hasClearBodyPath(
+                        student,
+                        origin,
+                        entry
                 )) {
 
                     continue;
                 }
 
-                StudentMovementMemory.TerrainMemory history =
-                        memory.getTerrainMemory(
+                /*
+                 * 上下に連続する梯子を確認する。
+                 */
+                for (int step = 1;
 
-                                basePosition,
+                     step <= MAX_CLIMB_HEIGHT;
 
-                                exitPosition,
+                     step++) {
 
-                                StudentRouteAction.CLIMB,
+                    int ladderY = ascending
 
-                                now
+                            ? startY + step - 1
+
+                            : startY - step;
+
+                    BlockPos ladder =
+                            new BlockPos(x, ladderY, z);
+
+                    if (!isKnownClimbable(
+                            student,
+                            ladder
+                    )) {
+
+                        break;
+                    }
+
+                    int exitY =
+                            startY
+                                    + verticalDirection * step;
+
+                    StudentMovementLayer layer =
+                            analysis.layerAt(exitY - 1);
+
+                    if (layer == null) {
+
+                        continue;
+                    }
+
+                    /*
+                     * 梯子の隣接方向に足場が存在するか。
+                     */
+                    for (Direction direction :
+                            Direction.Plane.HORIZONTAL) {
+
+                        BlockPos floor = new BlockPos(
+
+                                x + direction.getStepX(),
+
+                                exitY - 1,
+
+                                z + direction.getStepZ()
                         );
 
-                if (history != null
+                        if (!layer.isWalkable(
 
-                        && !history.success()) {
+                                floor.getX(),
 
-                    continue;
+                                floor.getZ()
+
+                        )) {
+
+                            continue;
+                        }
+
+                        Vec3 exit = new Vec3(
+
+                                floor.getX() + 0.5D,
+
+                                exitY,
+
+                                floor.getZ() + 0.5D
+                        );
+
+                        double score =
+                                distanceScore(
+                                        exit,
+                                        destination
+                                );
+
+                        if (score >= currentScore - 0.2D) {
+
+                            continue;
+                        }
+
+                        if (!StudentTerrainUtil
+                                .isStableStandingPosition(
+                                        student,
+                                        exit
+                                )) {
+
+                            continue;
+                        }
+
+                        if (best == null
+                                || score < best.score()) {
+
+                            best = new Route(
+                                    entry,
+                                    exit,
+                                    score
+                            );
+                        }
+                    }
                 }
             }
-
-            /*
-             * はしごの根元ではなく、
-             * 登攀後の出口を基準に評価する。
-             */
-            double currentDistance =
-                    mob.position().distanceTo(
-                            destination
-                    );
-
-            double exitDistance =
-                    exitPosition.distanceTo(
-                            destination
-                    );
-
-            double progress =
-                    currentDistance - exitDistance;
-
-            /*
-             * 登った後に目的地へ近づけるか。
-             */
-            if (progress < 0.25D) {
-
-                continue;
-            }
-
-            double approachDistance =
-                    mob.position().distanceTo(
-                            basePosition
-                    );
-
-            double score =
-
-                    progress * 5.0D
-
-                            - approachDistance * 0.6D
-
-                            - height * 0.15D;
-
-            /*
-             * 高い場所が目的地なら、
-             * 高度差の解消も評価する。
-             */
-            double oldHeightDifference =
-                    Math.abs(
-
-                            destination.y
-                                    - mob.getY()
-                    );
-
-            double newHeightDifference =
-                    Math.abs(
-
-                            destination.y
-                                    - exitPosition.y
-                    );
-
-            score +=
-
-                    (oldHeightDifference
-                            - newHeightDifference)
-
-                            * 3.0D;
-
-            candidates.add(
-
-                    new ClimbCandidate(
-
-                            basePosition,
-
-                            exitPosition,
-
-                            height,
-
-                            score
-                    )
-            );
         }
+
+        return best;
     }
 
-    /*
-     * 現在地から直接登攀を開始できるか。
-     *
-     * 壁の向こうにあるはしごを誤って
-     * 登ろうとすることを防止する。
-     */
-    public static boolean canStartClimbing(
-
-            PathfinderMob mob,
-
-            @Nullable Vec3 base
-
+    private static boolean isKnownClimbable(
+            ShirokoEntity student,
+            BlockPos pos
     ) {
 
-        if (base == null
+        short flags =
+                student.getSpatialMemory().getFlags(pos);
 
-                || !mob.onGround()) {
+        return StudentBlockFlags.isKnown(flags)
 
-            return false;
-        }
+                && StudentBlockFlags.has(
+                flags,
+                StudentBlockFlags.CLIMBABLE
+        )
 
-        Vec3 difference =
-                base.subtract(mob.position());
+                && !StudentBlockFlags.isDangerous(flags)
 
-        if (Math.abs(difference.y) > 0.4D
-
-                || difference.horizontalDistance()
-                > BASE_REACH_DISTANCE) {
-
-            return false;
-        }
-
-        Level level = mob.level();
-
-        BlockPos baseBlock =
-                BlockPos.containing(base);
-
-        if (!level.hasChunkAt(baseBlock)
-
-                || !StudentTerrainUtil.isClimbable(
-                level,
-                baseBlock
-        )) {
-
-            return false;
-        }
-
-        /*
-         * 現在地から根元まで、
-         * 身体が通過できるかを確認する。
-         */
-        int samples = Math.max(
-
-                1,
-
-                (int) Math.ceil(
-                        difference.length() / 0.15D
-                )
+                && !StudentBlockFlags.has(
+                flags,
+                StudentBlockFlags.FLUID
         );
-
-        for (int i = 1; i <= samples; i++) {
-
-            double ratio =
-                    (double) i / samples;
-
-            Vec3 offset =
-                    difference.scale(ratio);
-
-            Vec3 sample =
-                    mob.position().add(offset);
-
-            if (!level.hasChunkAt(
-                    BlockPos.containing(sample)
-            )) {
-
-                return false;
-            }
-
-            if (!level.noCollision(
-
-                    mob,
-
-                    mob.getBoundingBox().move(offset)
-
-            )) {
-
-                return false;
-            }
-
-            if (!StudentTerrainUtil.hasSolidFloor(
-
-                    level,
-
-                    StudentTerrainUtil.feetPos(sample)
-
-            )) {
-
-                return false;
-            }
-        }
-
-        return true;
     }
 
-    /*
-     * はしごへの接近経路が安全か確認する。
-     */
-    private boolean isSafeApproachPath(
-
-            PathfinderMob mob,
-
-            Path path,
-
-            Predicate<Vec3> positionAllowed
-
+    private static double distanceScore(
+            Vec3 position,
+            Vec3 target
     ) {
 
-        for (int i = 0;
-             i < path.getNodeCount();
-             i++) {
+        return Math.hypot(
 
-            Node node = path.getNode(i);
+                position.x - target.x,
 
-            Vec3 position = new Vec3(
+                position.z - target.z
 
-                    node.x + 0.5D,
-
-                    node.y,
-
-                    node.z + 0.5D
-            );
-
-            BlockPos feet =
-                    BlockPos.containing(position);
-
-            if (!mob.level().hasChunkAt(feet)
-
-                    || !positionAllowed.test(position)) {
-
-                return false;
-            }
-
-            if (i > 0) {
-
-                Node previous =
-                        path.getNode(i - 1);
-
-                /*
-                 * 通常移動で2段以上落下する
-                 * 接近経路は採用しない。
-                 */
-                if (previous.y - node.y > 1) {
-
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        ) + Math.abs(position.y - target.y) * 1.5D;
     }
 }

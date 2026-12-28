@@ -1,6 +1,5 @@
 package com.licht_meilleur.blue_student.fabric;
 
-import com.licht_meilleur.blue_student.ai.hate.EnemyHateManager;
 import com.licht_meilleur.blue_student.client.block.CraftChamberRenderer;
 import com.licht_meilleur.blue_student.client.block.OnlyBedRenderer;
 import com.licht_meilleur.blue_student.client.block.TabletBlockRenderer;
@@ -29,9 +28,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;

@@ -1,11 +1,11 @@
 package com.licht_meilleur.blue_student.entity;
 
 import com.geckolib.animation.RawAnimation;
-import com.licht_meilleur.blue_student.ai.*;
-import com.licht_meilleur.blue_student.ai.only.MiyuGhostingGoal;
+import com.licht_meilleur.blue_student.ai.ability.only.MiyuGhostingGoal;
+import com.licht_meilleur.blue_student.ai.goal.*;
+import com.licht_meilleur.blue_student.ai.goal.legacy.*;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
 import com.licht_meilleur.blue_student.student.StudentId;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

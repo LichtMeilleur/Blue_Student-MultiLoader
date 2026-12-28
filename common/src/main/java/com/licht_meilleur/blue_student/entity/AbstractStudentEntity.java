@@ -8,25 +8,23 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.licht_meilleur.blue_student.BlueStudentMod;
-import com.licht_meilleur.blue_student.ai.brain.StudentBrain;
-import com.licht_meilleur.blue_student.ai.brain.StudentMovementMode;
-import com.licht_meilleur.blue_student.ai.brain.StudentTargetLock;
+import com.licht_meilleur.blue_student.ai_archive.core.StudentBrain;
+import com.licht_meilleur.blue_student.ai.movement.StudentMovementMode;
+import com.licht_meilleur.blue_student.ai_archive.combat.tactical.StudentTargetLock;
 import com.licht_meilleur.blue_student.ai.movement.StudentStamina;
-import com.licht_meilleur.blue_student.ai.movement.brain.StudentMovementBrain;
+import com.licht_meilleur.blue_student.ai_archive.movement.StudentMovementBrain;
+import com.licht_meilleur.blue_student.ai.movement.action.StudentSpawnExitAction;
 import com.licht_meilleur.blue_student.bed.BedLinkManager;
 import com.licht_meilleur.blue_student.block.OnlyBedBlock;
 import com.licht_meilleur.blue_student.block.entity.OnlyBedBlockEntity;
 import com.licht_meilleur.blue_student.command.TransceiverCommandManager;
-import com.licht_meilleur.blue_student.inventory.MenuOpeningBridge;
 import com.licht_meilleur.blue_student.inventory.StudentInventory;
-import com.licht_meilleur.blue_student.inventory.StudentMenuData;
 import com.licht_meilleur.blue_student.inventory.StudentMenuOpener;
 import com.licht_meilleur.blue_student.state.StudentWorldState;
 import com.licht_meilleur.blue_student.student.*;
 import com.licht_meilleur.blue_student.util.DimensionTransferHelper;
 import com.licht_meilleur.blue_student.weapon.WeaponSpec;
 import com.licht_meilleur.blue_student.weapon.WeaponSpecs;
-import net.minecraft.world.SimpleMenuProvider;
 
 
 import net.minecraft.core.BlockPos;
@@ -279,6 +277,14 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
      */
     @Nullable
     private StudentBrain studentBrain;
+
+
+
+    /*
+     * タブレットからの召喚・呼び戻し演出。
+     */
+    private final StudentSpawnExitAction spawnExitAction =
+            new StudentSpawnExitAction(this);
 
     public StudentBrain getStudentBrain() {
 
@@ -696,6 +702,13 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     public void tick() {
         super.tick();
 
+        /*
+         * 死亡・discard後は処理を継続しない。
+         */
+        if (isRemoved() || !isAlive()) {
+            return;
+        }
+
         if (level().isClientSide()) {
             tickClientOnly();
             return;
@@ -753,6 +766,15 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         }
 
         tickLifeStateServer();
+
+        /*
+         * 復活処理や次元移動によって
+         * Entityが破棄された場合も終了する。
+         */
+        if (isRemoved() || !isAlive()) {
+            return;
+        }
+
         tickFormFromEquipment();
 
         if (tickCount % 20 == 0) {
@@ -794,12 +816,30 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         */
         if (tickCount % 20 == 0
                 && level() instanceof ServerLevel sw
-                && ownerUuid != null) {
+                && ownerUuid != null
+                && !isRemoved()
+                && isAlive()
+                && !packedForDimTransfer) {
 
-            DimensionTransferHelper.updateCoreSnapshot(
-                    this,
-                    sw
-            );
+            StudentWorldState state =
+                    StudentWorldState.get(sw);
+
+            /*
+             * 正規のEntityだけが
+             * 永続データを更新できる。
+             */
+            if (state.isCurrentEntity(
+                    ownerUuid,
+                    getStudentId(),
+                    getUUID(),
+                    coreGeneration
+            )) {
+
+                DimensionTransferHelper.updateCoreSnapshot(
+                        this,
+                        sw
+                );
+            }
         }
 
         if (tickCount % 40 == 0 && level() instanceof ServerLevel sw) {
@@ -1051,6 +1091,29 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         lifeTimer = 0;
         respawnBedFoot = null;
         respawnSafePos = null;
+
+        if (ownerUuid != null) {
+
+            StudentWorldState state =
+                    StudentWorldState.get(sw);
+
+            if (state.isCurrentEntity(
+                    ownerUuid,
+                    getStudentId(),
+                    getUUID(),
+                    coreGeneration
+            )) {
+
+                state.setStudent(
+                        getStudentId(),
+                        getUUID(),
+                        ownerUuid,
+                        sw,
+                        blockPosition()
+                );
+            }
+        }
+
     }
 
     private void tickLifeStateServer() {
@@ -1629,61 +1692,160 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
     @Override
     public void aiStep() {
+
+        /*
+         * 生命状態による行動制限を最優先。
+         */
         if (!level().isClientSide() && isLifeLocked()) {
+
+            stopSpawnExitAction();
+
             if (level() instanceof ServerLevel sw) {
+
                 getNavigation().stop();
+
                 setDeltaMovement(Vec3.ZERO);
 
                 if ((lifeState == StudentLifeState.WARPING_TO_BED
+
                         || lifeState == StudentLifeState.SLEEPING
+
                         || lifeState == StudentLifeState.RECOVERING)
+
                         && respawnBedFoot != null) {
-                    Vec3 p = getSleepPos(sw, respawnBedFoot);
-                    float yaw = getBedYaw(sw, respawnBedFoot);
+
+                    Vec3 p =
+                            getSleepPos(
+                                    sw,
+                                    respawnBedFoot
+                            );
+
+                    float yaw =
+                            getBedYaw(
+                                    sw,
+                                    respawnBedFoot
+                            );
+
                     setYRot(yaw);
+
                     yBodyRot = yaw;
+
                     yHeadRot = yaw;
-                    setPos(p.x, p.y, p.z);
+
+                    setPos(
+                            p.x,
+                            p.y,
+                            p.z
+                    );
                 }
             }
+
             super.aiStep();
+
             return;
         }
 
+        /*
+         * ========================================
+         * 召喚直後の専用移動。
+         * ========================================
+         *
+         * 転落防止・通常歩行などは介入させない。
+         */
+        if (!level().isClientSide()
+
+                && isSpawnExitActive()) {
+
+            super.aiStep();
+
+            spawnExitAction.tick();
+
+            noFallTicks =
+                    Math.max(noFallTicks, 20);
+
+            return;
+        }
+
+        /*
+         * 以下は従来の処理。
+         */
         super.aiStep();
 
         if (!level().isClientSide()) {
+
             boolean onGroundNow = onGround();
 
             if (bs_wasOnGround && !onGroundNow) {
-                noFallTicks = Math.max(noFallTicks, 20);
+
+                noFallTicks =
+                        Math.max(noFallTicks, 20);
             }
+
             bs_wasOnGround = onGroundNow;
 
-            if (noFallTicks > 0) noFallTicks--;
+            if (noFallTicks > 0) {
+
+                noFallTicks--;
+            }
+
             if (!onGroundNow && noFallTicks > 0) {
-                noFallTicks = Math.max(noFallTicks, 5);
+
+                noFallTicks =
+                        Math.max(noFallTicks, 5);
             }
         }
 
         if (!level().isClientSide() && onGround()) {
+
             preventWalkingOffCliff();
         }
 
-        if (level().isClientSide()) return;
+        if (level().isClientSide()) {
+
+            return;
+        }
 
         if (isInWater() && !isPassenger()) {
-            Vec3 look = getViewVector(1.0f);
-            Vec3 forward = new Vec3(look.x, 0, look.z);
-            if (forward.lengthSqr() > 1.0e-6) {
-                forward = forward.normalize().scale(0.03);
-                addDeltaMovement(new Vec3(forward.x, 0.0, forward.z));
+
+            Vec3 look =
+                    getViewVector(1.0F);
+
+            Vec3 forward =
+                    new Vec3(
+                            look.x,
+                            0.0D,
+                            look.z
+                    );
+
+            if (forward.lengthSqr() > 1.0e-6D) {
+
+                forward =
+                        forward.normalize().scale(0.03D);
+
+                addDeltaMovement(
+
+                        new Vec3(
+
+                                forward.x,
+
+                                0.0D,
+
+                                forward.z
+                        )
+                );
             }
         }
     }
 
     private void preventWalkingOffCliff() {
         if (!(level() instanceof ServerLevel sw)) return;
+
+        if (movementBrain != null
+
+                && movementBrain.isPreciseWalking()) {
+
+            return;
+        }
 
         Vec3 motion = getDeltaMovement();
         double hx = motion.x;
@@ -1894,7 +2056,9 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     private boolean validateCoreIdentity(
             ServerLevel level
     ) {
+
         if (ownerUuid == null || getStudentId() == null) {
+
             return true;
         }
 
@@ -1908,86 +2072,211 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
                 );
 
         /*
-         * 召喚直後など、まだsetStudentされていないEntityはここでは消しません。
+         * コアが存在しない所有者付きEntity。
+         *
+         * 初期化された旧個体などが
+         * 再び活動することを防ぐ。
          */
         if (data == null || data.uuid == null) {
-            return true;
+
+            BlueStudentMod.LOGGER.warn(
+                    "[STUDENT-LIFE] DISCARD_NO_CORE"
+                            + " student={} owner={} uuid={} generation={}",
+
+                    getStudentId().asString(),
+
+                    ownerUuid,
+
+                    getUUID(),
+
+                    coreGeneration
+            );
+
+            discardInvalidStudent();
+
+            return false;
         }
 
-        /* 旧NBTには世代番号が無いため、正規UUIDなら現在世代を引き継ぎます。 */
+        /*
+         * 旧NBTとの互換。
+         */
         if (coreGeneration <= 0L
                 && data.uuid.equals(getUUID())) {
+
             coreGeneration =
                     Math.max(1L, data.generation);
         }
 
-        if (state.isCurrentEntity(
+        StudentPresenceState presence =
+                state.getPresence(
+                        ownerUuid,
+                        getStudentId()
+                );
+
+        if (presence != StudentPresenceState.UNSUMMONED
+
+                && presence != StudentPresenceState.PACKED
+
+                && state.isCurrentEntity(
+
                 ownerUuid,
+
                 getStudentId(),
+
                 getUUID(),
+
                 coreGeneration
         )) {
+
             return true;
         }
 
         BlueStudentMod.LOGGER.warn(
-                "[BlueStudent] Discard stale student entity student={} owner={} uuid={} generation={} currentUuid={} currentGeneration={}",
+                "[STUDENT-LIFE] DISCARD_STALE"
+                        + " student={} owner={} uuid={}"
+                        + " generation={} currentUuid={}"
+                        + " currentGeneration={} presence={}",
+
                 getStudentId().asString(),
+
                 ownerUuid,
+
                 getUUID(),
+
                 coreGeneration,
+
                 data.uuid,
-                data.generation
+
+                data.generation,
+
+                presence
         );
 
-        setPackedForDimTransfer(true);
-        stopRiding();
-        ejectPassengers();
-        getNavigation().stop();
-        setDeltaMovement(Vec3.ZERO);
-        discard();
+        discardInvalidStudent();
+
         return false;
+    }
+
+    private void discardInvalidStudent() {
+
+        setPackedForDimTransfer(true);
+
+        stopRiding();
+
+        ejectPassengers();
+
+        getNavigation().stop();
+
+        setDeltaMovement(Vec3.ZERO);
+
+        discard();
     }
 
     @Override
     public void remove(RemovalReason reason) {
+
+        /*
+         * チャンクのアンロードや次元移動は
+         * 完全死亡ではない。
+         */
         if (reason == RemovalReason.CHANGED_DIMENSION
+
                 || reason == RemovalReason.UNLOADED_TO_CHUNK
+
                 || reason == RemovalReason.UNLOADED_WITH_PLAYER) {
+
             super.remove(reason);
+
             return;
         }
 
-        if (!level().isClientSide() && level() instanceof ServerLevel sw) {
-            StudentWorldState st = StudentWorldState.get(sw);
+        if (!(level() instanceof ServerLevel sw)
 
-            // 次元移動・死亡復活待ち・packed保存中のdiscardでは、親データを消さない
-            if (packedForDimTransfer
-                    || ownerUuid != null
-                    && (st.isPacked(ownerUuid, getStudentId())
-                    || st.getPresence(ownerUuid, getStudentId())
-                    == StudentPresenceState.PACKED
-                    || st.getPresence(ownerUuid, getStudentId())
-                    == StudentPresenceState.RESPAWNING)) {
-                super.remove(reason);
-                return;
-            }
+                || ownerUuid == null
+
+                || packedForDimTransfer) {
+
+            super.remove(reason);
+
+            return;
         }
+
+        StudentWorldState state =
+                StudentWorldState.get(sw);
+
+        StudentPresenceState presence =
+                state.getPresence(
+                        ownerUuid,
+                        getStudentId()
+                );
+
+        /*
+         * コア退避・ベッド復活中は
+         * コアを削除しない。
+         */
+        if (presence == StudentPresenceState.PACKED
+
+                || presence == StudentPresenceState.RESPAWNING) {
+
+            super.remove(reason);
+
+            return;
+        }
+
+        /*
+         * 削除前に正規個体か確認する。
+         */
+        boolean current =
+                state.isCurrentEntity(
+
+                        ownerUuid,
+
+                        getStudentId(),
+
+                        getUUID(),
+
+                        coreGeneration
+                );
 
         super.remove(reason);
 
-        if (level().isClientSide()) return;
+        if (!current) {
 
-        if (level() instanceof ServerLevel sw) {
-            StudentWorldState st = StudentWorldState.get(sw);
-            UUID currentUuid = ownerUuid == null
-                    ? null
-                    : st.getStudentUuid(ownerUuid, getStudentId());
+            return;
+        }
 
-            if (currentUuid != null
-                    && currentUuid.equals(getUUID())) {
-                st.clearStudent(ownerUuid, getStudentId());
-            }
+        /*
+         * 削除後にも世代を再確認する。
+         */
+        if (state.isCurrentEntity(
+
+                ownerUuid,
+
+                getStudentId(),
+
+                getUUID(),
+
+                coreGeneration
+
+        )) {
+
+            state.clearStudent(
+                    ownerUuid,
+                    getStudentId()
+            );
+
+            BlueStudentMod.LOGGER.info(
+                    "[STUDENT-LIFE] CORE_REMOVED"
+                            + " student={} owner={} uuid={} reason={}",
+
+                    getStudentId().asString(),
+
+                    ownerUuid,
+
+                    getUUID(),
+
+                    reason
+            );
         }
     }
 
@@ -2166,17 +2455,237 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     }
 
     private void startBedRespawn(ServerLevel sw) {
-        MinecraftServer server = sw.getServer();
-        ServerLevel overworld = server.overworld();
-        StudentWorldState st = StudentWorldState.get(server);
 
-        CompoundTag packed = new CompoundTag();
-        saveStudentDataToTagForTransfer(packed);
-
-        if (ownerUuid == null) {
-            discard();
+        if (isRemoved() || isLifeLocked()) {
             return;
         }
+
+        MinecraftServer server =
+                sw.getServer();
+
+        ServerLevel overworld =
+                server.overworld();
+
+        StudentWorldState st =
+                StudentWorldState.get(server);
+
+        if (ownerUuid == null) {
+
+            discard();
+
+            return;
+        }
+
+        StudentWorldState.StudentData data =
+                st.getData(
+                        ownerUuid,
+                        getStudentId()
+                );
+
+        /*
+         * 古いEntityの死亡によって
+         * 現在の正規Entityのデータを消さない。
+         */
+        if (data != null && data.uuid != null) {
+
+            if (coreGeneration <= 0L
+                    && data.uuid.equals(getUUID())) {
+
+                coreGeneration =
+                        Math.max(1L, data.generation);
+            }
+
+            if (!st.isCurrentEntity(
+                    ownerUuid,
+                    getStudentId(),
+                    getUUID(),
+                    coreGeneration
+            )) {
+
+                BlueStudentMod.LOGGER.warn(
+                        "[STUDENT-LIFE] DEATH_REJECTED_STALE"
+                                + " student={} owner={} uuid={}"
+                                + " generation={} currentUuid={}"
+                                + " currentGeneration={}",
+
+                        getStudentId().asString(),
+
+                        ownerUuid,
+
+                        getUUID(),
+
+                        coreGeneration,
+
+                        data.uuid,
+
+                        data.generation
+                );
+
+                discardInvalidStudent();
+
+                return;
+            }
+        }
+
+        /*
+         * 登録されていない個体は
+         * コアを新規作成せずに消滅させる。
+         */
+        if (data == null || data.uuid == null) {
+
+            BlueStudentMod.LOGGER.warn(
+                    "[STUDENT-LIFE] DEATH_NO_CORE"
+                            + " student={} owner={} uuid={}",
+
+                    getStudentId().asString(),
+
+                    ownerUuid,
+
+                    getUUID()
+            );
+
+            discardInvalidStudent();
+
+            return;
+        }
+
+        BlockPos bed =
+                st.getBed(
+                        ownerUuid,
+                        getStudentId()
+                );
+
+        /*
+         * 旧ベッドリンクとの互換。
+         */
+        if (bed == null) {
+
+            bed = BedLinkManager.getBedPos(
+                    ownerUuid,
+                    getStudentId()
+            );
+
+            if (bed != null) {
+
+                st.setBed(
+                        ownerUuid,
+                        getStudentId(),
+                        bed
+                );
+            }
+        }
+
+        /*
+         * 既存の近隣ベッド探索を維持する。
+         */
+        if (bed == null) {
+
+            bed = findNearestBedFoot(
+                    overworld,
+                    getStudentId(),
+                    blockPosition(),
+                    96
+            );
+
+            if (bed != null) {
+
+                st.setBed(
+                        ownerUuid,
+                        getStudentId(),
+                        bed
+                );
+            }
+        }
+
+        respawnBedFoot = null;
+
+        respawnSafePos = null;
+
+        /*
+         * 有効なベッドがない場合は
+         * 完全死亡として扱う。
+         */
+        if (bed == null
+                || !isValidLinkedBed(overworld, bed)) {
+
+            st.clearBed(
+                    ownerUuid,
+                    getStudentId()
+            );
+
+            st.clearStudent(
+                    ownerUuid,
+                    getStudentId()
+            );
+
+            BlueStudentMod.LOGGER.info(
+                    "[STUDENT-LIFE] DEAD student={} owner={} uuid={} reason=no_valid_bed",
+                    getStudentId().asString(),
+                    ownerUuid,
+                    getUUID()
+            );
+
+            getNavigation().stop();
+
+            setDeltaMovement(Vec3.ZERO);
+
+            setPackedForDimTransfer(false);
+
+            discard();
+
+            return;
+        }
+
+        /*
+         * ここからはベッド復活が確定した個体。
+         */
+        respawnBedFoot = bed;
+
+        respawnSafePos =
+                findSafeRespawnPosNearBed(
+                        overworld,
+                        bed
+                );
+
+        setHealth(1.0F);
+
+        setTarget(null);
+
+        getNavigation().stop();
+
+        setDeltaMovement(Vec3.ZERO);
+
+        setNoAi(true);
+
+        setNoGravity(true);
+
+        setGhost(true);
+
+        setInvulnerable(false);
+
+        setSprintEscaping(false);
+
+        setCombatMovementMode(
+                StudentMovementMode.IDLE
+        );
+
+        requestExit();
+
+        setLifeState(
+                StudentLifeState.EXITING
+        );
+
+        lifeTimer = 60;
+
+        /*
+         * 復活開始後の状態を保存する。
+         */
+        CompoundTag packed =
+                new CompoundTag();
+
+        saveStudentDataToTagForTransfer(
+                packed
+        );
 
         st.updateCoreSnapshot(
                 ownerUuid,
@@ -2195,59 +2704,13 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
                 100
         );
 
-        BlockPos bed = st.getBed(ownerUuid, getStudentId());
-
-
-
-        if (bed == null && ownerUuid != null) {
-            bed = BedLinkManager.getBedPos(ownerUuid, getStudentId());
-            if (bed != null) {
-                st.setBed(ownerUuid, getStudentId(), bed);
-            }
-        }
-
-        if (bed == null) {
-            bed = findNearestBedFoot(overworld, getStudentId(), blockPosition(), 96);
-            if (bed != null) {
-                st.setBed(ownerUuid, getStudentId(), bed);
-            }
-        }
-
-        respawnBedFoot = null;
-        respawnSafePos = null;
-
-        if (bed == null) {
-            st.clearStudent(ownerUuid, getStudentId());
-            discard();
-            return;
-        }
-
-        if (!isValidLinkedBed(overworld, bed)) {
-            st.clearBed(ownerUuid, getStudentId());
-            st.clearStudent(ownerUuid, getStudentId());
-            discard();
-            return;
-        }
-
-        respawnBedFoot = bed;
-        respawnSafePos = findSafeRespawnPosNearBed(overworld, bed);
-
-        setHealth(1f);
-        getNavigation().stop();
-        setDeltaMovement(Vec3.ZERO);
-
-        setNoAi(true);
-        setNoGravity(true);
-        setGhost(true);
-        setInvulnerable(false);
-
-        requestExit();
-        setLifeState(StudentLifeState.EXITING);
-        lifeTimer = 60;
-
-        if (level() != overworld) {
-            //queueTeleportToOverworldForRespawn(overworld);
-        }
+        BlueStudentMod.LOGGER.info(
+                "[STUDENT-LIFE] RESPAWNING student={} owner={} uuid={} bed={}",
+                getStudentId().asString(),
+                ownerUuid,
+                getUUID(),
+                bed
+        );
     }
 
     protected @Nullable BlockPos findNearestBedFoot(ServerLevel sw, StudentId sid, BlockPos origin, int r) {
@@ -2308,6 +2771,11 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
     }
 
     public boolean isLifeLockedForGoal() {
+        if (isSpawnExitActive()) {
+
+            return true;
+        }
+
         return isLifeLocked();
     }
 
@@ -2718,6 +3186,15 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
 
 
     private void handleFollowDimTransfer() {
+
+
+
+        if (isSpawnExitActive()) {
+
+            return;
+        }
+
+
         if (!(level() instanceof ServerLevel sw)) return;
         if (ownerUuid == null || isLifeLocked() || getAiMode() != StudentAiMode.FOLLOW) return;
 
@@ -3103,6 +3580,74 @@ public abstract class AbstractStudentEntity extends PathfinderMob implements ISt
         }
 
         this.sprintEscaping = escaping;
+    }
+
+    /*
+     * 召喚演出を開始する。
+     */
+    public boolean startSpawnExitAction(
+
+            StudentSpawnExitAction.Plan plan
+
+    ) {
+
+        if (level().isClientSide()
+
+                || isLifeLocked()
+
+                || spawnExitAction.isActive()) {
+
+            return false;
+        }
+
+        /*
+         * 以前の移動計画を停止する。
+         *
+         * Callbackで同一Entityが転送された場合も
+         * 古い移動計画を引き継がない。
+         */
+        if (movementBrain != null) {
+
+            movementBrain.stopImmediately();
+        }
+
+        getNavigation().stop();
+
+        clearCombatFireRequests();
+
+        setTarget(null);
+
+        boolean started =
+                spawnExitAction.start(plan);
+
+        if (started) {
+
+            noFallTicks =
+                    Math.max(noFallTicks, 60);
+        }
+
+        return started;
+    }
+
+    /*
+     * 召喚演出中か。
+     */
+    public boolean isSpawnExitActive() {
+
+        return spawnExitAction != null
+
+                && spawnExitAction.isActive();
+    }
+
+    /*
+     * 召喚演出の中断。
+     */
+    public void stopSpawnExitAction() {
+
+        if (spawnExitAction != null) {
+
+            spawnExitAction.stop();
+        }
     }
 
 }

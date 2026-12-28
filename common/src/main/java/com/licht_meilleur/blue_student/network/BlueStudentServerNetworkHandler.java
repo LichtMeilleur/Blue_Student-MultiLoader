@@ -1,6 +1,8 @@
 package com.licht_meilleur.blue_student.network;
 
 import com.licht_meilleur.blue_student.BlueStudentMod;
+import com.licht_meilleur.blue_student.ai.movement.action.StudentSpawnExitAction;
+import com.licht_meilleur.blue_student.ai_archive.movement.terrain.StudentTerrainUtil;
 import com.licht_meilleur.blue_student.block.entity.CraftChamberBlockEntity;
 import com.licht_meilleur.blue_student.command.TransceiverCommandManager;
 import com.licht_meilleur.blue_student.craft_chamber.CraftChamberRecipes;
@@ -8,15 +10,13 @@ import com.licht_meilleur.blue_student.entity.*;
 import com.licht_meilleur.blue_student.registry.ModItems;
 import com.licht_meilleur.blue_student.registry.ModStudents;
 import com.licht_meilleur.blue_student.state.StudentWorldState;
-import com.licht_meilleur.blue_student.student.IStudentEntity;
 import com.licht_meilleur.blue_student.student.StudentAiMode;
 import com.licht_meilleur.blue_student.student.StudentId;
+import com.licht_meilleur.blue_student.student.StudentPresenceState;
 import com.licht_meilleur.blue_student.util.DimensionTransferHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +28,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -104,6 +106,7 @@ public final class BlueStudentServerNetworkHandler {
                     payload.tabletPosition();
 
             if (state.hasStudent(studentId)) {
+
                 player.sendSystemMessage(
                         Component.literal(
                                 "Already summoned"
@@ -144,12 +147,16 @@ public final class BlueStudentServerNetworkHandler {
 
             Entity raw =
                     createStudent(
+
                             studentId,
+
                             level
                     );
 
-            if (!(raw instanceof IStudentEntity student)) {
+            if (!(raw instanceof AbstractStudentEntity student)) {
+
                 player.sendSystemMessage(
+
                         Component.literal(
                                 "Spawn failed (type mismatch)"
                         )
@@ -158,22 +165,57 @@ public final class BlueStudentServerNetworkHandler {
                 return;
             }
 
+            /*
+             * 召喚前に安全な飛び出し軌道を計算。
+             */
+            StudentSpawnExitAction.Plan spawnPlan =
+                    StudentSpawnExitAction.createPlan(
+
+                            student,
+
+                            tabletPosition,
+
+                            player
+                    );
+
+            if (spawnPlan == null) {
+
+                raw.discard();
+
+                player.sendSystemMessage(
+
+                        Component.literal(
+                                "No safe summon exit"
+                        )
+                );
+
+                return;
+            }
+
             BlockPos spawnPosition =
-                    tabletPosition.above();
+                    spawnPlan.spawnPosition();
 
             raw.setPos(
+
                     spawnPosition.getX() + 0.5D,
+
                     spawnPosition.getY(),
+
                     spawnPosition.getZ() + 0.5D
             );
 
             raw.setYRot(
-                    player.getYRot()
+                    spawnPlan.yaw()
             );
 
-            raw.setXRot(
-                    0.0F
+            raw.setXRot(0.0F);
+
+            student.setYHeadRot(
+                    spawnPlan.yaw()
             );
+
+            student.yBodyRot =
+                    spawnPlan.yaw();
 
             UUID owner =
                     player.getUUID();
@@ -220,6 +262,30 @@ public final class BlueStudentServerNetworkHandler {
                     spawnPosition
             );
 
+            /*
+             * 正規Entityの世代番号を同期する。
+             */
+            if (raw instanceof AbstractStudentEntity entity) {
+
+                entity.setCoreGeneration(
+                        state.getGeneration(
+                                owner,
+                                studentId
+                        )
+                );
+            }
+
+            /*
+             * 正規Entityとして登録された後に
+             * 飛び出し演出を開始する。
+             */
+            executeSpawnExit(
+
+                    student,
+
+                    spawnPlan
+            );
+
             player.sendSystemMessage(
                     Component.literal(
                             "Summoned"
@@ -246,21 +312,20 @@ public final class BlueStudentServerNetworkHandler {
             ServerPlayer player,
             CallBackStudentPayload payload
     ) {
+
         try {
-            if (!(player.level()
-                    instanceof ServerLevel level)) {
-                return;
-            }
+
+            ServerLevel level =
+                    player.level();
 
             MinecraftServer server =
                     level.getServer();
 
-            if (server == null) {
-                return;
-            }
-
             StudentWorldState state =
                     StudentWorldState.get(level);
+
+            UUID owner =
+                    player.getUUID();
 
             StudentId studentId =
                     parseStudentId(
@@ -268,40 +333,215 @@ public final class BlueStudentServerNetworkHandler {
                     );
 
             StudentWorldState.StudentData data =
-                    state.getData(studentId);
+                    state.getData(
+                            owner,
+                            studentId
+                    );
 
-            if (data == null) {
+            /*
+             * 未召喚・完全死亡の場合は
+             * Callbackを許可しない。
+             */
+            if (data == null
+                    || !state.hasStudent(
+                    owner,
+                    studentId
+            )) {
+
+                player.sendSystemMessage(
+                        Component.literal(
+                                "Student is not summoned"
+                        )
+                );
+
                 return;
             }
 
-            BlockPos spawnPosition =
-                    payload.tabletPosition().above();
-
-            /*
-             * 1. 同じディメンションに読み込まれている個体。
-             */
-            if (data.uuid != null) {
-                Entity found =
-                        level.getEntity(
-                                data.uuid
-                        );
-
-                if (found
-                        instanceof AbstractStudentEntity student
-                        && student.isAlive()) {
-
-                    student.teleportToWorldForCallback(
-                            level,
-                            spawnPosition,
-                            player.getYRot()
+            StudentPresenceState presence =
+                    state.getPresence(
+                            owner,
+                            studentId
                     );
 
-                    state.setStudent(
+            /*
+             * ベッド復活中の生徒は呼び戻さない。
+             */
+            if (presence == StudentPresenceState.RESPAWNING
+                    || presence == StudentPresenceState.SLEEPING) {
+
+                player.sendSystemMessage(
+                        Component.literal(
+                                "Student is recovering"
+                        )
+                );
+
+                return;
+            }
+
+            BlockPos tabletPosition =
+                    payload.tabletPosition();
+
+            /*
+             * 1. 全ディメンションから正規Entityを探す。
+             */
+            if (data.uuid != null) {
+
+                for (ServerLevel searchLevel :
+                        server.getAllLevels()) {
+
+                    Entity found =
+                            searchLevel.getEntity(
+                                    data.uuid
+                            );
+
+                    if (!(found instanceof
+                            AbstractStudentEntity student)) {
+
+                        continue;
+                    }
+
+                    if (!owner.equals(
+                            student.getOwnerUuid()
+                    )) {
+
+                        continue;
+                    }
+
+                    if (student.getStudentId()
+                            != studentId) {
+
+                        continue;
+                    }
+
+                    if (student.isRemoved()
+                            || !student.isAlive()) {
+
+                        continue;
+                    }
+
+                    if (student.isLifeLockedForGoal()) {
+
+                        player.sendSystemMessage(
+                                Component.literal(
+                                        "Student is recovering"
+                                )
+                        );
+
+                        return;
+                    }
+
+                    /*
+                     * 旧Entityではなく
+                     * 正規世代のみ転送する。
+                     */
+                    if (student.getCoreGeneration() <= 0L) {
+
+                        student.setCoreGeneration(
+                                data.generation
+                        );
+                    }
+
+                    if (!state.isCurrentEntity(
+                            owner,
                             studentId,
                             student.getUUID(),
-                            player.getUUID(),
+                            student.getCoreGeneration()
+                    )) {
+
+                        continue;
+                    }
+
+                    /*
+                     * 転送前に召喚演出の軌道を確認する。
+                     */
+                    StudentSpawnExitAction.Plan spawnPlan =
+                            createCallbackSpawnPlan(
+
+                                    level,
+
+                                    studentId,
+
+                                    tabletPosition,
+
+                                    player,
+
+                                    student,
+
+                                    null
+                            );
+
+                    if (spawnPlan == null) {
+
+                        player.sendSystemMessage(
+
+                                Component.literal(
+                                        "No safe callback exit"
+                                )
+                        );
+
+                        return;
+                    }
+
+                    BlockPos spawnPosition =
+                            spawnPlan.spawnPosition();
+
+                    /*
+                     * タブレット上部へ転送。
+                     */
+                    AbstractStudentEntity moved =
+                            student.teleportToWorldForCallback(
+
+                                    level,
+
+                                    spawnPosition,
+
+                                    spawnPlan.yaw()
+                            );
+
+                    if (moved == null) {
+
+                        player.sendSystemMessage(
+                                Component.literal(
+                                        "Callback failed"
+                                )
+                        );
+
+                        return;
+                    }
+
+                    /*
+                     * 転送後のEntityで登録する。
+                     */
+                    state.setStudent(
+                            studentId,
+                            moved.getUUID(),
+                            owner,
                             level,
                             spawnPosition
+                    );
+
+                    moved.setCoreGeneration(
+                            state.getGeneration(
+                                    owner,
+                                    studentId
+                            )
+                    );
+
+                    /*
+                     * 転送先の実体で召喚演出を開始。
+                     */
+                    executeSpawnExit(
+
+                            moved,
+
+                            spawnPlan
+                    );
+
+                    BlueStudentMod.LOGGER.info(
+                            "[STUDENT-LIFE] CALLBACK student={} owner={} uuid={}",
+                            studentId.asString(),
+                            owner,
+                            moved.getUUID()
                     );
 
                     return;
@@ -309,123 +549,134 @@ public final class BlueStudentServerNetworkHandler {
             }
 
             /*
-             * 2. 記録されている別ディメンションの個体。
+             * 2. 未ロードの個体をコアから復元。
              */
-            if (data.dimension != null
-                    && data.uuid != null) {
+            if (data.coreNbt == null
+                    || data.health <= 0.0F) {
 
-                ServerLevel oldLevel =
-                        server.getLevel(
-                                ResourceKey.create(
-                                        Registries.DIMENSION,
-                                        Identifier.parse(
-                                                data.dimension
-                                        )
-                                )
-                        );
-
-                if (oldLevel != null) {
-                    Entity other =
-                            oldLevel.getEntity(
-                                    data.uuid
-                            );
-
-                    if (other
-                            instanceof AbstractStudentEntity student
-                            && student.isAlive()) {
-
-                        student.teleportToWorldForCallback(
-                                level,
-                                spawnPosition,
-                                player.getYRot()
-                        );
-
-                        state.setStudent(
-                                studentId,
-                                student.getUUID(),
-                                player.getUUID(),
-                                level,
-                                spawnPosition
-                        );
-
-                        return;
-                    }
-                }
-            }
-
-            /*
-             * 3. packedデータから復元。
-             */
-            AbstractStudentEntity restored =
-                    DimensionTransferHelper
-                            .spawnPackedStudent(
-                                    level,
-                                    studentId,
-                                    spawnPosition,
-                                    player.getYRot()
-                            );
-
-            if (restored != null) {
-                state.setStudent(
-                        studentId,
-                        restored.getUUID(),
-                        player.getUUID(),
-                        level,
-                        spawnPosition
+                player.sendSystemMessage(
+                        Component.literal(
+                                "No valid student snapshot"
+                        )
                 );
 
                 return;
             }
 
-            /*
-             * 4. 最終fallbackとして新規生成。
-             */
-            AbstractStudentEntity fallback =
-                    DimensionTransferHelper
-                            .createStudent(
-                                    studentId,
-                                    level
-                            );
 
-            if (fallback == null) {
+            /*
+             * コアの世代番号を更新する前に
+             * 安全な召喚演出を計算する。
+             */
+            StudentSpawnExitAction.Plan spawnPlan =
+                    createCallbackSpawnPlan(
+
+                            level,
+
+                            studentId,
+
+                            tabletPosition,
+
+                            player,
+
+                            null,
+
+                            data.coreNbt
+                    );
+
+            if (spawnPlan == null) {
+
+                player.sendSystemMessage(
+
+                        Component.literal(
+                                "No safe callback exit"
+                        )
+                );
+
                 return;
             }
 
-            fallback.setPos(
-                    spawnPosition.getX() + 0.5D,
-                    spawnPosition.getY(),
-                    spawnPosition.getZ() + 0.5D
-            );
+            BlockPos spawnPosition =
+                    spawnPlan.spawnPosition();
 
-            fallback.setYRot(
-                    player.getYRot()
-            );
+            /*
+             * 旧チャンクに残っている個体を
+             * 世代番号によって無効化する。
+             */
+            if (presence != StudentPresenceState.PACKED) {
 
-            fallback.setXRot(
-                    0.0F
-            );
+                state.advanceGeneration(
+                        owner,
+                        studentId
+                );
 
-            fallback.setOwnerUuid(
-                    player.getUUID()
-            );
+                state.markPacked(
+                        owner,
+                        studentId,
+                        level
+                );
+            }
 
-            boolean added =
-                    level.addFreshEntity(
-                            fallback
+            AbstractStudentEntity restored =
+                    DimensionTransferHelper.spawnPackedStudent(
+
+                            level,
+
+                            owner,
+
+                            studentId,
+
+                            spawnPosition,
+
+                            spawnPlan.yaw()
                     );
 
-            if (!added) {
+            if (restored == null) {
+
+                player.sendSystemMessage(
+                        Component.literal(
+                                "Callback restore failed"
+                        )
+                );
+
                 return;
             }
 
             state.setStudent(
                     studentId,
-                    fallback.getUUID(),
-                    player.getUUID(),
+                    restored.getUUID(),
+                    owner,
                     level,
                     spawnPosition
             );
+
+            restored.setCoreGeneration(
+                    state.getGeneration(
+                            owner,
+                            studentId
+                    )
+            );
+
+            /*
+             * コアから復元した生徒も
+             * タブレットから飛び出す。
+             */
+            executeSpawnExit(
+
+                    restored,
+
+                    spawnPlan
+            );
+
+            BlueStudentMod.LOGGER.info(
+                    "[STUDENT-LIFE] CALLBACK_RESTORED student={} owner={} uuid={}",
+                    studentId.asString(),
+                    owner,
+                    restored.getUUID()
+            );
+
         } catch (Throwable throwable) {
+
             BlueStudentMod.LOGGER.error(
                     "[BlueStudent] CALLBACK crashed",
                     throwable
@@ -834,5 +1085,205 @@ public final class BlueStudentServerNetworkHandler {
         TransceiverCommandManager.clearCommandTarget(
                 player
         );
+    }
+
+    /*
+     * 召喚・Callback共通の飛び出し演出。
+     */
+    private static void executeSpawnExit(
+
+            AbstractStudentEntity student,
+
+            StudentSpawnExitAction.Plan plan
+
+    ) {
+
+        if (student.startSpawnExitAction(plan)) {
+
+            return;
+        }
+
+        /*
+         * 復元後の身体状態が計画時と異なる場合など、
+         * 演出の開始に失敗する可能性がある。
+         *
+         * その場合は再検証した安全な着地点へ
+         * 直接移動する。
+         */
+        Vec3 landing =
+                plan.trajectory().landingPosition();
+
+        if (StudentTerrainUtil.isStableStandingPosition(
+
+                        student,
+
+                        landing
+
+                )) {
+
+            student.setPos(
+
+                    landing.x,
+
+                    landing.y,
+
+                    landing.z
+            );
+
+            student.setDeltaMovement(Vec3.ZERO);
+
+            student.getNavigation().stop();
+
+            student.fallDistance = 0.0F;
+
+            student.setYRot(plan.yaw());
+
+            student.setYHeadRot(plan.yaw());
+
+            student.yBodyRot = plan.yaw();
+
+            student.needsSync = true;
+
+            BlueStudentMod.LOGGER.warn(
+
+                    "[STUDENT-SPAWN-EXIT] "
+                            + "Fallback landing: {}",
+
+                    student.getName().getString()
+            );
+
+            return;
+        }
+
+        BlueStudentMod.LOGGER.warn(
+
+                "[STUDENT-SPAWN-EXIT] "
+                        + "Exit and fallback unavailable: {}",
+
+                student.getName().getString()
+        );
+    }
+
+    /*
+     * ========================================
+     * Callbackの召喚演出を事前計算。
+     * ========================================
+     *
+     * 同一次元・別次元・未ロード状態に対応。
+     */
+    @Nullable
+    private static StudentSpawnExitAction.Plan
+    createCallbackSpawnPlan(
+
+            ServerLevel destination,
+
+            StudentId studentId,
+
+            BlockPos tabletPosition,
+
+            ServerPlayer owner,
+
+            @Nullable AbstractStudentEntity source,
+
+            @Nullable CompoundTag storedSnapshot
+
+    ) {
+
+        /*
+         * 同じディメンションなら
+         * 実際の生徒の身体をそのまま利用可能。
+         */
+        if (source != null
+
+                && source.level() == destination) {
+
+            return StudentSpawnExitAction.createPlan(
+
+                    source,
+
+                    tabletPosition,
+
+                    owner
+            );
+        }
+
+        /*
+         * 別ディメンションまたは未ロード状態。
+         *
+         * 転送先に計算用の生徒を作成する。
+         */
+        AbstractStudentEntity probe =
+                DimensionTransferHelper.createStudent(
+
+                        studentId,
+
+                        destination
+                );
+
+        if (probe == null) {
+
+            return null;
+        }
+
+        try {
+
+            CompoundTag snapshot;
+
+            if (source != null) {
+
+                /*
+                 * ロード済み生徒の最新状態。
+                 */
+                snapshot = new CompoundTag();
+
+                source.saveStudentDataToTagForTransfer(
+
+                        snapshot
+                );
+
+            } else if (storedSnapshot != null) {
+
+                /*
+                 * 未ロード生徒のコア情報。
+                 *
+                 * 元の保存データは変更しない。
+                 */
+                snapshot =
+                        storedSnapshot.copy();
+
+            } else {
+
+                return null;
+            }
+
+            /*
+             * 転送後に近い身体状態を再現する。
+             */
+            probe.loadStudentDataFromTagForTransfer(
+
+                    snapshot
+            );
+
+            return StudentSpawnExitAction.createPlan(
+
+                    probe,
+
+                    tabletPosition,
+
+                    owner
+            );
+
+        } finally {
+
+            /*
+             * ワールドには登録していない。
+             *
+             * コア管理処理への誤干渉を防ぐため、
+             * 所有者を解除してから破棄する。
+             */
+            probe.setOwnerUuid(null);
+
+            probe.discard();
+        }
     }
 }

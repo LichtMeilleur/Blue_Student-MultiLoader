@@ -86,6 +86,8 @@ public final class NeoForgeBlueStudentMod {
                         modBus
                 );
 
+
+
         /*
          * =====================================================
          * Mod Bus
@@ -116,9 +118,6 @@ public final class NeoForgeBlueStudentMod {
                         ::onServerTick
         );
 
-        NeoForge.EVENT_BUS.addListener(
-                this::registerCommands
-        );
 
         NeoForge.EVENT_BUS.register(
                 BedLinkEvents.class
@@ -159,6 +158,10 @@ public final class NeoForgeBlueStudentMod {
                             event.getServer()
                     );
                 }
+        );
+
+        NeoForge.EVENT_BUS.addListener(
+                this::onRegisterCommands
         );
 
         /*
@@ -298,11 +301,15 @@ public final class NeoForgeBlueStudentMod {
      * =========================================================
      */
 
-    private void registerCommands(
+
+    private void onRegisterCommands(
             RegisterCommandsEvent event
     ) {
+
         BlueStudentDebugCommands.register(
                 event.getDispatcher()
         );
     }
+
+
 }
