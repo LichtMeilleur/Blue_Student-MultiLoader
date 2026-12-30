@@ -185,13 +185,33 @@ public final class StudentGapJumpPattern
                  * 身体能力と実際の衝突形状から
                  * 到達可能かを判断。
                  */
-                StudentJumpTrajectory trajectory =
-                        StudentJumpPlanner.plan(
+                StudentJumpTrajectory trajectory;
 
-                                context.mob(),
+                if (context.currentPosition().distanceToSqr(
+                        context.mob().position()
+                ) < 1.0E-8D) {
 
-                                target
-                        );
+                    /*
+                     * 実際の現在位置からジャンプ。
+                     */
+                    trajectory =
+                            StudentJumpPlanner.plan(
+                                    context.mob(),
+                                    target
+                            );
+
+                } else {
+
+                    /*
+                     * 仮想生徒の位置からジャンプ。
+                     */
+                    trajectory =
+                            StudentJumpPlanner.plan(
+                                    context.mob(),
+                                    context.currentPosition(),
+                                    target
+                            );
+                }
 
                 if (trajectory == null) {
 

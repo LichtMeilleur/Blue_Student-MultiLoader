@@ -1,3 +1,0 @@
-/gamemode survival
-/gamemode creative
-/blue_student_debug list

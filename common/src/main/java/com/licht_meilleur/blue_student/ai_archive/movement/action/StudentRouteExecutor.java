@@ -1090,64 +1090,65 @@ public final class StudentRouteExecutor {
         Path path =
                 mob.getNavigation().getPath();
 
-        if (path != null && !path.isDone()) {
+        if (path == null || path.isDone()) {
+            return Vec3.ZERO;
+        }
 
-            int index =
-                    path.getNextNodeIndex();
+        BlockPos current =
+                mob.blockPosition();
 
-            if (index < path.getNodeCount()) {
+        int startIndex =
+                path.getNextNodeIndex();
 
-                Node node =
-                        path.getNode(index);
+        /*
+         * 現在立っている地点ではなく、
+         * これから進む経路ノードを確認する。
+         */
+        for (int index = startIndex;
+             index < path.getNodeCount();
+             index++) {
 
-                Vec3 nextPosition =
-                        new Vec3(
+            Node node = path.getNode(index);
 
-                                node.x + 0.5D,
+            /*
+             * 現在のブロック中心へ戻る方向を
+             * 進行方向として使用しない。
+             */
+            if (node.x == current.getX()
+                    && node.z == current.getZ()) {
 
-                                node.y,
-
-                                node.z + 0.5D
-                        );
-
-                Vec3 difference =
-                        nextPosition.subtract(
-                                mob.position()
-                        );
-
-                Vec3 horizontal =
-                        new Vec3(
-
-                                difference.x,
-
-                                0.0D,
-
-                                difference.z
-                        );
-
-                if (horizontal.lengthSqr() > 0.01D) {
-
-                    return horizontal.normalize();
-                }
+                continue;
             }
+
+            Vec3 nextPosition = new Vec3(
+                    node.x + 0.5D,
+                    node.y,
+                    node.z + 0.5D
+            );
+
+            Vec3 difference =
+                    nextPosition.subtract(
+                            mob.position()
+                    );
+
+            Vec3 horizontal = new Vec3(
+                    difference.x,
+                    0.0D,
+                    difference.z
+            );
+
+            if (horizontal.lengthSqr() <= 0.01D) {
+                continue;
+            }
+
+            return horizontal.normalize();
         }
 
         /*
-         * 経路ノードから方向を取得できない場合は
-         * 現在の移動速度を参照する。
+         * 進行方向を確定できない場合は、
+         * 慣性や着地直後の速度から推測しない。
          */
-        Vec3 velocity =
-                mob.getDeltaMovement();
-
-        return new Vec3(
-
-                velocity.x,
-
-                0.0D,
-
-                velocity.z
-
-        ).normalize();
+        return Vec3.ZERO;
     }
 
     /*

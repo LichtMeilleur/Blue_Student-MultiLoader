@@ -85,32 +85,72 @@ public final class StudentDropDownPattern
              *
              * 狭い溝の底への落下を防止する。
              */
-            boolean exitAvailable = true;
+            /*
+             * 着地地点が安全か確認する。
+             */
+            var landingPosition =
+                    StudentTerrainUtil.centerOf(landing);
 
-            for (int i = 1; i <= 2; i++) {
-
-                BlockPos exit =
-                        landing.relative(direction, i);
-
-                if (!StudentTerrainUtil.isStandable(
-                        level, exit
-                )) {
-
-                    exitAvailable = false;
-                    break;
-                }
-            }
-
-            if (!exitAvailable) {
-
+            if (!StudentTerrainUtil.isStableStandingPosition(
+                    context.mob(),
+                    landingPosition
+            )) {
                 return null;
             }
 
-            return StudentTerrainDecision.drop(
-                    StudentTerrainUtil.centerOf(landing),
+            /*
+             * 着地後に前方・左・右へ
+             * 移動できるか確認する。
+             */
+            boolean exitAvailable = false;
 
-                    "safe_drop_" + drop
-            );
+            Direction[] exitDirections = {
+                    direction,
+                    direction.getClockWise(),
+                    direction.getCounterClockWise()
+            };
+
+            for (Direction exitDirection : exitDirections) {
+
+                BlockPos exit =
+                        landing.relative(exitDirection);
+
+                if (!level.hasChunkAt(exit)) {
+                    continue;
+                }
+
+                var exitPosition =
+                        StudentTerrainUtil.centerOf(exit);
+
+                /*
+                 * 実際に身体を置ける足場か。
+                 */
+                if (!StudentTerrainUtil.isStableStandingPosition(
+                        context.mob(),
+                        exitPosition
+                )) {
+                    continue;
+                }
+
+                /*
+                 * 着地点から退出地点まで
+                 * 身体が通過できるか。
+                 */
+                if (!StudentTerrainUtil.hasClearBodyPath(
+                        context.mob(),
+                        landingPosition,
+                        exitPosition
+                )) {
+                    continue;
+                }
+
+                exitAvailable = true;
+                break;
+            }
+
+            if (!exitAvailable) {
+                return null;
+            }
         }
 
         return null;

@@ -70,11 +70,70 @@ public final class StudentTerrainUtil {
             Level level,
             BlockPos feet
     ) {
+
         BlockPos floor = feet.below();
 
-        return !level.getBlockState(floor)
-                .getCollisionShape(level, floor)
-                .isEmpty();
+        if (!level.hasChunkAt(floor)
+                || level.isOutsideBuildHeight(floor)) {
+
+            return false;
+        }
+
+        BlockState state =
+                level.getBlockState(floor);
+
+        /*
+         * 梯子・ツタ・MOD産の登攀設備は
+         * 通常の足場として扱わない。
+         */
+        if (state.is(BlockTags.CLIMBABLE)) {
+            return false;
+        }
+
+        /*
+         * 液体は通常の足場ではない。
+         */
+        if (!level.getFluidState(floor).isEmpty()) {
+            return false;
+        }
+
+        var collisionShape =
+                state.getCollisionShape(
+                        level,
+                        floor
+                );
+
+        /*
+         * 松明・草・花など。
+         */
+        if (collisionShape.isEmpty()) {
+            return false;
+        }
+
+        /*
+         * ブロックの中心付近に、
+         * 実際に身体を支えられる上面があるか。
+         *
+         * 側面だけの衝突形状を除外する。
+         */
+        for (AABB shape : collisionShape.toAabbs()) {
+
+            boolean supportsCenter =
+                    shape.minX < 0.5D
+                            && shape.maxX > 0.5D
+                            && shape.minZ < 0.5D
+                            && shape.maxZ > 0.5D;
+
+            boolean correctHeight =
+                    Math.abs(shape.maxY - 1.0D)
+                            <= 0.001D;
+
+            if (supportsCenter && correctHeight) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static boolean isStandable(

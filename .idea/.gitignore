@@ -8,3 +8,23 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+
+# Gradle
+**/.gradle/
+**/build/
+
+# Minecraft 開発環境
+**/run/
+**/runClient/
+**/runServer/
+
+# Java コンパイル生成物
+*.class
+
+# IntelliJ IDEA
+/.idea/
+*.iml
+
+# OS
+Thumbs.db
+.DS_Store
